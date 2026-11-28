@@ -167,6 +167,8 @@ a{color:var(--rose-d)}
     <div class="f"><label for="eUF">UF</label><input type="text" id="eUF" maxlength="2" value="SC" style="width:56px"></div>
     <div class="f"><label for="eMun">Município (ISS)</label><input type="text" id="eMun" maxlength="60" value="Videira"></div>
     <div class="f"><label for="eIni">Começa em (empresa nova)</label><input type="month" id="eIni"></div>
+    <div class="f"><label for="ePi1">Parcelamento ICMS: 1ª parcela</label><input type="month" id="ePi1"></div>
+    <div class="f"><label for="ePi2">Parcelamento ICMS: última parcela</label><input type="month" id="ePi2"></div>
     <div class="f"><label for="ePl">Pró-labore desde (mês)</label><input type="month" id="ePl" title="Só vale para quem paga pró-labore e não tem empregado. Meses antes disso não geram eSocial, DCTFWeb nem DARF da folha."></div>
   </div>
   <h3>O que a empresa faz e tem</h3>
@@ -348,6 +350,8 @@ var R=[
  q:function(e){return(e.reg==="presumido"||e.reg==="real")?["sim","Apuração do IRPJ e da CSLL"]:["nao","Simples e MEI: dispensados"]}},
 {id:"darfirpj",curto:"IRPJ/CSLL",nome:"DARF de IRPJ e CSLL (trimestral)",quem:"Lucro Presumido (Real: confirmar)",prazo:"Último dia útil do mês seguinte ao trimestre",t:{k:"trim"},conf:"nao",fonte:"Lei 9.430/1996, art. 5º. Não reconferido em 27/11/2026.",
  q:function(e){if(e.reg==="presumido")return["sim","Apuração trimestral"];if(e.reg==="real")return["confirmar","Real: depende de apuração trimestral ou anual com estimativa mensal"];return["nao",""]}},
+{id:"parcicms",curto:"Parcelamento ICMS",nome:"Parcelamento ICMS (SC)",quem:"Empresa com parcelamento de ICMS na SEF/SC",prazo:"Parcela mensal no dia 25, conforme o demonstrativo do parcelamento",t:{k:"mens",dia:25,adj:"exato",off:0},conf:"nao",fonte:"Simulação do Parcelamento (SEF/SC) da empresa: vencimentos dia 25 de cada mês. Se o dia 25 não for dia útil, conferir no DARE-SC se muda.",
+  q:function(e){return e.parcicms?["sim","Parcela mensal do parcelamento de ICMS"]:["nao","Sem parcelamento de ICMS"]}},
 {id:"parcmei",curto:"Parcelamento MEI",nome:"Parcelamento MEI",quem:"Empresa com parcelamento do MEI em andamento",prazo:"Parcela mensal, vence no último dia útil do mês (confira no seu parcelamento)",t:{k:"ultutil",off:0},conf:"nao",fonte:"Parcelas de receita 0055 no relatório de pagamentos da Receita. Prazo a conferir no próprio parcelamento.",
  q:function(e){return e.parc?["sim","Parcela mensal do parcelamento do MEI"]:["nao","Sem parcelamento"]}},
 {id:"darfpis",curto:"PIS/COFINS",nome:"DARF de PIS e COFINS",quem:"Lucro Presumido e Lucro Real",prazo:"Dia 25 do mês seguinte; se não for dia útil, dia útil anterior",t:{k:"mens",dia:25,adj:"ant",off:1},conf:"nao",fonte:"Lei 10.833/2003 e Lei 10.637/2002. Não reconferido em 27/11/2026.",
@@ -371,6 +375,7 @@ var FLAGS=[
 ["ind","Industrializa","(IPI)"],
 ["emp","Tem empregados",""],
 ["parc","Tem parcelamento do MEI","(parcela mensal)"],
+["parcicms","Tem parcelamento de ICMS (SC)","(preencha 1ª e última parcela abaixo)"],
 ["pl","Paga pró-labore","(sócio com retirada)"],
 ["ret","Tem retenções na fonte","(retém IRRF, CSRF ou INSS de terceiros, ou contrata cessão de mão de obra)"],
 ["st","Tem ST, DIFAL ou antecipação de ICMS","(empresa do Simples)"],
@@ -460,6 +465,7 @@ function itensDoMes(y,m){
       else if(t.k==="anual"){if(m!==t.mes)return;data=D(y,m,t.dia);comp="ano "+(y-1)}
       else if(t.k==="anualUtil"){if(m!==t.mes)return;data=ultUtil(y,m);comp="ano "+(y-1)}
       else if(t.k==="sem"){comp=compMes(y,m,1)}
+      if(r.id==="parcicms"){var rq=refYM(comp),a1=e.piIni&&+e.piIni.slice(0,4)*12+ +e.piIni.slice(5),a2=e.piFim&&+e.piFim.slice(0,4)*12+ +e.piFim.slice(5);if(rq&&((a1&&rq<a1)||(a2&&rq>a2)))return}
       if(e.ini&&/^\d{4}-\d{2}$/.test(e.ini)){var ri=refYM(comp),si=+e.ini.slice(0,4)*12+ +e.ini.slice(5);if(ri&&ri<si)return}
       if(e.plIni&&/^\d{4}-\d{2}$/.test(e.plIni)&&!e.emp&&!e.ret&&(e.reg==="simples"||e.reg==="mei")&&(r.id==="esocial"||r.id==="dctfweb"||r.id==="darfinss")){var rp=refYM(comp),sp=+e.plIni.slice(0,4)*12+ +e.plIni.slice(5);if(rp&&rp<sp)return}
       var it={e:e,r:r,data:data,comp:comp,est:q[0],motivo:q[1],key:e.id+"|"+r.id+"|"+comp};
@@ -469,7 +475,7 @@ function itensDoMes(y,m){
   out.sort(function(a,b){return a.data-b.data||a.e.nome.localeCompare(b.e.nome)});
   return{com:out,sem:sem};
 }
-var MODO={parcmei:"pag",dasmei:"pag",darfinss:"pag",darfpis:"pag",fgts:"pag",darfirpj:"pag",pgdas:"both",iss:"both"};
+var MODO={parcicms:"pag",parcmei:"pag",dasmei:"pag",darfinss:"pag",darfpis:"pag",fgts:"pag",darfirpj:"pag",pgdas:"both",iss:"both"};
 function modoDe(key){return MODO[String(key).split("|")[1]]||"ent"}
 function entFeito(st,m){return m==="pag"||st.s==="ok"||st.s==="na"}
 function pagFeito(st,m){return m==="ent"||st.p==="ok"||st.p==="na"}
@@ -544,7 +550,7 @@ function montaChecks(){
   $("eChecks").innerHTML=h}
 function mascCnpj(v){v=v.replace(/\D/g,"").slice(0,14);var o=v;if(v.length>12)o=v.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{0,2})/,"$1.$2.$3/$4-$5");else if(v.length>8)o=v.replace(/(\d{2})(\d{3})(\d{3})(\d{0,4})/,"$1.$2.$3/$4");else if(v.length>5)o=v.replace(/(\d{2})(\d{3})(\d{0,3})/,"$1.$2.$3");else if(v.length>2)o=v.replace(/(\d{2})(\d{0,3})/,"$1.$2");return o}
 function cnpjOk(v){var d=v.replace(/\D/g,"");if(d.length!==14||/^(\d)\1+$/.test(d))return false;function dv(n){var p=n-7,s=0;for(var i=0;i<n;i++){s+=+d[i]*p--;if(p<2)p=9}var r=s%11;return r<2?0:11-r}return dv(12)===+d[12]&&dv(13)===+d[13]}
-function limpaForm(){editId=null;$("eNome").value="";$("eCnpj").value="";$("eReg").value="simples";$("eUF").value="SC";$("eMun").value="Videira";$("eIni").value="";$("ePl").value="";document.querySelectorAll("#eChecks input").forEach(function(c){c.checked=false});$("eModo").textContent=""}
+function limpaForm(){editId=null;$("eNome").value="";$("eCnpj").value="";$("eReg").value="simples";$("eUF").value="SC";$("eMun").value="Videira";$("eIni").value="";$("ePl").value="";$("ePi1").value="";$("ePi2").value="";document.querySelectorAll("#eChecks input").forEach(function(c){c.checked=false});$("eModo").textContent=""}
 function renderEmp(){
   var tb=$("tEmp").tBodies[0],h="";
   S.empresas.forEach(function(e){
@@ -558,6 +564,7 @@ function salvaEmp(){
   var e={id:editId||("e"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),nome:nome,cnpj:cnpj,reg:$("eReg").value,uf:$("eUF").value.trim().toUpperCase(),mun:$("eMun").value.trim()};
   if(/^\d{4}-\d{2}$/.test($("eIni").value))e.ini=$("eIni").value;
   if(/^\d{4}-\d{2}$/.test($("ePl").value))e.plIni=$("ePl").value;
+  if(/^\d{4}-\d{2}$/.test($("ePi1").value))e.piIni=$("ePi1").value;if(/^\d{4}-\d{2}$/.test($("ePi2").value))e.piFim=$("ePi2").value;
   document.querySelectorAll("#eChecks input").forEach(function(c){if(c.checked)e[c.dataset.f]=true});
   var i=S.empresas.findIndex(function(x){return x.id===e.id});if(i>=0)S.empresas[i]=e;else S.empresas.push(e);
   S.empresas.sort(function(a,b){return a.nome.localeCompare(b.nome)});
@@ -566,7 +573,7 @@ function salvaEmp(){
 }
 function editaEmp(id){
   var e=S.empresas.find(function(x){return x.id===id});if(!e)return;
-  editId=id;$("eNome").value=e.nome;$("eCnpj").value=e.cnpj||"";$("eReg").value=e.reg;$("eUF").value=e.uf||"";$("eMun").value=e.mun||"";$("eIni").value=e.ini||"";$("ePl").value=e.plIni||"";
+  editId=id;$("eNome").value=e.nome;$("eCnpj").value=e.cnpj||"";$("eReg").value=e.reg;$("eUF").value=e.uf||"";$("eMun").value=e.mun||"";$("eIni").value=e.ini||"";$("ePl").value=e.plIni||"";$("ePi1").value=e.piIni||"";$("ePi2").value=e.piFim||"";
   document.querySelectorAll("#eChecks input").forEach(function(c){c.checked=!!e[c.dataset.f]});
   $("eModo").textContent="Editando: "+e.nome;window.scrollTo(0,0)}
 function excluiEmp(btn,id){
