@@ -118,6 +118,7 @@ a{color:var(--rose-d)}
   <div class="row noprint">
     <button class="btn sec mini" type="button" id="mAnt">‹ Mês anterior</button>
     <div class="f"><label for="fVer">Ver por</label><select id="fVer"><option value="comp">Competência</option><option value="venc">Vencimento</option></select></div>
+    <div class="f"><label for="fPer">Período</label><select id="fPer"><option value="mes">Só o mês escolhido</option><option value="ano">O ano inteiro</option><option value="tudo">Todos os meses</option></select></div>
     <div class="f"><label for="mes" id="lbMes">Mês de competência</label><input type="month" id="mes"></div>
     <button class="btn sec mini" type="button" id="mProx">Próximo mês ›</button>
     <div class="f"><label for="fEmp">Empresa</label><select id="fEmp"></select></div>
@@ -470,12 +471,15 @@ function renderEmpSel(){
   sel.innerHTML=h;sel.value=cur;if(sel.value!==cur)sel.value=""
 }
 function itensPorComp(y,m){var alvo=y*12+m+1,com=[],sem=[];for(var k=0;k<=12;k++){var t=new Date(y,m+k,1),r=itensDoMes(t.getFullYear(),t.getMonth());r.com.forEach(function(i){if(refYM(i.comp)===alvo)com.push(i)});r.sem.forEach(function(i){if(refYM(i.comp)===alvo)sem.push(i)})}com.sort(function(a,b){return a.data-b.data||a.e.nome.localeCompare(b.e.nome)});return{com:com,sem:sem}}
+function itensPeriodo(y,per,porComp){var com=[],sem=[],ini=new Date(2026,0,1);for(var k=0;k<=26;k++){var t=new Date(ini.getFullYear(),ini.getMonth()+k,1),r=itensDoMes(t.getFullYear(),t.getMonth());var ok=function(i){if(per==="tudo")return true;if(porComp){var q=refYM(i.comp);return q>=y*12+1&&q<=y*12+12}return i.data?i.data.getFullYear()===y:refYM(i.comp)>=y*12+1&&refYM(i.comp)<=y*12+12};r.com.forEach(function(i){if(ok(i))com.push(i)});r.sem.forEach(function(i){if(ok(i))sem.push(i)})}
+com.sort(function(a,b){return (porComp?refYM(a.comp)-refYM(b.comp):0)||a.data-b.data||a.e.nome.localeCompare(b.e.nome)});return{com:com,sem:sem}}
 function curMes(){var v=$("mes").value;if(!/^\d{4}-\d{2}$/.test(v)){var n=new Date();v=n.getFullYear()+"-"+pad(n.getMonth()+1);$("mes").value=v}return{y:+v.slice(0,4),m:+v.slice(5)-1}}
 function renderCal(){
   var c=curMes(),fe=$("fEmp").value,fs=$("fSt").value;
   $("phMes").textContent=MESES[c.m]+" de "+c.y;
   var porComp=$("fVer").value==="comp";$("lbMes").textContent=porComp?"Mês de competência":"Mês de vencimento";
-  var res=porComp?itensPorComp(c.y,c.m):itensDoMes(c.y,c.m),h=hoje(),tb=$("tCal").tBodies[0];
+  var per=$("fPer").value;if(per!=="mes")$("phMes").textContent=per==="ano"?"Ano de "+c.y:"Todos os meses";
+  var res=per!=="mes"?itensPeriodo(c.y,per,porComp):(porComp?itensPorComp(c.y,c.m):itensDoMes(c.y,c.m)),h=hoje(),tb=$("tCal").tBodies[0];
   var fd=$("fDep").value;
   var lista=res.com.filter(function(i){return (!fe||i.e.id===fe)&&(!fd||depDe(i.r.id)===fd)});
   var sem=res.sem.filter(function(i){return (!fe||i.e.id===fe)&&(!fd||depDe(i.r.id)===fd)});
@@ -600,7 +604,7 @@ function init(){
   load();migraPag();montaChecks();
   var n=new Date();$("mes").value=n.getFullYear()+"-"+pad(n.getMonth()+1);
   $("tabs").addEventListener("click",function(ev){var b=ev.target.closest("button");if(b)show(b.dataset.p)});
-  $("mes").addEventListener("change",renderCal);$("fEmp").addEventListener("change",renderCal);$("fDep").addEventListener("change",renderCal);$("fVer").addEventListener("change",renderCal);$("fSt").addEventListener("change",renderCal);
+  $("mes").addEventListener("change",renderCal);$("fEmp").addEventListener("change",renderCal);$("fDep").addEventListener("change",renderCal);$("fVer").addEventListener("change",renderCal);$("fPer").addEventListener("change",renderCal);$("fSt").addEventListener("change",renderCal);
   function mv(d){var c=curMes(),t=new Date(c.y,c.m+d,1);$("mes").value=t.getFullYear()+"-"+pad(t.getMonth()+1);renderCal()}
   $("mAnt").addEventListener("click",function(){mv(-1)});$("mProx").addEventListener("click",function(){mv(1)});
   $("btnImp").addEventListener("click",function(){show("cal");window.print()});
