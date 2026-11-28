@@ -71,19 +71,32 @@ button.sq:hover{filter:brightness(1.1)}button.sq:focus-visible{outline:3px solid
 .s{font-weight:700}.s.sim{color:var(--ok)}.s.cf{color:var(--warn)}.s.nao{color:#c9bcb9}
 .leg{font-size:13px;color:var(--muted);margin:8px 0}
 .nota{font-size:13px;color:var(--muted)}
-.printhead,.printfoot{display:none}
+.printhead,.printfoot,.obsP{display:none}
 .vazio{padding:18px;color:var(--muted);text-align:center}
 a{color:var(--rose-d)}
 @media print{
-  body{background:#fff;font-size:11px}.wrap{max-width:none;padding:0}
-  .top,.tabs,.aviso,.noprint,.btn,.row{display:none!important}
+  @page{margin:14mm 12mm}
+  body{background:#fff;font-size:10px;color:#222}.wrap{max-width:none;padding:0}
+  .top,.tabs,.aviso,.noprint,.btn,.row,.anx{display:none!important}
   .panel{display:none!important;border:0;padding:0;margin:0}
   .panel.on.imprime{display:block!important}
   .scroll{overflow:visible;max-height:none;border:0}
-  th{position:static}
-  .printhead{display:flex;gap:12px;align-items:center;border-bottom:2px solid var(--gold);padding-bottom:6px;margin-bottom:8px}
-  .printhead img{width:60px;height:60px}.printhead b{font-size:16px}
-  .printfoot{display:block;margin-top:10px;border-top:1px solid var(--gold);padding-top:4px;font-size:10px;color:var(--muted)}
+  .printhead{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--gold);padding-bottom:6px;margin-bottom:6px}
+  .printhead img{width:40px;height:40px}.printhead b{font-size:14px;font-weight:600}.printhead div{font-size:9px;color:#777}
+  .printfoot{display:block;margin-top:10px;border-top:1px solid #ddd;padding-top:4px;font-size:8px;color:#888}
+  h3,.nota.intro,.imprime>p{font-size:9px;color:#888}
+  .kpis{gap:18px;margin:2px 0 8px}.kpi{background:none;border:0;border-radius:0;padding:0;min-width:0;display:flex;gap:5px;align-items:baseline;font-size:9px;color:#777}
+  .kpi b{display:inline;font-size:11px;font-weight:600;color:#222}.kpi.bad b,.kpi.ok b{color:#222}
+  table{border-collapse:collapse;width:100%}
+  th{position:static;background:none;font-size:8px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid #999;padding:3px 6px}
+  td{font-size:9.5px;padding:3px 6px;border-bottom:1px solid #eee;white-space:normal}
+  td.emp{max-width:none;overflow:visible;text-overflow:clip;white-space:normal}
+  td.obsTd{min-width:0}
+  td:first-child{white-space:nowrap}td .nota{font-size:8px;color:#999}h2{font-size:12px;font-weight:600;margin:4px 0}tr.atraso td:first-child{border-left:2px solid #c0392b}
+  textarea.obs{display:none!important}
+  .obsP{display:block;color:#555;font-size:9px;line-height:1.3}
+  button.sq{width:13px;height:13px;border-radius:3px;border:1.5px solid;background:none!important;font-size:9px;padding:0;line-height:10px}
+  button.sq.pend{border-color:#c0392b;color:#c0392b}button.sq.ok{border-color:#2e8b57;color:#2e8b57}button.sq.na{border-color:#bbb;color:#999}
   select,input,input[type=text]{border:0!important;background:none!important;padding:0;appearance:none;-webkit-appearance:none}
   ::placeholder{color:transparent}
   tr{break-inside:avoid}
@@ -127,7 +140,7 @@ a{color:var(--rose-d)}
     <button class="btn" type="button" id="btnImp">Imprimir este mês</button>
   </div>
   <div class="kpis" id="kpis"></div>
-  <div class="scroll"><table id="tCal"><thead><tr><th>Vencimento</th><th>Empresa</th><th>Obrigação</th><th>Competência</th><th class="c">Entregue</th><th class="c">Paga</th><th>Obs. / recibo</th><th>Anexos</th></tr></thead><tbody></tbody></table></div>
+  <div class="scroll"><table id="tCal"><thead><tr><th>Vencimento</th><th>Empresa</th><th>Obrigação</th><th>Competência</th><th class="c">Entregue</th><th class="c">Paga</th><th>Obs. / recibo</th><th class="anx">Anexos</th></tr></thead><tbody></tbody></table></div>
   <div id="semData"></div>
   <p class="leg">Quadrinho <b style="color:#c0392b">vermelho</b> = falta fazer. <b style="color:#2e8b57">Verde</b> = feito. Cinza = não se aplica. Clique no quadrinho para mudar. <b>Entregue</b> = declaração enviada (recibo). <b>Paga</b> = guia paga (comprovante). "–" = não existe essa etapa.<br>Barra vermelha na linha = vencida e pendente. Barra dourada = vence em até 7 dias. Passe o mouse no nome da obrigação para ver a regra.</p>
   <div class="printfoot">WhatsApp (49) 9.9980-3552 • contato@jaquelineferreiracontadora.com.br • Datas calculadas pela regra; conferir no calendário oficial antes de depender delas.</div>
@@ -495,13 +508,13 @@ function renderCal(){
     var cls=feito?"feito":(i.data<h?"atraso":((i.data-h)/864e5<=7?"prox":""));
     rows+='<tr class="'+cls+'"><td>'+fmt(i.data)+' <span class="nota">'+DSEM[i.data.getDay()]+'</span></td><td class="emp" title="'+esc(i.e.nome)+'">'+esc(i.e.nome)+'</td><td class="nome" title="'+esc(i.motivo)+'">'+esc(i.r.nome)+(i.est==="confirmar"?' <span class="tag conf" title="'+esc(i.motivo)+'">confirmar</span>':'')+'</td><td>'+esc(i.comp)+'</td>'
      +'<td class="c">'+celEnt(i.key,st)+'</td><td class="c">'+celPag(i.key,st)+'</td>'
-     +'<td class="obsTd"><textarea class="obs" data-k="'+esc(i.key)+'" rows="1" wrap="off" maxlength="200" placeholder="recibo, guia, protocolo…">'+esc(st.obs||"")+'</textarea></td><td class="anx">'+anxHtml(i.key)+'</td></tr>'});
+     +'<td class="obsTd"><textarea class="obs" data-k="'+esc(i.key)+'" rows="1" wrap="off" maxlength="200" placeholder="recibo, guia, protocolo…">'+esc(st.obs||"")+'</textarea><span class="obsP">'+esc(st.obs||"")+'</span></td><td class="anx">'+anxHtml(i.key)+'</td></tr>'});
   if(!rows)rows='<tr><td colspan="8" class="vazio">'+(S.empresas.length?"Nada para mostrar neste filtro.":"Cadastre as empresas na aba Empresas para ver o calendário.")+'</td></tr>';
   tb.innerHTML=rows;
   $("kpis").innerHTML='<div class="kpi"><b>'+lista.length+'</b>no mês</div><div class="kpi"><b>'+nPend+'</b>pendentes</div><div class="kpi bad"><b>'+nAtr+'</b>vencidas e pendentes</div><div class="kpi ok"><b>'+nEnt+'</b>entregues</div><div class="kpi ok"><b>'+nPg+'</b>pagas</div>';
   var sd="";
   if(sem.length){
-    sd='<h3>Prazo a conferir (a regra não traz data fixa)</h3><div class="scroll"><table><thead><tr><th>Empresa</th><th>Obrigação</th><th>Competência</th><th>O que conferir</th><th class="c">Entregue</th><th class="c">Paga</th><th>Anexos</th></tr></thead><tbody>';
+    sd='<h3>Prazo a conferir (a regra não traz data fixa)</h3><div class="scroll"><table><thead><tr><th>Empresa</th><th>Obrigação</th><th>Competência</th><th>O que conferir</th><th class="c">Entregue</th><th class="c">Paga</th><th class="anx">Anexos</th></tr></thead><tbody>';
     sem.forEach(function(i){var st=stOf(i.key);
       sd+='<tr><td>'+esc(i.e.nome)+'</td><td>'+esc(i.r.nome)+'</td><td>'+esc(i.comp)+'</td><td class="nota">'+esc(i.motivo||i.r.prazo)+'</td><td>'+celEnt(i.key,st)+'</td><td>'+celPag(i.key,st)+'</td><td class="anx">'+anxHtml(i.key)+'</td></tr>'});
     sd+='</tbody></table></div>'}
@@ -616,7 +629,7 @@ function init(){
   document.addEventListener("change",function(ev){var t=ev.target;
     if(t.classList.contains("stSel")||t.classList.contains("pgSel")){var k=t.dataset.k,st=S.status[k]||{s:"pend",p:"pend",obs:""},hj=new Date().toISOString().slice(0,10);if(t.classList.contains("pgSel")){st.p=t.value;if(t.value==="ok")st.pdt=hj}else{st.s=t.value;if(t.value==="ok")st.dt=hj}S.status[k]=st;if(st.s==="pend"&&(!st.p||st.p==="pend")&&!st.obs)delete S.status[k];save();renderCal()}
     else if(t.classList.contains("anxIn")){if(t.files&&t.files.length)anexa(t.dataset.k,t.files);t.value=""}
-    else if(t.classList.contains("obs")){var k2=t.dataset.k,s2=S.status[k2]||{s:"pend",p:"pend",obs:""};s2.obs=t.value.slice(0,200);S.status[k2]=s2;save()}});
+    else if(t.classList.contains("obs")){var k2=t.dataset.k,s2=S.status[k2]||{s:"pend",p:"pend",obs:""};s2.obs=t.value.slice(0,200);if(t.nextElementSibling)t.nextElementSibling.textContent=s2.obs;S.status[k2]=s2;save()}});
   document.addEventListener("click",function(ev){var a=ev.target.closest("a[data-open]");if(a){ev.preventDefault();abreAnexo(a.dataset.open);return}var x=ev.target.closest("button[data-rm]");if(x)removeAnexo(x)});
   $("eCnpj").addEventListener("input",function(){this.value=mascCnpj(this.value)});
   $("eSalvar").addEventListener("click",salvaEmp);$("eNovo").addEventListener("click",limpaForm);
