@@ -48,9 +48,9 @@ table{border-collapse:collapse;width:100%}
 th,td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:middle;font-size:16px}
 th{background:var(--rose-l);color:#000;font-size:14px;position:sticky;top:0}
 .scroll{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:10px}
-.kpis{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 12px}
-.kpi{background:var(--rose-l);border:1px solid var(--line);border-radius:10px;padding:8px 16px;min-width:130px}
-.kpi b{display:block;font-size:24px;color:#000}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin:10px 0 14px}@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--rose-l);border:1px solid var(--line);border-top:5px solid var(--rose);border-radius:12px;padding:12px 18px;font-size:16px;color:#000;text-align:center}.kpi.bad{border-top-color:#c0392b}.kpi.ok{border-top-color:#2e8b57}
+.kpi b{display:block;font-size:40px;line-height:1.1;color:#000}
 .kpi.bad b{color:var(--bad)}.kpi.ok b{color:var(--ok)}
 .tag{display:inline-block;font-size:12px;border-radius:999px;padding:1px 9px;border:1px solid var(--rose);color:var(--rose-d);white-space:nowrap}
 .tag.conf{border-color:var(--warn);color:var(--warn)}
@@ -93,7 +93,7 @@ a{color:var(--rose-d)}
   .printhead img{width:40px;height:40px}.printhead b{font-size:14px;font-weight:600}.printhead div{font-size:9px;color:#777}
   .printfoot{display:block;margin-top:10px;border-top:1px solid #ddd;padding-top:4px;font-size:8px;color:#888}
   h3,.nota.intro,.imprime>p{font-size:9px;color:#888}
-  .kpis{gap:18px;margin:2px 0 8px}.kpi{background:none;border:0;border-radius:0;padding:0;min-width:0;display:flex;gap:5px;align-items:baseline;font-size:9px;color:#777}
+  .kpis{display:flex;gap:18px;margin:2px 0 8px}.kpi{border-top:0!important}.kpi{background:none;border:0;border-radius:0;padding:0;min-width:0;display:flex;gap:5px;align-items:baseline;font-size:9px;color:#777}
   .kpi b{display:inline;font-size:11px;font-weight:600;color:#222}.kpi.bad b,.kpi.ok b{color:#222}
   table{border-collapse:collapse;width:100%}
   th{position:static;background:none;font-size:8px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid #999;padding:3px 6px}
@@ -137,6 +137,7 @@ a{color:var(--rose-d)}
   <div class="printhead"><img alt="" class="phlogo"><div><b>Radar de Obrigações — <span id="phMes"></span></b><br>Jaqueline Ferreira Assessoria Contábil • CRC SC-013019/O-4</div></div>
   <h2>Calendário do mês</h2>
   <p class="sub">Tudo o que vence no mês escolhido, por data. Marque como entregue conforme for fazendo e anexe o recibo ou a guia (PDF ou imagem, até 10 MB cada).</p>
+  <div class="kpis" id="kpis"></div>
   <div class="fbox noprint">
     <div class="row"><span class="fcap">Quando</span>
       <button class="btn sec mini" type="button" id="mAnt">‹ Mês anterior</button>
@@ -155,7 +156,6 @@ a{color:var(--rose-d)}
       <button class="btn" type="button" id="btnImp">Imprimir</button>
     </div>
   </div>
-  <div class="kpis" id="kpis"></div>
   <div class="scroll"><table id="tCal"><thead><tr><th>Vencimento</th><th>Empresa</th><th>Obrigação</th><th>Competência</th><th class="c">Entregue</th><th class="c">Paga</th><th>Nº do recibo</th><th>Enviado em</th><th>Pago em</th><th>Obs. / recibo</th><th class="anx">Anexos</th></tr></thead><tbody></tbody></table></div>
   <div id="semData"></div>
   <p class="leg">Quadrinho <b style="color:#c0392b">vermelho</b> = vencido e falta fazer. <b style="color:#b8860b">Amarelo</b> = falta fazer, ainda no prazo. <b style="color:#2e8b57">Verde</b> = feito. Cinza = não se aplica. Clique no quadrinho para mudar. <b>Entregue</b> = declaração enviada (recibo). <b>Paga</b> = guia paga (comprovante). "–" = não existe essa etapa.<br>Barra vermelha na linha = vencida e pendente. Barra dourada = vence em até 7 dias. Passe o mouse no nome da obrigação para ver a regra.</p>
