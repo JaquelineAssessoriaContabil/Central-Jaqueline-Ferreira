@@ -120,6 +120,7 @@ a{color:var(--rose-d)}
     <div class="f"><label for="mes">Mês de vencimento</label><input type="month" id="mes"></div>
     <button class="btn sec mini" type="button" id="mProx">Próximo mês ›</button>
     <div class="f"><label for="fEmp">Empresa</label><select id="fEmp"></select></div>
+    <div class="f"><label for="fDep">Departamento</label><select id="fDep"><option value="">Todos</option><option value="fiscal">Fiscal</option><option value="pessoal">Pessoal</option><option value="contabil">Contábil</option></select></div>
     <div class="f"><label for="fSt">Mostrar</label><select id="fSt"><option value="">Tudo</option><option value="pend">Só pendentes</option><option value="ent">Falta entregar</option><option value="pag">Falta pagar</option><option value="ok">Só em dia</option></select></div>
     <button class="btn" type="button" id="btnImp">Imprimir este mês</button>
   </div>
@@ -302,6 +303,8 @@ function compMes(y,m,off){var t=m-off,yy=y;while(t<0){t+=12;yy--}return pad(t+1)
 
 /* ---------- regras ---------- */
 /* conf: ok = fonte oficial; sec = fonte secundária consistente; nao = não confirmado em 27/11/2026 */
+var DEP={esocial:"pessoal",dctfweb:"pessoal",darfinss:"pessoal",fgts:"pessoal",ecd:"contabil",ecf:"contabil"};
+function depDe(id){return DEP[id]||"fiscal"}
 var R=[
 {id:"dasmei",curto:"DAS-MEI",nome:"DAS-MEI (pagamento)",quem:"MEI",prazo:"Dia 20 do mês seguinte; se não for dia útil, próximo dia útil",t:{k:"mens",dia:20,adj:"prox",off:1},conf:"sec",fonte:"Portal do Simples Nacional (Res. CGSN 140/2018; Res. CGSN 179/2025 cita o vencimento original de 20). A regra do dia não útil não foi reconferida.",
  q:function(e){return e.reg==="mei"?["sim","MEI paga o DAS-MEI todo mês"]:["nao",""]}},
@@ -470,8 +473,9 @@ function renderCal(){
   var c=curMes(),fe=$("fEmp").value,fs=$("fSt").value;
   $("phMes").textContent=MESES[c.m]+" de "+c.y;
   var res=itensDoMes(c.y,c.m),h=hoje(),tb=$("tCal").tBodies[0];
-  var lista=res.com.filter(function(i){return !fe||i.e.id===fe});
-  var sem=res.sem.filter(function(i){return !fe||i.e.id===fe});
+  var fd=$("fDep").value;
+  var lista=res.com.filter(function(i){return (!fe||i.e.id===fe)&&(!fd||depDe(i.r.id)===fd)});
+  var sem=res.sem.filter(function(i){return (!fe||i.e.id===fe)&&(!fd||depDe(i.r.id)===fd)});
   var nPend=0,nAtr=0,nOk=0,nEnt=0,nPg=0,rows="";
   lista.forEach(function(i){
     var st=stOf(i.key),m=modoDe(i.key),eF=entFeito(st,m),pF=pagFeito(st,m),feito=eF&&pF;
@@ -593,7 +597,7 @@ function init(){
   load();migraPag();montaChecks();
   var n=new Date();$("mes").value=n.getFullYear()+"-"+pad(n.getMonth()+1);
   $("tabs").addEventListener("click",function(ev){var b=ev.target.closest("button");if(b)show(b.dataset.p)});
-  $("mes").addEventListener("change",renderCal);$("fEmp").addEventListener("change",renderCal);$("fSt").addEventListener("change",renderCal);
+  $("mes").addEventListener("change",renderCal);$("fEmp").addEventListener("change",renderCal);$("fDep").addEventListener("change",renderCal);$("fSt").addEventListener("change",renderCal);
   function mv(d){var c=curMes(),t=new Date(c.y,c.m+d,1);$("mes").value=t.getFullYear()+"-"+pad(t.getMonth()+1);renderCal()}
   $("mAnt").addEventListener("click",function(){mv(-1)});$("mProx").addEventListener("click",function(){mv(1)});
   $("btnImp").addEventListener("click",function(){show("cal");window.print()});
