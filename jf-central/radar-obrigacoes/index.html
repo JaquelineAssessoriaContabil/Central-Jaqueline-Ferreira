@@ -24,7 +24,7 @@ h3{margin:16px 0 6px;font-size:16px;color:#000}
 .sub{color:var(--muted);margin:0 0 12px;font-size:14px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:8px 0}
 .f{display:flex;flex-direction:column;gap:3px}
-.fbox{border:1px solid var(--line);border-radius:10px;padding:4px 12px;margin:8px 0;background:#fff}.fbox .row{margin:8px 0}.fbox select{width:100%}#fEmp{width:290px!important}#fObr{width:270px!important}#fDep,#fRes,#fSt,#fPer,#fVer{width:auto!important}.fbox{padding:6px 16px}.fbox .row{gap:14px;margin:12px 0}
+.fbox{border:1px solid var(--line);border-radius:10px;padding:4px 12px;margin:8px 0;background:#fff}.fbox .row{margin:8px 0}.fbox .f,.fbox .btn{width:195px;flex:0 0 195px}.fbox input[type=month]{padding:9px 10px!important;font-size:16px!important}.fbox .row{gap:12px!important}.fbox select,.fbox input[type=month]{width:100%;box-sizing:border-box;text-overflow:ellipsis}.fbox .btn{box-sizing:border-box;text-align:center;padding-left:8px;padding-right:8px}.fbox{padding:6px 16px}.fbox .row{gap:14px;margin:12px 0}
 .fbox .f label{font-size:13px;font-weight:700;color:#000;text-transform:none;letter-spacing:0}
 .fbox select,.fbox input[type=month]{font-size:17px;padding:9px 16px;border-radius:999px;border:1.5px solid var(--rose);background:#fff;color:#000;min-height:44px}
 .fbox select{padding-right:10px}
@@ -144,7 +144,6 @@ a{color:var(--rose-d)}
       <button class="btn sec mini" type="button" id="mProx">Próximo mês ›</button>
     <div class="f"><label for="fPer">Período</label><select id="fPer"><option value="mes">Só o mês escolhido</option><option value="ano">O ano inteiro</option><option value="tudo">Todos os meses</option></select></div>
     <div class="f"><label for="fVer">Ver por</label><select id="fVer"><option value="comp">Competência</option><option value="venc">Vencimento</option></select></div>
-      <button class="btn" type="button" id="btnImp" style="margin-left:auto">Imprimir</button>
     </div>
     <div class="row"><span class="fcap">Quais</span>
     <div class="f"><label for="fEmp">Empresa</label><select id="fEmp"></select></div>
@@ -152,6 +151,7 @@ a{color:var(--rose-d)}
     <div class="f"><label for="fObr">Obrigação</label><select id="fObr"><option value="">Todas</option></select></div>
     <div class="f"><label for="fRes">Responsável</label><select id="fRes"><option value="">Todos</option><option value="esc">Escritório (declarar/entregar)</option><option value="cli">Cliente (pagar a guia)</option></select></div>
     <div class="f"><label for="fSt">Mostrar</label><select id="fSt"><option value="">Tudo</option><option value="pend">Só pendentes</option><option value="ent">Falta entregar</option><option value="pag">Falta pagar</option><option value="ok">Só em dia</option></select></div>
+      <button class="btn" type="button" id="btnImp">Imprimir</button>
     </div>
   </div>
   <div class="kpis" id="kpis"></div>
@@ -503,7 +503,7 @@ function hoje(){var n=new Date();return D(n.getFullYear(),n.getMonth(),n.getDate
 
 function renderEmpSel(){
   var sel=$("fEmp"),cur=sel.value;
-  var h='<option value="">Todas as empresas</option>';
+  var h='<option value="">Todas</option>';
   S.empresas.forEach(function(e){h+='<option value="'+esc(e.id)+'">'+esc(e.nome)+'</option>'});
   sel.innerHTML=h;sel.value=cur;if(sel.value!==cur)sel.value=""
 }
