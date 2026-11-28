@@ -334,6 +334,8 @@ var R=[
  q:function(e){return(e.reg==="presumido"||e.reg==="real")?["sim","Apuração do IRPJ e da CSLL"]:["nao","Simples e MEI: dispensados"]}},
 {id:"darfirpj",curto:"IRPJ/CSLL",nome:"DARF de IRPJ e CSLL (trimestral)",quem:"Lucro Presumido (Real: confirmar)",prazo:"Último dia útil do mês seguinte ao trimestre",t:{k:"trim"},conf:"nao",fonte:"Lei 9.430/1996, art. 5º. Não reconferido em 27/11/2026.",
  q:function(e){if(e.reg==="presumido")return["sim","Apuração trimestral"];if(e.reg==="real")return["confirmar","Real: depende de apuração trimestral ou anual com estimativa mensal"];return["nao",""]}},
+{id:"parcmei",curto:"Parcelamento MEI",nome:"Parcelamento MEI",quem:"Empresa com parcelamento do MEI em andamento",prazo:"Parcela mensal, vence no último dia útil do mês (confira no seu parcelamento)",t:{k:"ultutil",off:0},conf:"nao",fonte:"Parcelas de receita 0055 no relatório de pagamentos da Receita. Prazo a conferir no próprio parcelamento.",
+ q:function(e){return e.parc?["sim","Parcela mensal do parcelamento do MEI"]:["nao","Sem parcelamento"]}},
 {id:"darfpis",curto:"PIS/COFINS",nome:"DARF de PIS e COFINS",quem:"Lucro Presumido e Lucro Real",prazo:"Dia 25 do mês seguinte; se não for dia útil, dia útil anterior",t:{k:"mens",dia:25,adj:"ant",off:1},conf:"nao",fonte:"Lei 10.833/2003 e Lei 10.637/2002. Não reconferido em 27/11/2026.",
  q:function(e){return(e.reg==="presumido"||e.reg==="real")?["sim","Cumulativo (Presumido) ou não cumulativo (Real)"]:["nao","No Simples, já estão no DAS"]}},
 {id:"efdicms",curto:"EFD ICMS/IPI",nome:"EFD ICMS/IPI (SPED Fiscal)",quem:"Contribuinte de ICMS/IPI no regime normal",prazo:"Prazo de SC não confirmado: defina a data",t:{k:"sem"},conf:"nao",fonte:"SEF/SC: página de perguntas do SPED Fiscal não abriu o texto do prazo. SEF/SC trata a EFD como declaração única de ICMS em fases (dispensa da DIME).",
@@ -354,6 +356,7 @@ var FLAGS=[
 ["com","Vende mercadorias","(contribuinte de ICMS)"],
 ["ind","Industrializa","(IPI)"],
 ["emp","Tem empregados",""],
+["parc","Tem parcelamento do MEI","(parcela mensal)"],
 ["pl","Paga pró-labore","(sócio com retirada)"],
 ["ret","Tem retenções na fonte","(retém IRRF, CSRF ou INSS de terceiros, ou contrata cessão de mão de obra)"],
 ["st","Tem ST, DIFAL ou antecipação de ICMS","(empresa do Simples)"],
@@ -452,7 +455,7 @@ function itensDoMes(y,m){
   out.sort(function(a,b){return a.data-b.data||a.e.nome.localeCompare(b.e.nome)});
   return{com:out,sem:sem};
 }
-var MODO={dasmei:"pag",darfinss:"pag",darfpis:"pag",fgts:"pag",darfirpj:"pag",pgdas:"both",iss:"both"};
+var MODO={parcmei:"pag",dasmei:"pag",darfinss:"pag",darfpis:"pag",fgts:"pag",darfirpj:"pag",pgdas:"both",iss:"both"};
 function modoDe(key){return MODO[String(key).split("|")[1]]||"ent"}
 function entFeito(st,m){return m==="pag"||st.s==="ok"||st.s==="na"}
 function pagFeito(st,m){return m==="ent"||st.p==="ok"||st.p==="na"}
