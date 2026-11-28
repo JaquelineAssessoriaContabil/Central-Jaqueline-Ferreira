@@ -14,7 +14,7 @@ body{margin:0;background:var(--rose-l);font-family:"Segoe UI",system-ui,-apple-s
 .aviso{background:#fff;border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:10px;padding:10px 14px;margin:14px 0;font-size:14px}
 .aviso.erro{border-left-color:var(--bad)}
 .aviso.ok{border-left-color:var(--ok)}
-.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:14px 0 0}@media(max-width:700px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:14px 0 0}@media(max-width:700px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tabs button{font:inherit;font-size:17px;font-weight:600;border:1.5px solid var(--rose);background:#fff;color:#000;border-radius:999px;padding:11px 12px;min-height:46px;cursor:pointer}
 .tabs button.on{background:var(--rose-d);color:#fff;border-color:var(--rose-d)}
 .panel{display:none;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-top:12px}
@@ -31,6 +31,10 @@ h3{margin:16px 0 6px;font-size:16px;color:#000}
 .fbox .btn{font-size:16px;padding:10px 20px;min-height:44px}
 .fbox .btn.mini{font-size:16px}
 .tgFil{display:inline-flex;align-items:center;gap:10px;font-size:17px;font-weight:700;color:#000;cursor:pointer;margin:2px 0 4px}.tgFil input{width:24px;height:24px;accent-color:#8E6F6B;cursor:pointer}.fbox.oculto{display:none}
+.cstat{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:700;font-size:14px;border:1.5px solid;white-space:nowrap}
+.cstat.ok{color:#2e8b57;border-color:#2e8b57}.cstat.br{color:#9a7400;border-color:#e0a800;background:#fff8e1}.cstat.ve{color:#fff;background:#c0392b;border-color:#c0392b}.cstat.po{color:#fff;background:#c0392b;border-color:#c0392b}.cstat.sem{color:#555;border-color:#aaa}
+#tCert input,#tCert select{font:inherit;font-size:15px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:#000}
+#tCert input.cNum{width:190px}#tCert input.cObs{width:100%;min-width:180px}
 .fcap{font-size:15px!important;width:70px!important}
 .fcap{width:56px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#000;align-self:center}
 .f label{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--rose-d)}
@@ -103,6 +107,7 @@ a{color:var(--rose-d)}
   td.obsTd{min-width:0}
   td:first-child{white-space:nowrap}td .nota{font-size:8px;color:#999}h2{font-size:12px;font-weight:600;margin:4px 0}tr.atraso td:first-child{border-left:2px solid #c0392b}
   textarea.obs{display:none!important}
+  #tCert input,#tCert select{border:0!important;font-size:9px!important;padding:0!important;width:auto!important;background:none!important;appearance:none;-webkit-appearance:none}#tCert input[type=date]::-webkit-calendar-picker-indicator{display:none}.cstat{font-size:9px!important;padding:1px 6px!important;background:none!important;color:#000!important}.cstat.po,.cstat.ve{border-color:#c0392b;color:#c0392b!important;font-weight:700}
   input.recIn,input.dtIn{font-size:9px!important;width:auto!important;border:0!important}input.dtIn::-webkit-calendar-picker-indicator{display:none}input.recIn::placeholder{color:transparent}
   .obsP{display:block;color:#555;font-size:9px;line-height:1.3}
   button.sq{width:13px;height:13px;border-radius:3px;border:1.5px solid;background:none!important;font-size:9px;padding:0;line-height:10px}
@@ -130,6 +135,7 @@ a{color:var(--rose-d)}
   <button type="button" data-p="cal" class="on">Calendário do mês</button>
   <button type="button" data-p="mx">Matriz por empresa</button>
   <button type="button" data-p="emp">Empresas</button>
+  <button type="button" data-p="cert">Certidões</button>
   <button type="button" data-p="reg">Regras e fontes</button>
   <button type="button" data-p="bk">Backup</button>
 </nav>
@@ -195,6 +201,20 @@ a{color:var(--rose-d)}
   <div class="scroll"><table id="tEmp"><thead><tr><th>Empresa</th><th>Regime</th><th>Resumo</th><th></th></tr></thead><tbody></tbody></table></div>
 </section>
 
+<section class="panel" id="p-cert">
+  <div class="printhead"><img alt="" class="phlogo"><div><b>Radar de Obrigações — Certidões</b><br>Jaqueline Ferreira Assessoria Contábil • CRC SC-013019/O-4</div></div>
+  <h2>Certidões</h2>
+  <p class="sub">Uma linha por empresa e certidão. Preencha a emissão e a <b>validade que está impressa na certidão</b> (o Radar não calcula prazo sozinho). Escolha "Com pendência" quando a certidão sair positiva.</p>
+  <div class="kpis" id="ckpis"></div>
+  <div class="fbox noprint"><div class="row" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr))!important">
+    <div class="f"><label for="cEmp">Empresa</label><select id="cEmp"></select></div>
+    <div class="f"><label for="cTipo">Certidão</label><select id="cTipo"></select></div>
+    <div class="f"><label for="cMostra">Mostrar</label><select id="cMostra"><option value="">Tudo</option><option value="prob">Só o que precisa de atenção</option><option value="venc">Vencidas ou sem certidão</option><option value="breve">Vencem em até 15 dias</option><option value="pos">Com pendência</option></select></div>
+    <button class="btn" type="button" id="btnImpC">Imprimir</button>
+  </div></div>
+  <div class="scroll"><table id="tCert"><thead><tr><th>Empresa</th><th>Certidão</th><th>Situação</th><th>Emitida em</th><th>Validade</th><th>Nº / código</th><th>Resultado</th><th>Obs.</th></tr></thead><tbody></tbody></table></div>
+  <div class="printfoot">WhatsApp (49) 9.9980-3552 • contato@jaquelineferreiracontadora.com.br</div>
+</section>
 <section class="panel" id="p-reg">
   <h2>Regras e fontes</h2>
   <p class="sub">Cada obrigação com o prazo usado, quem entrega e o quanto foi conferido. Conferência feita em 27/11/2026.</p>
@@ -307,8 +327,8 @@ var MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto
 var DSEM=["dom","seg","ter","qua","qui","sex","sáb"];
 
 /* ---------- estado ---------- */
-var S={empresas:[],status:{},feriados:"",anexos:{}};
-function load(){try{var j=JSON.parse(localStorage.getItem(KEY)||"null");if(j&&Array.isArray(j.empresas)){S.empresas=j.empresas;S.status=j.status||{};S.feriados=j.feriados||"";S.anexos=j.anexos||{};Object.keys(S.status).forEach(function(k){var t=S.status[k];if(t&&!t.rec&&t.s==="ok"&&modoDe(k)!=="pag"){var m=/Rec(?:ibo)?\.?\s*([0-9][0-9.\-]{9,})/i.exec(t.obs||"");if(m)t.rec=m[1].replace(/[.\-]+$/,"")}})}}catch(e){}}
+var S={empresas:[],status:{},feriados:"",anexos:{},cert:{}};
+function load(){try{var j=JSON.parse(localStorage.getItem(KEY)||"null");if(j&&Array.isArray(j.empresas)){S.empresas=j.empresas;S.status=j.status||{};S.feriados=j.feriados||"";S.anexos=j.anexos||{};S.cert=j.cert||{};Object.keys(S.status).forEach(function(k){var t=S.status[k];if(t&&!t.rec&&t.s==="ok"&&modoDe(k)!=="pag"){var m=/Rec(?:ibo)?\.?\s*([0-9][0-9.\-]{9,})/i.exec(t.obs||"");if(m)t.rec=m[1].replace(/[.\-]+$/,"")}})}}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){aviso("Não consegui gravar neste navegador. Baixe o backup agora para não perder os dados.","erro")}}
 var avT=null;
 function aviso(t,tipo){var a=$("aviso");a.textContent=t;a.className="aviso"+(tipo?" "+tipo:"");a.hidden=false;clearTimeout(avT);avT=setTimeout(function(){a.hidden=true},9000)}
@@ -636,21 +656,44 @@ function aplicaImport(){
   var ok=window.indexedDB?dbClear():Promise.resolve();
   ok.then(function(){return arqs.reduce(function(p,a){return p.then(function(){return dbPut({id:a.id,name:a.name,type:a.type,size:a.size,blob:debase(a.data,a.type)})})},Promise.resolve())})
   .then(function(){
-    S.empresas=d.empresas;S.status=d.status||{};S.feriados=d.feriados||"";S.anexos=d.anexos||{};hCache={};migraPag();save();armImp=null;$("bkImp").value="";$("bkConf").hidden=true;renderAll();aviso("Backup restaurado"+(arqs.length?" com "+arqs.length+" anexo(s)":"")+".","ok")})
+    S.empresas=d.empresas;S.status=d.status||{};S.feriados=d.feriados||"";S.anexos=d.anexos||{};S.cert=d.cert||{};hCache={};migraPag();save();armImp=null;$("bkImp").value="";$("bkConf").hidden=true;renderAll();aviso("Backup restaurado"+(arqs.length?" com "+arqs.length+" anexo(s)":"")+".","ok")})
   .catch(function(){aviso("Não consegui restaurar os anexos deste backup.","erro")})}
 
 /* ---------- geral ---------- */
-function renderAll(){renderEmpSel();renderCal();renderMx();renderEmp();renderReg();$("feriados").value=S.feriados}
+
+/* ---------- certidões ---------- */
+var CT=[["fed","CND Federal"],["fgts","CRF FGTS"],["trab","CNDT (trabalhista)"],["est","CND Estadual (SC)"],["mun","CND Municipal"]];
+function cDias(v){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||"");if(!m)return null;var d=D(+m[1],+m[2]-1,+m[3]);return Math.round((d-hoje())/864e5)}
+function cSit(c){c=c||{};var n=cDias(c.val);if(c.res==="pos")return["po","Com pendência",4];if(n===null)return["sem","Sem certidão",3];if(n<0)return["ve","Vencida há "+(-n)+" d",3];if(n<=15)return["br","Vence em "+n+" d",2];return["ok","Vigente ("+n+" d)",1]}
+function renderCert(){
+  var eS=$("cEmp"),tS=$("cTipo");
+  if(eS.options.length!==S.empresas.filter(function(e){return !e.inativa}).length+1||tS.options.length<2){
+    var cur=eS.value,h='<option value="">Todas</option>';S.empresas.filter(function(e){return !e.inativa}).forEach(function(e){h+='<option value="'+esc(e.id)+'">'+esc(e.nome)+'</option>'});eS.innerHTML=h;if(cur)eS.value=cur;
+    if(tS.options.length<2){var th='<option value="">Todas</option>';CT.forEach(function(t){th+='<option value="'+t[0]+'">'+esc(t[1])+'</option>'});tS.innerHTML=th}}
+  var fe=eS.value,ft=tS.value,fm=$("cMostra").value,rows="",k={ok:0,br:0,ve:0,po:0};
+  S.empresas.filter(function(e){return !e.inativa&&(!fe||e.id===fe)}).forEach(function(e){CT.forEach(function(t){
+    if(ft&&t[0]!==ft)return;var key=e.id+"|"+t[0],c=S.cert[key]||{},st=cSit(c);
+    if(st[0]==="ok")k.ok++;else if(st[0]==="br")k.br++;else if(st[0]==="po")k.po++;else k.ve++;
+    if(fm==="prob"&&st[2]===1)return;if(fm==="venc"&&st[0]!=="ve"&&st[0]!=="sem")return;if(fm==="breve"&&st[0]!=="br")return;if(fm==="pos"&&st[0]!=="po")return;
+    rows+='<tr><td class="emp" title="'+esc(e.nome)+'">'+esc(e.nome)+'</td><td>'+esc(t[1])+'</td><td><span class="cstat '+st[0]+'">'+esc(st[1])+'</span></td>'
+     +'<td><input type="date" class="cIn" data-k="'+esc(key)+'" data-w="emi" value="'+esc(c.emi||"")+'" aria-label="Data de emissão"></td>'
+     +'<td><input type="date" class="cIn" data-k="'+esc(key)+'" data-w="val" value="'+esc(c.val||"")+'" aria-label="Validade"></td>'
+     +'<td><input type="text" class="cIn cNum" data-k="'+esc(key)+'" data-w="num" maxlength="60" value="'+esc(c.num||"")+'" placeholder="nº ou código"></td>'
+     +'<td><select class="cIn" data-k="'+esc(key)+'" data-w="res"><option value=""'+(!c.res?" selected":"")+'>–</option><option value="neg"'+(c.res==="neg"?" selected":"")+'>Negativa / regular</option><option value="pos"'+(c.res==="pos"?" selected":"")+'>Com pendência</option></select></td>'
+     +'<td><input type="text" class="cIn cObs" data-k="'+esc(key)+'" data-w="obs" maxlength="200" value="'+esc(c.obs||"")+'" placeholder="observação"></td></tr>'})});
+  $("tCert").tBodies[0].innerHTML=rows||'<tr><td colspan="8" class="vazio">Nada para mostrar neste filtro.</td></tr>';
+  $("ckpis").innerHTML='<div class="kpi ok"><b>'+k.ok+'</b>vigentes</div><div class="kpi"><b>'+k.br+'</b>vencem em até 15 dias</div><div class="kpi bad"><b>'+k.ve+'</b>vencidas ou sem certidão</div><div class="kpi bad"><b>'+k.po+'</b>com pendência</div><div class="kpi"><b>'+(k.ok+k.br+k.ve+k.po)+'</b>no total</div>'}
+function renderAll(){renderEmpSel();renderCal();renderCert();renderMx();renderEmp();renderReg();$("feriados").value=S.feriados}
 function show(p){
   document.querySelectorAll(".panel").forEach(function(x){x.classList.remove("on","imprime")});
   document.querySelectorAll("#tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.p===p)});
-  var el=$("p-"+p);el.classList.add("on");if(p==="cal"||p==="mx")el.classList.add("imprime")}
+  var el=$("p-"+p);el.classList.add("on");if(p==="cal"||p==="mx"||p==="cert")el.classList.add("imprime");if(p==="cert")renderCert()}
 function init(){
   document.querySelectorAll(".phlogo").forEach(function(i){i.src=document.querySelector(".logo").src});
   load();migraPag();montaChecks();
   var n=new Date();$("mes").value=n.getFullYear()+"-"+pad(n.getMonth()+1);
   $("tabs").addEventListener("click",function(ev){var b=ev.target.closest("button");if(b)show(b.dataset.p)});
-  $("mes").addEventListener("change",renderCal);$("fEmp").addEventListener("change",renderCal);$("fDep").addEventListener("change",renderCal);$("fRes").addEventListener("change",renderCal);$("fObr").addEventListener("change",renderCal);(function(){var tg=$("tgFil"),bx=$("fbox");function ap(){bx.classList.toggle("oculto",!tg.checked)}try{if(localStorage.getItem("jf_radar_fil")==="0")tg.checked=false}catch(e){}ap();tg.addEventListener("change",function(){ap();try{localStorage.setItem("jf_radar_fil",tg.checked?"1":"0")}catch(e){}})})();document.addEventListener("input",function(ev){var t=ev.target;if(t.classList&&t.classList.contains("recIn")){var st=S.status[t.dataset.k]||{s:"pend",p:"pend",obs:""};st.rec=t.value.slice(0,40);S.status[t.dataset.k]=st;save()}});document.addEventListener("change",function(ev){var t=ev.target;if(t.classList&&t.classList.contains("dtIn")){var st=S.status[t.dataset.k]||{s:"pend",p:"pend",obs:""};if(t.value)st[t.dataset.w]=t.value;else delete st[t.dataset.w];S.status[t.dataset.k]=st;save()}});$("fAno").addEventListener("change",function(){var v=$("mes").value||"";var mm=/^\d{4}-(\d{2})$/.test(v)?v.slice(5):"01";$("mes").value=$("fAno").value+"-"+mm;renderCal()});$("fVer").addEventListener("change",renderCal);$("fPer").addEventListener("change",renderCal);$("fSt").addEventListener("change",renderCal);
+  $("mes").addEventListener("change",renderCal);$("fEmp").addEventListener("change",renderCal);$("fDep").addEventListener("change",renderCal);$("fRes").addEventListener("change",renderCal);$("fObr").addEventListener("change",renderCal);["cEmp","cTipo","cMostra"].forEach(function(i){$(i).addEventListener("change",renderCert)});$("btnImpC").addEventListener("click",function(){show("cert");window.print()});document.addEventListener("change",function(ev){var t=ev.target;if(!t.classList||!t.classList.contains("cIn"))return;var c=S.cert[t.dataset.k]||{};if(t.value)c[t.dataset.w]=t.value;else delete c[t.dataset.w];S.cert[t.dataset.k]=c;save();renderCert()});(function(){var tg=$("tgFil"),bx=$("fbox");function ap(){bx.classList.toggle("oculto",!tg.checked)}try{if(localStorage.getItem("jf_radar_fil")==="0")tg.checked=false}catch(e){}ap();tg.addEventListener("change",function(){ap();try{localStorage.setItem("jf_radar_fil",tg.checked?"1":"0")}catch(e){}})})();document.addEventListener("input",function(ev){var t=ev.target;if(t.classList&&t.classList.contains("recIn")){var st=S.status[t.dataset.k]||{s:"pend",p:"pend",obs:""};st.rec=t.value.slice(0,40);S.status[t.dataset.k]=st;save()}});document.addEventListener("change",function(ev){var t=ev.target;if(t.classList&&t.classList.contains("dtIn")){var st=S.status[t.dataset.k]||{s:"pend",p:"pend",obs:""};if(t.value)st[t.dataset.w]=t.value;else delete st[t.dataset.w];S.status[t.dataset.k]=st;save()}});$("fAno").addEventListener("change",function(){var v=$("mes").value||"";var mm=/^\d{4}-(\d{2})$/.test(v)?v.slice(5):"01";$("mes").value=$("fAno").value+"-"+mm;renderCal()});$("fVer").addEventListener("change",renderCal);$("fPer").addEventListener("change",renderCal);$("fSt").addEventListener("change",renderCal);
   function mv(d){var c=curMes(),t=new Date(c.y,c.m+d,1);$("mes").value=t.getFullYear()+"-"+pad(t.getMonth()+1);renderCal()}
   $("mAnt").addEventListener("click",function(){mv(-1)});$("mProx").addEventListener("click",function(){mv(1)});
   $("btnImp").addEventListener("click",function(){show("cal");window.print()});
@@ -669,7 +712,7 @@ function init(){
   $("bkImp").addEventListener("change",function(){var f=this.files&&this.files[0];if(f)importa(f)});
   $("bkConf").addEventListener("click",aplicaImport);
   $("bkLimpa").addEventListener("click",function(){var b=this;if(!armLimpa){armLimpa=true;b.textContent="Clique de novo para apagar tudo";b.classList.add("arm");clearTimeout(armLT);armLT=setTimeout(function(){armLimpa=false;b.textContent="Apagar tudo";b.classList.remove("arm")},4000);return}
-    S={empresas:[],status:{},feriados:"",anexos:{}};save();if(window.indexedDB)dbClear().catch(function(){});armLimpa=false;b.textContent="Apagar tudo";b.classList.remove("arm");limpaForm();renderAll();aviso("Tudo apagado.","ok")});
+    S={empresas:[],status:{},feriados:"",anexos:{},cert:{}};save();if(window.indexedDB)dbClear().catch(function(){});armLimpa=false;b.textContent="Apagar tudo";b.classList.remove("arm");limpaForm();renderAll();aviso("Tudo apagado.","ok")});
   renderAll();
 }
 window.__radar={R:R,D:D,util:util,prox:prox,ant:ant,ultUtil:ultUtil,nUtil:nUtil,itensDoMes:itensDoMes,get S(){return S},fmt:fmt};
