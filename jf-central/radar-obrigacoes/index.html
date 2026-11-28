@@ -61,7 +61,7 @@ label.btn.mini{display:inline-block;margin-top:3px}
 label.btn input{display:none}
 th.c,td.c{text-align:center}
 button.sq{width:26px;height:26px;border-radius:6px;border:2px solid transparent;font-size:15px;font-weight:700;color:#fff;cursor:pointer;line-height:1;padding:0}
-button.sq.pend{background:#c0392b;border-color:#c0392b}button.sq.ok{background:#2e8b57;border-color:#2e8b57}button.sq.na{background:#e6dcda;border-color:#cbbab7;color:#7a6a67}
+button.sq.pend{background:#e0a800;border-color:#e0a800}tr.atraso button.sq.pend{background:#c0392b;border-color:#c0392b}button.sq.ok{background:#2e8b57;border-color:#2e8b57}button.sq.na{background:#e6dcda;border-color:#cbbab7;color:#7a6a67}
 button.sq:hover{filter:brightness(1.1)}button.sq:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .mx td,.mx th{text-align:center;padding:5px 6px;font-size:13px}
 .mx td.e,.mx th.e{text-align:left;position:sticky;left:0;background:#fff;font-weight:600;min-width:170px;z-index:1}
@@ -96,7 +96,7 @@ a{color:var(--rose-d)}
   textarea.obs{display:none!important}
   .obsP{display:block;color:#555;font-size:9px;line-height:1.3}
   button.sq{width:13px;height:13px;border-radius:3px;border:1.5px solid;background:none!important;font-size:9px;padding:0;line-height:10px}
-  button.sq.pend{border-color:#c0392b;color:#c0392b}button.sq.ok{border-color:#2e8b57;color:#2e8b57}button.sq.na{border-color:#bbb;color:#999}
+  button.sq.pend{border-color:#e0a800;color:#e0a800}tr.atraso button.sq.pend{border-color:#c0392b;color:#c0392b}button.sq.ok{border-color:#2e8b57;color:#2e8b57}button.sq.na{border-color:#bbb;color:#999}
   select,input,input[type=text]{border:0!important;background:none!important;padding:0;appearance:none;-webkit-appearance:none}
   ::placeholder{color:transparent}
   tr{break-inside:avoid}
@@ -142,7 +142,7 @@ a{color:var(--rose-d)}
   <div class="kpis" id="kpis"></div>
   <div class="scroll"><table id="tCal"><thead><tr><th>Vencimento</th><th>Empresa</th><th>Obrigação</th><th>Competência</th><th class="c">Entregue</th><th class="c">Paga</th><th>Obs. / recibo</th><th class="anx">Anexos</th></tr></thead><tbody></tbody></table></div>
   <div id="semData"></div>
-  <p class="leg">Quadrinho <b style="color:#c0392b">vermelho</b> = falta fazer. <b style="color:#2e8b57">Verde</b> = feito. Cinza = não se aplica. Clique no quadrinho para mudar. <b>Entregue</b> = declaração enviada (recibo). <b>Paga</b> = guia paga (comprovante). "–" = não existe essa etapa.<br>Barra vermelha na linha = vencida e pendente. Barra dourada = vence em até 7 dias. Passe o mouse no nome da obrigação para ver a regra.</p>
+  <p class="leg">Quadrinho <b style="color:#c0392b">vermelho</b> = vencido e falta fazer. <b style="color:#b8860b">Amarelo</b> = falta fazer, ainda no prazo. <b style="color:#2e8b57">Verde</b> = feito. Cinza = não se aplica. Clique no quadrinho para mudar. <b>Entregue</b> = declaração enviada (recibo). <b>Paga</b> = guia paga (comprovante). "–" = não existe essa etapa.<br>Barra vermelha na linha = vencida e pendente. Barra dourada = vence em até 7 dias. Passe o mouse no nome da obrigação para ver a regra.</p>
   <div class="printfoot">WhatsApp (49) 9.9980-3552 • contato@jaquelineferreiracontadora.com.br • Datas calculadas pela regra; conferir no calendário oficial antes de depender delas.</div>
 </section>
 
