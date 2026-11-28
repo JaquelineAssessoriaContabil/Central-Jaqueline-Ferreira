@@ -51,6 +51,7 @@ th{background:var(--rose-l);color:#000;font-size:13px;position:sticky;top:0}
 tr.atraso td:first-child{border-left:4px solid var(--bad)}
 tr.prox td:first-child{border-left:4px solid var(--gold)}
 tr.feito td{color:var(--muted)}
+td.obsTd{min-width:260px}textarea.obs{width:100%;min-width:240px;font:inherit;font-size:13px;line-height:1.35;padding:6px 8px;border:1px solid #d9c9c6;border-radius:8px;resize:vertical;color:#222;background:#fff;box-sizing:border-box}
 .anx{min-width:210px}
 .chip{display:flex;gap:6px;align-items:center;font-size:13px;margin:2px 0;flex-wrap:wrap}
 .chip a{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block}
@@ -476,7 +477,7 @@ function renderCal(){
     var cls=feito?"feito":(i.data<h?"atraso":((i.data-h)/864e5<=7?"prox":""));
     rows+='<tr class="'+cls+'"><td>'+fmt(i.data)+' <span class="nota">'+DSEM[i.data.getDay()]+'</span></td><td>'+esc(i.e.nome)+'</td><td class="nome">'+esc(i.r.nome)+'</td><td>'+esc(i.comp)+'</td><td>'+(i.est==="confirmar"?'<span class="tag conf" title="'+esc(i.motivo)+'">confirmar</span> ':'')+'<span class="nota">'+esc(i.motivo)+'</span></td>'
      +'<td>'+celEnt(i.key,st)+'</td><td>'+celPag(i.key,st)+'</td>'
-     +'<td><input type="text" class="obs" data-k="'+esc(i.key)+'" maxlength="80" value="'+esc(st.obs||"")+'" placeholder="recibo, protocolo…"></td><td class="anx">'+anxHtml(i.key)+'</td></tr>'});
+     +'<td class="obsTd"><textarea class="obs" data-k="'+esc(i.key)+'" rows="3" maxlength="200" placeholder="recibo, guia, protocolo…">'+esc(st.obs||"")+'</textarea></td><td class="anx">'+anxHtml(i.key)+'</td></tr>'});
   if(!rows)rows='<tr><td colspan="9" class="vazio">'+(S.empresas.length?"Nada para mostrar neste filtro.":"Cadastre as empresas na aba Empresas para ver o calendário.")+'</td></tr>';
   tb.innerHTML=rows;
   $("kpis").innerHTML='<div class="kpi"><b>'+lista.length+'</b>no mês</div><div class="kpi"><b>'+nPend+'</b>pendentes</div><div class="kpi bad"><b>'+nAtr+'</b>vencidas e pendentes</div><div class="kpi ok"><b>'+nEnt+'</b>entregues</div><div class="kpi ok"><b>'+nPg+'</b>pagas</div>';
@@ -596,7 +597,7 @@ function init(){
   document.addEventListener("change",function(ev){var t=ev.target;
     if(t.classList.contains("stSel")||t.classList.contains("pgSel")){var k=t.dataset.k,st=S.status[k]||{s:"pend",p:"pend",obs:""},hj=new Date().toISOString().slice(0,10);if(t.classList.contains("pgSel")){st.p=t.value;if(t.value==="ok")st.pdt=hj}else{st.s=t.value;if(t.value==="ok")st.dt=hj}S.status[k]=st;if(st.s==="pend"&&(!st.p||st.p==="pend")&&!st.obs)delete S.status[k];save();renderCal()}
     else if(t.classList.contains("anxIn")){if(t.files&&t.files.length)anexa(t.dataset.k,t.files);t.value=""}
-    else if(t.classList.contains("obs")){var k2=t.dataset.k,s2=S.status[k2]||{s:"pend",p:"pend",obs:""};s2.obs=t.value.slice(0,80);S.status[k2]=s2;save()}});
+    else if(t.classList.contains("obs")){var k2=t.dataset.k,s2=S.status[k2]||{s:"pend",p:"pend",obs:""};s2.obs=t.value.slice(0,200);S.status[k2]=s2;save()}});
   document.addEventListener("click",function(ev){var a=ev.target.closest("a[data-open]");if(a){ev.preventDefault();abreAnexo(a.dataset.open);return}var x=ev.target.closest("button[data-rm]");if(x)removeAnexo(x)});
   $("eCnpj").addEventListener("input",function(){this.value=mascCnpj(this.value)});
   $("eSalvar").addEventListener("click",salvaEmp);$("eNovo").addEventListener("click",limpaForm);
