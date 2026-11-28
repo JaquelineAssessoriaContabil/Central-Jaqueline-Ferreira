@@ -140,6 +140,7 @@ a{color:var(--rose-d)}
     <div class="row"><span class="fcap">Quais</span>
     <div class="f"><label for="fEmp">Empresa</label><select id="fEmp"></select></div>
     <div class="f"><label for="fDep">Departamento</label><select id="fDep"><option value="">Todos</option><option value="fiscal">Fiscal</option><option value="pessoal">Pessoal</option><option value="contabil">Contábil</option></select></div>
+    <div class="f"><label for="fObr">Obrigação</label><select id="fObr"><option value="">Todas</option></select></div>
     <div class="f"><label for="fRes">Responsável</label><select id="fRes"><option value="">Todos</option><option value="esc">Escritório (declarar/entregar)</option><option value="cli">Cliente (pagar a guia)</option></select></div>
     <div class="f"><label for="fSt">Mostrar</label><select id="fSt"><option value="">Tudo</option><option value="pend">Só pendentes</option><option value="ent">Falta entregar</option><option value="pag">Falta pagar</option><option value="ok">Só em dia</option></select></div>
       <button class="btn" type="button" id="btnImp">Imprimir</button>
@@ -503,12 +504,13 @@ function itensPeriodo(y,per,porComp){var com=[],sem=[],ini=new Date(2026,0,1);fo
 com.sort(function(a,b){return (porComp?refYM(a.comp)-refYM(b.comp):0)||a.data-b.data||a.e.nome.localeCompare(b.e.nome)});return{com:com,sem:sem}}
 function curMes(){var v=$("mes").value;if(!/^\d{4}-\d{2}$/.test(v)){var n=new Date();v=n.getFullYear()+"-"+pad(n.getMonth()+1);$("mes").value=v}return{y:+v.slice(0,4),m:+v.slice(5)-1}}
 function renderCal(){
+  var oS=$("fObr");if(oS.options.length<2){var oh='<option value="">Todas</option><option value="_parc">Só parcelamentos</option>';R.forEach(function(r){oh+='<option value="'+esc(r.id)+'">'+esc(r.nome)+'</option>'});oS.innerHTML=oh}
   var c=curMes(),fe=$("fEmp").value,fs=$("fSt").value;
   $("phMes").textContent=MESES[c.m]+" de "+c.y;
   var porComp=$("fVer").value==="comp";$("lbMes").textContent=porComp?"Mês de competência":"Mês de vencimento";
   var per=$("fPer").value;if(per!=="mes")$("phMes").textContent=per==="ano"?"Ano de "+c.y:"Todos os meses";
   var res=per!=="mes"?itensPeriodo(c.y,per,porComp):(porComp?itensPorComp(c.y,c.m):itensDoMes(c.y,c.m)),h=hoje(),tb=$("tCal").tBodies[0];
-  var fd=$("fDep").value,fr=$("fRes").value;function resOk(i){var m=modoDe(i.key);return !fr||(fr==="esc"?m!=="pag":m!=="ent")}
+  var fd=$("fDep").value,fr=$("fRes").value;function resOk(i){var m=modoDe(i.key),fo=$("fObr").value;if(fo&&(fo==="_parc"?i.r.id.indexOf("parc")!==0:i.r.id!==fo))return false;return !fr||(fr==="esc"?m!=="pag":m!=="ent")}
   var lista=res.com.filter(function(i){return (!fe||i.e.id===fe)&&(!fd||depDe(i.r.id)===fd)&&resOk(i)});
   var sem=res.sem.filter(function(i){return (!fe||i.e.id===fe)&&(!fd||depDe(i.r.id)===fd)&&resOk(i)});
   var nPend=0,nAtr=0,nOk=0,nEnt=0,nPg=0,rows="";
@@ -633,7 +635,7 @@ function init(){
   load();migraPag();montaChecks();
   var n=new Date();$("mes").value=n.getFullYear()+"-"+pad(n.getMonth()+1);
   $("tabs").addEventListener("click",function(ev){var b=ev.target.closest("button");if(b)show(b.dataset.p)});
-  $("mes").addEventListener("change",renderCal);$("fEmp").addEventListener("change",renderCal);$("fDep").addEventListener("change",renderCal);$("fRes").addEventListener("change",renderCal);$("fVer").addEventListener("change",renderCal);$("fPer").addEventListener("change",renderCal);$("fSt").addEventListener("change",renderCal);
+  $("mes").addEventListener("change",renderCal);$("fEmp").addEventListener("change",renderCal);$("fDep").addEventListener("change",renderCal);$("fRes").addEventListener("change",renderCal);$("fObr").addEventListener("change",renderCal);$("fVer").addEventListener("change",renderCal);$("fPer").addEventListener("change",renderCal);$("fSt").addEventListener("change",renderCal);
   function mv(d){var c=curMes(),t=new Date(c.y,c.m+d,1);$("mes").value=t.getFullYear()+"-"+pad(t.getMonth()+1);renderCal()}
   $("mAnt").addEventListener("click",function(){mv(-1)});$("mProx").addEventListener("click",function(){mv(1)});
   $("btnImp").addEventListener("click",function(){show("cal");window.print()});
