@@ -116,13 +116,13 @@ a{color:var(--rose-d)}
     <div class="f"><label for="mes">Mês de vencimento</label><input type="month" id="mes"></div>
     <button class="btn sec mini" type="button" id="mProx">Próximo mês ›</button>
     <div class="f"><label for="fEmp">Empresa</label><select id="fEmp"></select></div>
-    <div class="f"><label for="fSt">Mostrar</label><select id="fSt"><option value="">Tudo</option><option value="pend">Só pendentes</option><option value="ok">Só entregues</option></select></div>
+    <div class="f"><label for="fSt">Mostrar</label><select id="fSt"><option value="">Tudo</option><option value="pend">Só pendentes</option><option value="ent">Falta entregar</option><option value="pag">Falta pagar</option><option value="ok">Só em dia</option></select></div>
     <button class="btn" type="button" id="btnImp">Imprimir este mês</button>
   </div>
   <div class="kpis" id="kpis"></div>
-  <div class="scroll"><table id="tCal"><thead><tr><th>Vencimento</th><th>Empresa</th><th>Obrigação</th><th>Competência</th><th>Situação da regra</th><th>Status</th><th>Obs. / recibo</th><th>Anexos</th></tr></thead><tbody></tbody></table></div>
+  <div class="scroll"><table id="tCal"><thead><tr><th>Vencimento</th><th>Empresa</th><th>Obrigação</th><th>Competência</th><th>Situação da regra</th><th>Entregue</th><th>Paga</th><th>Obs. / recibo</th><th>Anexos</th></tr></thead><tbody></tbody></table></div>
   <div id="semData"></div>
-  <p class="leg">Linha com barra vermelha = vencida e pendente. Barra dourada = vence em até 7 dias. "Confirmar" = a regra depende de algo que ainda não foi confirmado (veja a aba Regras e fontes).</p>
+  <p class="leg"><b>Entregue</b> = declaração transmitida (tem recibo). <b>Paga</b> = guia paga (tem comprovante). Onde só existe um dos dois, o outro mostra "–". <br>Linha com barra vermelha = vencida e pendente. Barra dourada = vence em até 7 dias. "Confirmar" = a regra depende de algo que ainda não foi confirmado (veja a aba Regras e fontes).</p>
   <div class="printfoot">WhatsApp (49) 9.9980-3552 • contato@jaquelineferreiracontadora.com.br • Datas calculadas pela regra; conferir no calendário oficial antes de depender delas.</div>
 </section>
 
@@ -441,7 +441,15 @@ function itensDoMes(y,m){
   out.sort(function(a,b){return a.data-b.data||a.e.nome.localeCompare(b.e.nome)});
   return{com:out,sem:sem};
 }
-function stOf(key){return S.status[key]||{s:"pend",obs:""}}
+var MODO={dasmei:"pag",darfinss:"pag",darfpis:"pag",fgts:"pag",darfirpj:"pag",pgdas:"both",iss:"both"};
+function modoDe(key){return MODO[String(key).split("|")[1]]||"ent"}
+function entFeito(st,m){return m==="pag"||st.s==="ok"||st.s==="na"}
+function pagFeito(st,m){return m==="ent"||st.p==="ok"||st.p==="na"}
+function migraPag(){var ch=false;Object.keys(S.status).forEach(function(k){var st=S.status[k];if(modoDe(k)==="pag"&&!st.p&&(st.s==="ok"||st.s==="na")){st.p=st.s;if(st.dt)st.pdt=st.dt;ch=true}});if(ch)save()}
+function stOf(key){return S.status[key]||{s:"pend",p:"pend",obs:""}}
+function selSt(k,cls,v,lbl){return '<select data-k="'+esc(k)+'" class="'+cls+'"><option value="pend"'+(v==="ok"||v==="na"?"":" selected")+'>Pendente</option><option value="ok"'+(v==="ok"?" selected":"")+'>'+lbl+'</option><option value="na"'+(v==="na"?" selected":"")+'>Não se aplica</option></select>'}
+function celEnt(k,st){return modoDe(k)==="pag"?'<span class="nota">–</span>':selSt(k,"stSel",st.s,"Entregue")}
+function celPag(k,st){return modoDe(k)==="ent"?'<span class="nota">–</span>':selSt(k,"pgSel",st.p,"Paga")}
 function hoje(){var n=new Date();return D(n.getFullYear(),n.getMonth(),n.getDate())}
 
 function renderEmpSel(){
@@ -457,23 +465,24 @@ function renderCal(){
   var res=itensDoMes(c.y,c.m),h=hoje(),tb=$("tCal").tBodies[0];
   var lista=res.com.filter(function(i){return !fe||i.e.id===fe});
   var sem=res.sem.filter(function(i){return !fe||i.e.id===fe});
-  var nPend=0,nAtr=0,nOk=0,rows="";
+  var nPend=0,nAtr=0,nOk=0,nEnt=0,nPg=0,rows="";
   lista.forEach(function(i){
-    var st=stOf(i.key),feito=st.s==="ok"||st.s==="na";
+    var st=stOf(i.key),m=modoDe(i.key),eF=entFeito(st,m),pF=pagFeito(st,m),feito=eF&&pF;
+    if(m!=="pag"&&(st.s==="ok"))nEnt++;if(m!=="ent"&&(st.p==="ok"))nPg++;
     if(feito)nOk++;else{nPend++;if(i.data<h)nAtr++}
-    if(fs==="pend"&&feito)return;if(fs==="ok"&&!feito)return;
+    if(fs==="pend"&&feito)return;if(fs==="ok"&&!feito)return;if(fs==="ent"&&eF)return;if(fs==="pag"&&pF)return;
     var cls=feito?"feito":(i.data<h?"atraso":((i.data-h)/864e5<=7?"prox":""));
     rows+='<tr class="'+cls+'"><td>'+fmt(i.data)+' <span class="nota">'+DSEM[i.data.getDay()]+'</span></td><td>'+esc(i.e.nome)+'</td><td class="nome">'+esc(i.r.nome)+'</td><td>'+esc(i.comp)+'</td><td>'+(i.est==="confirmar"?'<span class="tag conf" title="'+esc(i.motivo)+'">confirmar</span> ':'')+'<span class="nota">'+esc(i.motivo)+'</span></td>'
-     +'<td><select data-k="'+esc(i.key)+'" class="stSel"><option value="pend"'+(st.s==="pend"?" selected":"")+'>Pendente</option><option value="ok"'+(st.s==="ok"?" selected":"")+'>Entregue</option><option value="na"'+(st.s==="na"?" selected":"")+'>Não se aplica</option></select></td>'
+     +'<td>'+celEnt(i.key,st)+'</td><td>'+celPag(i.key,st)+'</td>'
      +'<td><input type="text" class="obs" data-k="'+esc(i.key)+'" maxlength="80" value="'+esc(st.obs||"")+'" placeholder="recibo, protocolo…"></td><td class="anx">'+anxHtml(i.key)+'</td></tr>'});
-  if(!rows)rows='<tr><td colspan="8" class="vazio">'+(S.empresas.length?"Nada para mostrar neste filtro.":"Cadastre as empresas na aba Empresas para ver o calendário.")+'</td></tr>';
+  if(!rows)rows='<tr><td colspan="9" class="vazio">'+(S.empresas.length?"Nada para mostrar neste filtro.":"Cadastre as empresas na aba Empresas para ver o calendário.")+'</td></tr>';
   tb.innerHTML=rows;
-  $("kpis").innerHTML='<div class="kpi"><b>'+lista.length+'</b>no mês</div><div class="kpi"><b>'+nPend+'</b>pendentes</div><div class="kpi bad"><b>'+nAtr+'</b>vencidas e pendentes</div><div class="kpi ok"><b>'+nOk+'</b>entregues</div>';
+  $("kpis").innerHTML='<div class="kpi"><b>'+lista.length+'</b>no mês</div><div class="kpi"><b>'+nPend+'</b>pendentes</div><div class="kpi bad"><b>'+nAtr+'</b>vencidas e pendentes</div><div class="kpi ok"><b>'+nEnt+'</b>entregues</div><div class="kpi ok"><b>'+nPg+'</b>pagas</div>';
   var sd="";
   if(sem.length){
-    sd='<h3>Prazo a conferir (a regra não traz data fixa)</h3><div class="scroll"><table><thead><tr><th>Empresa</th><th>Obrigação</th><th>Competência</th><th>O que conferir</th><th>Status</th><th>Anexos</th></tr></thead><tbody>';
+    sd='<h3>Prazo a conferir (a regra não traz data fixa)</h3><div class="scroll"><table><thead><tr><th>Empresa</th><th>Obrigação</th><th>Competência</th><th>O que conferir</th><th>Entregue</th><th>Paga</th><th>Anexos</th></tr></thead><tbody>';
     sem.forEach(function(i){var st=stOf(i.key);
-      sd+='<tr><td>'+esc(i.e.nome)+'</td><td>'+esc(i.r.nome)+'</td><td>'+esc(i.comp)+'</td><td class="nota">'+esc(i.motivo||i.r.prazo)+'</td><td><select data-k="'+esc(i.key)+'" class="stSel"><option value="pend"'+(st.s==="pend"?" selected":"")+'>Pendente</option><option value="ok"'+(st.s==="ok"?" selected":"")+'>Entregue</option><option value="na"'+(st.s==="na"?" selected":"")+'>Não se aplica</option></select></td><td class="anx">'+anxHtml(i.key)+'</td></tr>'});
+      sd+='<tr><td>'+esc(i.e.nome)+'</td><td>'+esc(i.r.nome)+'</td><td>'+esc(i.comp)+'</td><td class="nota">'+esc(i.motivo||i.r.prazo)+'</td><td>'+celEnt(i.key,st)+'</td><td>'+celPag(i.key,st)+'</td><td class="anx">'+anxHtml(i.key)+'</td></tr>'});
     sd+='</tbody></table></div>'}
   $("semData").innerHTML=sd;
 }
@@ -562,7 +571,7 @@ function aplicaImport(){
   var ok=window.indexedDB?dbClear():Promise.resolve();
   ok.then(function(){return arqs.reduce(function(p,a){return p.then(function(){return dbPut({id:a.id,name:a.name,type:a.type,size:a.size,blob:debase(a.data,a.type)})})},Promise.resolve())})
   .then(function(){
-    S.empresas=d.empresas;S.status=d.status||{};S.feriados=d.feriados||"";S.anexos=d.anexos||{};hCache={};save();armImp=null;$("bkImp").value="";$("bkConf").hidden=true;renderAll();aviso("Backup restaurado"+(arqs.length?" com "+arqs.length+" anexo(s)":"")+".","ok")})
+    S.empresas=d.empresas;S.status=d.status||{};S.feriados=d.feriados||"";S.anexos=d.anexos||{};hCache={};migraPag();save();armImp=null;$("bkImp").value="";$("bkConf").hidden=true;renderAll();aviso("Backup restaurado"+(arqs.length?" com "+arqs.length+" anexo(s)":"")+".","ok")})
   .catch(function(){aviso("Não consegui restaurar os anexos deste backup.","erro")})}
 
 /* ---------- geral ---------- */
@@ -573,7 +582,7 @@ function show(p){
   var el=$("p-"+p);el.classList.add("on");if(p==="cal"||p==="mx")el.classList.add("imprime")}
 function init(){
   document.querySelectorAll(".phlogo").forEach(function(i){i.src=document.querySelector(".logo").src});
-  load();montaChecks();
+  load();migraPag();montaChecks();
   var n=new Date();$("mes").value=n.getFullYear()+"-"+pad(n.getMonth()+1);
   $("tabs").addEventListener("click",function(ev){var b=ev.target.closest("button");if(b)show(b.dataset.p)});
   $("mes").addEventListener("change",renderCal);$("fEmp").addEventListener("change",renderCal);$("fSt").addEventListener("change",renderCal);
@@ -582,9 +591,9 @@ function init(){
   $("btnImp").addEventListener("click",function(){show("cal");window.print()});
   $("btnImpMx").addEventListener("click",function(){show("mx");window.print()});
   document.addEventListener("change",function(ev){var t=ev.target;
-    if(t.classList.contains("stSel")){var k=t.dataset.k,st=S.status[k]||{s:"pend",obs:""};st.s=t.value;if(t.value==="ok")st.dt=new Date().toISOString().slice(0,10);S.status[k]=st;if(st.s==="pend"&&!st.obs)delete S.status[k];save();renderCal()}
+    if(t.classList.contains("stSel")||t.classList.contains("pgSel")){var k=t.dataset.k,st=S.status[k]||{s:"pend",p:"pend",obs:""},hj=new Date().toISOString().slice(0,10);if(t.classList.contains("pgSel")){st.p=t.value;if(t.value==="ok")st.pdt=hj}else{st.s=t.value;if(t.value==="ok")st.dt=hj}S.status[k]=st;if(st.s==="pend"&&(!st.p||st.p==="pend")&&!st.obs)delete S.status[k];save();renderCal()}
     else if(t.classList.contains("anxIn")){if(t.files&&t.files.length)anexa(t.dataset.k,t.files);t.value=""}
-    else if(t.classList.contains("obs")){var k2=t.dataset.k,s2=S.status[k2]||{s:"pend",obs:""};s2.obs=t.value.slice(0,80);S.status[k2]=s2;save()}});
+    else if(t.classList.contains("obs")){var k2=t.dataset.k,s2=S.status[k2]||{s:"pend",p:"pend",obs:""};s2.obs=t.value.slice(0,80);S.status[k2]=s2;save()}});
   document.addEventListener("click",function(ev){var a=ev.target.closest("a[data-open]");if(a){ev.preventDefault();abreAnexo(a.dataset.open);return}var x=ev.target.closest("button[data-rm]");if(x)removeAnexo(x)});
   $("eCnpj").addEventListener("input",function(){this.value=mascCnpj(this.value)});
   $("eSalvar").addEventListener("click",salvaEmp);$("eNovo").addEventListener("click",limpaForm);
