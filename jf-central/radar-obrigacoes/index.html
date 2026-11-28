@@ -117,7 +117,8 @@ a{color:var(--rose-d)}
   <p class="sub">Tudo o que vence no mês escolhido, por data. Marque como entregue conforme for fazendo e anexe o recibo ou a guia (PDF ou imagem, até 10 MB cada).</p>
   <div class="row noprint">
     <button class="btn sec mini" type="button" id="mAnt">‹ Mês anterior</button>
-    <div class="f"><label for="mes">Mês de vencimento</label><input type="month" id="mes"></div>
+    <div class="f"><label for="fVer">Ver por</label><select id="fVer"><option value="comp">Competência</option><option value="venc">Vencimento</option></select></div>
+    <div class="f"><label for="mes" id="lbMes">Mês de competência</label><input type="month" id="mes"></div>
     <button class="btn sec mini" type="button" id="mProx">Próximo mês ›</button>
     <div class="f"><label for="fEmp">Empresa</label><select id="fEmp"></select></div>
     <div class="f"><label for="fDep">Departamento</label><select id="fDep"><option value="">Todos</option><option value="fiscal">Fiscal</option><option value="pessoal">Pessoal</option><option value="contabil">Contábil</option></select></div>
@@ -468,11 +469,13 @@ function renderEmpSel(){
   S.empresas.forEach(function(e){h+='<option value="'+esc(e.id)+'">'+esc(e.nome)+'</option>'});
   sel.innerHTML=h;sel.value=cur;if(sel.value!==cur)sel.value=""
 }
+function itensPorComp(y,m){var alvo=y*12+m+1,com=[],sem=[];for(var k=0;k<=12;k++){var t=new Date(y,m+k,1),r=itensDoMes(t.getFullYear(),t.getMonth());r.com.forEach(function(i){if(refYM(i.comp)===alvo)com.push(i)});r.sem.forEach(function(i){if(refYM(i.comp)===alvo)sem.push(i)})}com.sort(function(a,b){return a.data-b.data||a.e.nome.localeCompare(b.e.nome)});return{com:com,sem:sem}}
 function curMes(){var v=$("mes").value;if(!/^\d{4}-\d{2}$/.test(v)){var n=new Date();v=n.getFullYear()+"-"+pad(n.getMonth()+1);$("mes").value=v}return{y:+v.slice(0,4),m:+v.slice(5)-1}}
 function renderCal(){
   var c=curMes(),fe=$("fEmp").value,fs=$("fSt").value;
   $("phMes").textContent=MESES[c.m]+" de "+c.y;
-  var res=itensDoMes(c.y,c.m),h=hoje(),tb=$("tCal").tBodies[0];
+  var porComp=$("fVer").value==="comp";$("lbMes").textContent=porComp?"Mês de competência":"Mês de vencimento";
+  var res=porComp?itensPorComp(c.y,c.m):itensDoMes(c.y,c.m),h=hoje(),tb=$("tCal").tBodies[0];
   var fd=$("fDep").value;
   var lista=res.com.filter(function(i){return (!fe||i.e.id===fe)&&(!fd||depDe(i.r.id)===fd)});
   var sem=res.sem.filter(function(i){return (!fe||i.e.id===fe)&&(!fd||depDe(i.r.id)===fd)});
@@ -597,7 +600,7 @@ function init(){
   load();migraPag();montaChecks();
   var n=new Date();$("mes").value=n.getFullYear()+"-"+pad(n.getMonth()+1);
   $("tabs").addEventListener("click",function(ev){var b=ev.target.closest("button");if(b)show(b.dataset.p)});
-  $("mes").addEventListener("change",renderCal);$("fEmp").addEventListener("change",renderCal);$("fDep").addEventListener("change",renderCal);$("fSt").addEventListener("change",renderCal);
+  $("mes").addEventListener("change",renderCal);$("fEmp").addEventListener("change",renderCal);$("fDep").addEventListener("change",renderCal);$("fVer").addEventListener("change",renderCal);$("fSt").addEventListener("change",renderCal);
   function mv(d){var c=curMes(),t=new Date(c.y,c.m+d,1);$("mes").value=t.getFullYear()+"-"+pad(t.getMonth()+1);renderCal()}
   $("mAnt").addEventListener("click",function(){mv(-1)});$("mProx").addEventListener("click",function(){mv(1)});
   $("btnImp").addEventListener("click",function(){show("cal");window.print()});
