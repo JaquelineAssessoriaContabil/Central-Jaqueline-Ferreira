@@ -24,12 +24,13 @@ h3{margin:16px 0 6px;font-size:16px;color:#000}
 .sub{color:var(--muted);margin:0 0 12px;font-size:14px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:8px 0}
 .f{display:flex;flex-direction:column;gap:3px}
-.fbox{border:1px solid var(--line);border-radius:10px;padding:4px 12px;margin:8px 0;background:#fff}.fbox .row{margin:8px 0}.fbox .f,.fbox .btn{width:195px;flex:0 0 195px}.fbox input[type=month]{padding:9px 10px!important;font-size:16px!important}.fbox .row{gap:12px!important}.fbox select,.fbox input[type=month]{width:100%;box-sizing:border-box;text-overflow:ellipsis}.fbox .btn{box-sizing:border-box;text-align:center;padding-left:8px;padding-right:8px}.fbox{padding:6px 16px}.fbox .row{gap:14px;margin:12px 0}
+.fbox{border:1px solid var(--line);border-radius:10px;padding:4px 12px;margin:8px 0;background:#fff}.fbox .row{margin:8px 0}.fbox .row{display:grid!important;grid-template-columns:70px repeat(6,minmax(0,1fr));align-items:end}.fbox .f,.fbox .btn{width:auto;min-width:0}.fbox input[type=month]{padding:9px 10px!important;font-size:16px!important}.fbox .row{gap:12px!important}.fbox select,.fbox input[type=month]{width:100%;box-sizing:border-box;text-overflow:ellipsis}.fbox .btn{box-sizing:border-box;text-align:center;padding-left:8px;padding-right:8px}.fbox{padding:6px 16px}.fbox .row{gap:14px;margin:12px 0}
 .fbox .f label{font-size:13px;font-weight:700;color:#000;text-transform:none;letter-spacing:0}
 .fbox select,.fbox input[type=month]{font-size:17px;padding:9px 16px;border-radius:999px;border:1.5px solid var(--rose);background:#fff;color:#000;min-height:44px}
 .fbox select{padding-right:10px}
 .fbox .btn{font-size:16px;padding:10px 20px;min-height:44px}
 .fbox .btn.mini{font-size:16px}
+.tgFil{display:inline-flex;align-items:center;gap:10px;font-size:17px;font-weight:700;color:#000;cursor:pointer;margin:2px 0 4px}.tgFil input{width:24px;height:24px;accent-color:#8E6F6B;cursor:pointer}.fbox.oculto{display:none}
 .fcap{font-size:15px!important;width:70px!important}
 .fcap{width:56px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#000;align-self:center}
 .f label{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--rose-d)}
@@ -138,7 +139,8 @@ a{color:var(--rose-d)}
   <h2>Calendário do mês</h2>
   <p class="sub">Tudo o que vence no mês escolhido, por data. Marque como entregue conforme for fazendo e anexe o recibo ou a guia (PDF ou imagem, até 10 MB cada).</p>
   <div class="kpis" id="kpis"></div>
-  <div class="fbox noprint">
+  <label class="tgFil noprint"><input type="checkbox" id="tgFil" checked> Mostrar filtros</label>
+  <div class="fbox noprint" id="fbox">
     <div class="row"><span class="fcap">Quando</span>
       <button class="btn sec mini" type="button" id="mAnt">‹ Mês anterior</button>
     <div class="f"><label for="fAno">Ano</label><select id="fAno"></select></div>
@@ -648,7 +650,7 @@ function init(){
   load();migraPag();montaChecks();
   var n=new Date();$("mes").value=n.getFullYear()+"-"+pad(n.getMonth()+1);
   $("tabs").addEventListener("click",function(ev){var b=ev.target.closest("button");if(b)show(b.dataset.p)});
-  $("mes").addEventListener("change",renderCal);$("fEmp").addEventListener("change",renderCal);$("fDep").addEventListener("change",renderCal);$("fRes").addEventListener("change",renderCal);$("fObr").addEventListener("change",renderCal);document.addEventListener("input",function(ev){var t=ev.target;if(t.classList&&t.classList.contains("recIn")){var st=S.status[t.dataset.k]||{s:"pend",p:"pend",obs:""};st.rec=t.value.slice(0,40);S.status[t.dataset.k]=st;save()}});document.addEventListener("change",function(ev){var t=ev.target;if(t.classList&&t.classList.contains("dtIn")){var st=S.status[t.dataset.k]||{s:"pend",p:"pend",obs:""};if(t.value)st[t.dataset.w]=t.value;else delete st[t.dataset.w];S.status[t.dataset.k]=st;save()}});$("fAno").addEventListener("change",function(){var v=$("mes").value||"";var mm=/^\d{4}-(\d{2})$/.test(v)?v.slice(5):"01";$("mes").value=$("fAno").value+"-"+mm;renderCal()});$("fVer").addEventListener("change",renderCal);$("fPer").addEventListener("change",renderCal);$("fSt").addEventListener("change",renderCal);
+  $("mes").addEventListener("change",renderCal);$("fEmp").addEventListener("change",renderCal);$("fDep").addEventListener("change",renderCal);$("fRes").addEventListener("change",renderCal);$("fObr").addEventListener("change",renderCal);(function(){var tg=$("tgFil"),bx=$("fbox");function ap(){bx.classList.toggle("oculto",!tg.checked)}try{if(localStorage.getItem("jf_radar_fil")==="0")tg.checked=false}catch(e){}ap();tg.addEventListener("change",function(){ap();try{localStorage.setItem("jf_radar_fil",tg.checked?"1":"0")}catch(e){}})})();document.addEventListener("input",function(ev){var t=ev.target;if(t.classList&&t.classList.contains("recIn")){var st=S.status[t.dataset.k]||{s:"pend",p:"pend",obs:""};st.rec=t.value.slice(0,40);S.status[t.dataset.k]=st;save()}});document.addEventListener("change",function(ev){var t=ev.target;if(t.classList&&t.classList.contains("dtIn")){var st=S.status[t.dataset.k]||{s:"pend",p:"pend",obs:""};if(t.value)st[t.dataset.w]=t.value;else delete st[t.dataset.w];S.status[t.dataset.k]=st;save()}});$("fAno").addEventListener("change",function(){var v=$("mes").value||"";var mm=/^\d{4}-(\d{2})$/.test(v)?v.slice(5):"01";$("mes").value=$("fAno").value+"-"+mm;renderCal()});$("fVer").addEventListener("change",renderCal);$("fPer").addEventListener("change",renderCal);$("fSt").addEventListener("change",renderCal);
   function mv(d){var c=curMes(),t=new Date(c.y,c.m+d,1);$("mes").value=t.getFullYear()+"-"+pad(t.getMonth()+1);renderCal()}
   $("mAnt").addEventListener("click",function(){mv(-1)});$("mProx").addEventListener("click",function(){mv(1)});
   $("btnImp").addEventListener("click",function(){show("cal");window.print()});
