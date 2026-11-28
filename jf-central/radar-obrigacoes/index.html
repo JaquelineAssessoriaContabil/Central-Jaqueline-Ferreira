@@ -307,9 +307,9 @@ function compMes(y,m,off){var t=m-off,yy=y;while(t<0){t+=12;yy--}return pad(t+1)
 var DEP={esocial:"pessoal",dctfweb:"pessoal",darfinss:"pessoal",fgts:"pessoal",ecd:"contabil",ecf:"contabil"};
 function depDe(id){return DEP[id]||"fiscal"}
 var R=[
-{id:"dasmei",curto:"DAS-MEI",nome:"DAS-MEI (pagamento)",quem:"MEI",prazo:"Dia 20 do mês seguinte; se não for dia útil, próximo dia útil",t:{k:"mens",dia:20,adj:"prox",off:1},conf:"sec",fonte:"Portal do Simples Nacional (Res. CGSN 140/2018; Res. CGSN 179/2025 cita o vencimento original de 20). A regra do dia não útil não foi reconferida.",
+{id:"dasmei",curto:"DAS-MEI",nome:"Guia de Pagamento DAS-MEI",quem:"MEI",prazo:"Dia 20 do mês seguinte; se não for dia útil, próximo dia útil",t:{k:"mens",dia:20,adj:"prox",off:1},conf:"sec",fonte:"Portal do Simples Nacional (Res. CGSN 140/2018; Res. CGSN 179/2025 cita o vencimento original de 20). A regra do dia não útil não foi reconferida.",
  q:function(e){return e.reg==="mei"?["sim","MEI paga o DAS-MEI todo mês"]:["nao",""]}},
-{id:"pgdas",curto:"PGDAS-D/DAS",nome:"PGDAS-D e DAS",quem:"Simples Nacional",prazo:"Dia 20 do mês seguinte; se não for dia útil, próximo dia útil",t:{k:"mens",dia:20,adj:"prox",off:1},conf:"sec",fonte:"Portal do Simples Nacional (Res. CGSN 140/2018; Res. CGSN 179/2025 cita o vencimento original de 20). A regra do dia não útil não foi reconferida.",
+{id:"pgdas",curto:"PGDAS-D/DAS",nome:"Guia de Pagamento DAS",quem:"Simples Nacional",prazo:"Dia 20 do mês seguinte; se não for dia útil, próximo dia útil",t:{k:"mens",dia:20,adj:"prox",off:1},conf:"sec",fonte:"Portal do Simples Nacional (Res. CGSN 140/2018; Res. CGSN 179/2025 cita o vencimento original de 20). A regra do dia não útil não foi reconferida.",
  q:function(e){return e.reg==="simples"?["sim","Declaração e guia mensais, mesmo sem receita"]:["nao",""]}},
 {id:"dasn",curto:"DASN-SIMEI",nome:"DASN-SIMEI",quem:"MEI",prazo:"31 de maio, ano-calendário anterior",t:{k:"anual",mes:4,dia:31,adj:"exato"},conf:"sec",fonte:"Res. CGSN 140/2018; Contábeis e Contabilizei (2026).",
  q:function(e){return e.reg==="mei"?["sim","Declaração anual do MEI"]:["nao",""]}},
