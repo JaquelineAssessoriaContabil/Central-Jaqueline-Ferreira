@@ -59,7 +59,7 @@ th{background:var(--rose-l);color:#000;font-size:14px;position:sticky;top:0}
 tr.atraso td:first-child{border-left:4px solid var(--bad)}
 tr.prox td:first-child{border-left:4px solid var(--gold)}
 tr.feito td{color:var(--muted)}
-td.obsTd{min-width:360px}td.emp{max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}textarea.obs{display:block;width:100%;height:36px;min-height:0;min-width:340px;white-space:nowrap;font:inherit;font-size:15px;line-height:1.3;padding:6px 8px;overflow:hidden;border:1px solid #d9c9c6;border-radius:8px;resize:none;transition:height .12s;color:#222;background:#fff;box-sizing:border-box}textarea.obs:focus{white-space:normal;height:66px;overflow:auto;position:relative;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+td.obsTd{min-width:360px}td.emp{max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}input.recIn{width:190px;font:inherit;font-size:15px;padding:6px 8px;border:1px solid var(--line);border-radius:6px}input.dtIn{width:150px;font:inherit;font-size:15px;padding:5px 6px;border:1px solid var(--line);border-radius:6px}td.obsTd{min-width:260px}textarea.obs{display:block;width:100%;height:36px;min-height:0;min-width:240px;white-space:nowrap;font:inherit;font-size:15px;line-height:1.3;padding:6px 8px;overflow:hidden;border:1px solid #d9c9c6;border-radius:8px;resize:none;transition:height .12s;color:#222;background:#fff;box-sizing:border-box}textarea.obs:focus{white-space:normal;height:66px;overflow:auto;position:relative;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .anx{min-width:210px}
 .chip{display:flex;gap:6px;align-items:center;font-size:13px;margin:2px 0;flex-wrap:wrap}
 .chip a{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block}
@@ -102,6 +102,7 @@ a{color:var(--rose-d)}
   td.obsTd{min-width:0}
   td:first-child{white-space:nowrap}td .nota{font-size:8px;color:#999}h2{font-size:12px;font-weight:600;margin:4px 0}tr.atraso td:first-child{border-left:2px solid #c0392b}
   textarea.obs{display:none!important}
+  input.recIn,input.dtIn{font-size:9px!important;width:auto!important;border:0!important}input.dtIn::-webkit-calendar-picker-indicator{display:none}input.recIn::placeholder{color:transparent}
   .obsP{display:block;color:#555;font-size:9px;line-height:1.3}
   button.sq{width:13px;height:13px;border-radius:3px;border:1.5px solid;background:none!important;font-size:9px;padding:0;line-height:10px}
   button.sq.pend{border-color:#e0a800;color:#e0a800}tr.atraso button.sq.pend{border-color:#c0392b;color:#c0392b}button.sq.ok{border-color:#2e8b57;color:#2e8b57}button.sq.na{border-color:#bbb;color:#999}
@@ -142,7 +143,7 @@ a{color:var(--rose-d)}
     <div class="f"><label for="fAno">Ano</label><select id="fAno"></select></div>
       <div class="f"><label for="mes" id="lbMes">Mês de competência</label><input type="month" id="mes"></div>
       <button class="btn sec mini" type="button" id="mProx">Próximo mês ›</button>
-    <div class="f"><label for="fPer">Período</label><select id="fPer"><option value="mes">Só o mês escolhido</option><option value="ano">O ano inteiro</option><option value="tudo">Todos os meses</option></select></div>
+    <div class="f"><label for="fPer">Período</label><select id="fPer"><option value="mes">Só este mês</option><option value="ano">O ano inteiro</option><option value="tudo">Todos os meses</option></select></div>
     <div class="f"><label for="fVer">Ver por</label><select id="fVer"><option value="comp">Competência</option><option value="venc">Vencimento</option></select></div>
     </div>
     <div class="row"><span class="fcap">Quais</span>
@@ -155,7 +156,7 @@ a{color:var(--rose-d)}
     </div>
   </div>
   <div class="kpis" id="kpis"></div>
-  <div class="scroll"><table id="tCal"><thead><tr><th>Vencimento</th><th>Empresa</th><th>Obrigação</th><th>Competência</th><th class="c">Entregue</th><th class="c">Paga</th><th>Obs. / recibo</th><th class="anx">Anexos</th></tr></thead><tbody></tbody></table></div>
+  <div class="scroll"><table id="tCal"><thead><tr><th>Vencimento</th><th>Empresa</th><th>Obrigação</th><th>Competência</th><th class="c">Entregue</th><th class="c">Paga</th><th>Nº do recibo</th><th>Enviado em</th><th>Pago em</th><th>Obs. / recibo</th><th class="anx">Anexos</th></tr></thead><tbody></tbody></table></div>
   <div id="semData"></div>
   <p class="leg">Quadrinho <b style="color:#c0392b">vermelho</b> = vencido e falta fazer. <b style="color:#b8860b">Amarelo</b> = falta fazer, ainda no prazo. <b style="color:#2e8b57">Verde</b> = feito. Cinza = não se aplica. Clique no quadrinho para mudar. <b>Entregue</b> = declaração enviada (recibo). <b>Paga</b> = guia paga (comprovante). "–" = não existe essa etapa.<br>Barra vermelha na linha = vencida e pendente. Barra dourada = vence em até 7 dias. Passe o mouse no nome da obrigação para ver a regra.</p>
   <div class="printfoot">WhatsApp (49) 9.9980-3552 • contato@jaquelineferreiracontadora.com.br • Datas calculadas pela regra; conferir no calendário oficial antes de depender delas.</div>
@@ -305,7 +306,7 @@ var DSEM=["dom","seg","ter","qua","qui","sex","sáb"];
 
 /* ---------- estado ---------- */
 var S={empresas:[],status:{},feriados:"",anexos:{}};
-function load(){try{var j=JSON.parse(localStorage.getItem(KEY)||"null");if(j&&Array.isArray(j.empresas)){S.empresas=j.empresas;S.status=j.status||{};S.feriados=j.feriados||"";S.anexos=j.anexos||{}}}catch(e){}}
+function load(){try{var j=JSON.parse(localStorage.getItem(KEY)||"null");if(j&&Array.isArray(j.empresas)){S.empresas=j.empresas;S.status=j.status||{};S.feriados=j.feriados||"";S.anexos=j.anexos||{};Object.keys(S.status).forEach(function(k){var t=S.status[k];if(t&&!t.rec&&t.s==="ok"&&modoDe(k)!=="pag"){var m=/Rec(?:ibo)?\.?\s*([0-9][0-9.\-]{9,})/i.exec(t.obs||"");if(m)t.rec=m[1].replace(/[.\-]+$/,"")}})}}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){aviso("Não consegui gravar neste navegador. Baixe o backup agora para não perder os dados.","erro")}}
 var avT=null;
 function aviso(t,tipo){var a=$("aviso");a.textContent=t;a.className="aviso"+(tipo?" "+tipo:"");a.hidden=false;clearTimeout(avT);avT=setTimeout(function(){a.hidden=true},9000)}
@@ -531,8 +532,11 @@ function renderCal(){
     var cls=feito?"feito":(i.data<h?"atraso":((i.data-h)/864e5<=7?"prox":""));
     rows+='<tr class="'+cls+'"><td>'+fmt(i.data)+' <span class="nota">'+DSEM[i.data.getDay()]+'</span></td><td class="emp" title="'+esc(i.e.nome)+'">'+esc(i.e.nome)+'</td><td class="nome" title="'+esc(i.motivo)+'">'+esc(i.r.nome)+(i.est==="confirmar"?' <span class="tag conf" title="'+esc(i.motivo)+'">confirmar</span>':'')+'</td><td>'+esc(i.comp)+'</td>'
      +'<td class="c">'+celEnt(i.key,st)+'</td><td class="c">'+celPag(i.key,st)+'</td>'
+     +'<td>'+(m==='pag'?'<span class="nota">–</span>':'<input type="text" class="recIn" data-k="'+esc(i.key)+'" maxlength="40" value="'+esc(st.rec||'')+'" placeholder="nº do recibo" aria-label="Número do recibo">')+'</td>'
+     +'<td>'+(m==='pag'?'<span class="nota">–</span>':'<input type="date" class="dtIn" data-k="'+esc(i.key)+'" data-w="dt" value="'+esc(st.dt||'')+'" aria-label="Data de envio">')+'</td>'
+     +'<td>'+(m==='ent'?'<span class="nota">–</span>':'<input type="date" class="dtIn" data-k="'+esc(i.key)+'" data-w="pdt" value="'+esc(st.pdt||'')+'" aria-label="Data do pagamento">')+'</td>'
      +'<td class="obsTd"><textarea class="obs" data-k="'+esc(i.key)+'" rows="1" wrap="off" maxlength="200" placeholder="recibo, guia, protocolo…">'+esc(st.obs||"")+'</textarea><span class="obsP">'+esc(st.obs||"")+'</span></td><td class="anx">'+anxHtml(i.key)+'</td></tr>'});
-  if(!rows)rows='<tr><td colspan="8" class="vazio">'+(S.empresas.length?"Nada para mostrar neste filtro.":"Cadastre as empresas na aba Empresas para ver o calendário.")+'</td></tr>';
+  if(!rows)rows='<tr><td colspan="11" class="vazio">'+(S.empresas.length?"Nada para mostrar neste filtro.":"Cadastre as empresas na aba Empresas para ver o calendário.")+'</td></tr>';
   tb.innerHTML=rows;
   $("kpis").innerHTML='<div class="kpi"><b>'+lista.length+'</b>no mês</div><div class="kpi"><b>'+nPend+'</b>pendentes</div><div class="kpi bad"><b>'+nAtr+'</b>vencidas e pendentes</div><div class="kpi ok"><b>'+nEnt+'</b>entregues</div><div class="kpi ok"><b>'+nPg+'</b>pagas</div>';
   var sd="";
@@ -644,7 +648,7 @@ function init(){
   load();migraPag();montaChecks();
   var n=new Date();$("mes").value=n.getFullYear()+"-"+pad(n.getMonth()+1);
   $("tabs").addEventListener("click",function(ev){var b=ev.target.closest("button");if(b)show(b.dataset.p)});
-  $("mes").addEventListener("change",renderCal);$("fEmp").addEventListener("change",renderCal);$("fDep").addEventListener("change",renderCal);$("fRes").addEventListener("change",renderCal);$("fObr").addEventListener("change",renderCal);$("fAno").addEventListener("change",function(){var v=$("mes").value||"";var mm=/^\d{4}-(\d{2})$/.test(v)?v.slice(5):"01";$("mes").value=$("fAno").value+"-"+mm;renderCal()});$("fVer").addEventListener("change",renderCal);$("fPer").addEventListener("change",renderCal);$("fSt").addEventListener("change",renderCal);
+  $("mes").addEventListener("change",renderCal);$("fEmp").addEventListener("change",renderCal);$("fDep").addEventListener("change",renderCal);$("fRes").addEventListener("change",renderCal);$("fObr").addEventListener("change",renderCal);document.addEventListener("input",function(ev){var t=ev.target;if(t.classList&&t.classList.contains("recIn")){var st=S.status[t.dataset.k]||{s:"pend",p:"pend",obs:""};st.rec=t.value.slice(0,40);S.status[t.dataset.k]=st;save()}});document.addEventListener("change",function(ev){var t=ev.target;if(t.classList&&t.classList.contains("dtIn")){var st=S.status[t.dataset.k]||{s:"pend",p:"pend",obs:""};if(t.value)st[t.dataset.w]=t.value;else delete st[t.dataset.w];S.status[t.dataset.k]=st;save()}});$("fAno").addEventListener("change",function(){var v=$("mes").value||"";var mm=/^\d{4}-(\d{2})$/.test(v)?v.slice(5):"01";$("mes").value=$("fAno").value+"-"+mm;renderCal()});$("fVer").addEventListener("change",renderCal);$("fPer").addEventListener("change",renderCal);$("fSt").addEventListener("change",renderCal);
   function mv(d){var c=curMes(),t=new Date(c.y,c.m+d,1);$("mes").value=t.getFullYear()+"-"+pad(t.getMonth()+1);renderCal()}
   $("mAnt").addEventListener("click",function(){mv(-1)});$("mProx").addEventListener("click",function(){mv(1)});
   $("btnImp").addEventListener("click",function(){show("cal");window.print()});
