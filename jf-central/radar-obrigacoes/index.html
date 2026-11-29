@@ -330,7 +330,7 @@ var DSEM=["dom","seg","ter","qua","qui","sex","sáb"];
 /* ---------- estado ---------- */
 var S={empresas:[],status:{},feriados:"",anexos:{},cert:{}};
 function load(){try{var j=JSON.parse(localStorage.getItem(KEY)||"null");if(j&&Array.isArray(j.empresas)){S.empresas=j.empresas;S.status=j.status||{};S.feriados=j.feriados||"";S.anexos=j.anexos||{};S.cert=j.cert||{};Object.keys(S.status).forEach(function(k){var t=S.status[k];if(t&&!t.rec&&t.s==="ok"&&modoDe(k)!=="pag"){var m=/Rec(?:ibo)?\.?\s*([0-9][0-9.\-]{9,})/i.exec(t.obs||"");if(m)t.rec=m[1].replace(/[.\-]+$/,"")}})}}catch(e){}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){aviso("Não consegui gravar neste navegador. Baixe o backup agora para não perder os dados.","erro")}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));try{resumoHome()}catch(e2){}}catch(e){aviso("Não consegui gravar neste navegador. Baixe o backup agora para não perder os dados.","erro")}}
 var avT=null;
 function aviso(t,tipo){var a=$("aviso");a.textContent=t;a.className="aviso"+(tipo?" "+tipo:"");a.hidden=false;clearTimeout(avT);avT=setTimeout(function(){a.hidden=true},9000)}
 
@@ -665,6 +665,15 @@ function aplicaImport(){
 /* ---------- certidões ---------- */
 var CT=[["fed","CND Federal"],["fgts","CRF FGTS"],["trab","CNDT (trabalhista)"],["est","CND Estadual (SC)"],["mun","CND Municipal"]];
 function cDias(v){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||"");if(!m)return null;var d=D(+m[1],+m[2]-1,+m[3]);return Math.round((d-hoje())/864e5)}
+function resumoHome(){
+  var h=hoje(),lim=new Date(h.getFullYear(),h.getMonth(),h.getDate()+7),R0={atr:0,sem:0,pend:0,ok:0,mes:MESES[h.getMonth()]+" de "+h.getFullYear()};
+  [[-1,0],[0,0],[1,1]].forEach(function(d,ix){var t=new Date(h.getFullYear(),h.getMonth()+d[0],1);itensDoMes(t.getFullYear(),t.getMonth()).com.forEach(function(i){var st=stOf(i.key),m=modoDe(i.key),feito=entFeito(st,m)&&pagFeito(st,m);
+    if(ix===1){if(feito)R0.ok++;else R0.pend++}
+    if(!feito&&ix<2&&i.data<h)R0.atr++;
+    if(!feito&&i.data>=h&&i.data<=lim)R0.sem++})});
+  var c={ok:0,br:0,ve:0,po:0,lib:0};
+  S.empresas.filter(function(e){return !e.inativa}).forEach(function(e){CT.forEach(function(t){var cc=(S.cert||{})[e.id+"|"+t[0]]||{},x=cSit(cc);if(cc.res==="lib")c.lib++;else if(x[0]==="ok")c.ok++;else if(x[0]==="br")c.br++;else if(x[0]==="po")c.po++;else c.ve++})});
+  R0.cert=c;R0.t=Date.now();localStorage.setItem("jf_radar_resumo",JSON.stringify(R0))}
 function cSit(c){c=c||{};var n=cDias(c.val);if(c.res==="pos")return["po","Não sai (débito)",4];if(c.res==="lib")return["br","Pedir liberação",2];if(n===null)return["sem","Sem certidão",3];if(n<0)return["ve","Vencida há "+(-n)+" d",3];if(n<=15)return["br","Vence em "+n+" d",2];return["ok","Vigente ("+n+" d)",1]}
 function renderCert(){
   var eS=$("cEmp"),tS=$("cTipo");
@@ -717,6 +726,8 @@ function init(){
     S={empresas:[],status:{},feriados:"",anexos:{},cert:{}};save();if(window.indexedDB)dbClear().catch(function(){});armLimpa=false;b.textContent="Apagar tudo";b.classList.remove("arm");limpaForm();renderAll();aviso("Tudo apagado.","ok")});
   renderAll();
 }
+window.addEventListener("load",function(){try{resumoHome()}catch(e){}});
+(function(){try{var ab=new URLSearchParams(location.search).get("aba");if(ab&&/^(cal|mx|emp|cert|reg|bk)$/.test(ab))window.addEventListener("load",function(){show(ab)})}catch(e){}})();
 window.__radar={R:R,D:D,util:util,prox:prox,ant:ant,ultUtil:ultUtil,nUtil:nUtil,itensDoMes:itensDoMes,get S(){return S},fmt:fmt};
 init();
 })();

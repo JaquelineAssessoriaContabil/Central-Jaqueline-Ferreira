@@ -40,6 +40,17 @@ main.menu{flex:1;overflow:auto;padding:22px clamp(16px,2.5vw,48px) 12px}
 .vazio-dep{margin:0;padding:12px 14px;border:1px dashed var(--rose);border-radius:12px;color:var(--muted);font-size:14px;background:#fff}
 .nada{grid-column:1/-1;display:none;color:var(--muted);text-align:center;padding:30px 0}
 .vazio[hidden],iframe[hidden],.bar[hidden],main.menu[hidden]{display:none}
+.home{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px clamp(14px,2vw,28px);margin-bottom:22px}
+.home h2{margin:0;font-size:24px}.home .sub{margin:2px 0 14px;color:var(--muted);font-size:15px}
+.hk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}@media(max-width:900px){.hk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hk a{display:block;text-decoration:none;color:var(--ink);background:var(--rose-l);border:1px solid var(--line);border-top:5px solid var(--rose);border-radius:14px;padding:14px 12px;text-align:center}
+.hk a:hover,.hk a:focus-visible{border-top-color:var(--gold);box-shadow:0 6px 18px rgba(142,111,107,.18)}
+.hk b{display:block;font-size:44px;line-height:1.1}.hk span{display:block;font-size:17px;margin-top:2px}
+.hk .v{border-top-color:#c0392b}.hk .v b{color:#c0392b}.hk .a{border-top-color:#e0a800}.hk .a b{color:#9a7400}.hk .g{border-top-color:#2e8b57}.hk .g b{color:#2e8b57}
+.hb{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+.hb a{flex:1 1 220px;text-align:center;text-decoration:none;font-weight:700;font-size:19px;padding:15px 18px;border-radius:12px;background:var(--rose-d);color:#fff}
+.hb a.s{background:#fff;color:var(--rose-d);border:2px solid var(--rose-d)}.hb a:hover,.hb a:focus-visible{filter:brightness(1.08)}
+.home .nota{margin:12px 0 0;color:var(--muted);font-size:14px}
 footer{padding:10px 16px;color:var(--muted);font-size:12px;text-align:center;border-top:1px solid var(--line);background:#fff}
 header .irp{margin-left:auto;color:var(--rose-d);font-size:13px;font-weight:600;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:8px 14px;background:#fff}header .irp:hover{border-color:var(--rose-d)}
 footer a{color:var(--rose-d);text-decoration:none;font-weight:600}
@@ -59,6 +70,10 @@ footer span{white-space:nowrap}
 <div class="bar" id="bar" hidden><a id="voltar" href="#">← Voltar ao menu</a><a id="full" href="#">Abrir em tela cheia ↗</a></div>
 <main class="menu" id="menu">
 <div class="wrap">
+<section class="home" id="home"><h2>Obrigações da carteira</h2><p class="sub" id="homeSub">Resumo do Radar de Obrigações.</p>
+<div class="hk" id="homeK"></div>
+<div class="hb"><a href="#radar-obrigacoes">Abrir o Radar de Obrigações</a><a class="s" href="#radar-obrigacoes/cal">Calendário do mês</a><a class="s" href="#radar-obrigacoes/cert">Certidões</a></div>
+<p class="nota" id="homeNota"></p></section>
 <div class="intro"><div><h2>O que você precisa hoje?</h2><p>Escolha abaixo ou no seletor acima. Tudo fica no seu navegador.</p></div>
 <div class="busca"><input id="busca" type="search" placeholder="Buscar ferramenta…" aria-label="Buscar ferramenta"></div></div>
 <div id="deps"></div>
@@ -106,6 +121,18 @@ function montarMenu(){
     sec.appendChild(h);sec.appendChild(grade);deps.appendChild(sec);
   }
 }
+function montarHome(){
+  var k=document.getElementById('homeK'),sub=document.getElementById('homeSub'),nota=document.getElementById('homeNota'),r=null;
+  try{r=JSON.parse(localStorage.getItem('jf_radar_resumo')||'null')}catch(e){}
+  if(!r||!r.cert){k.hidden=true;nota.textContent='O resumo aparece aqui depois que você abrir o Radar uma vez neste navegador.';return;}
+  var c=r.cert,aten=c.br+c.ve+c.po+c.lib,dt=new Date(r.t);
+  function card(cls,n,txt,href){var a=el('a',cls,null);a.href=href;a.appendChild(el('b',null,String(n)));a.appendChild(el('span',null,txt));k.appendChild(a);}
+  card(r.atr?'v':'g',r.atr,'atrasadas','#radar-obrigacoes/cal');
+  card(r.sem?'a':'g',r.sem,'vencem em 7 dias','#radar-obrigacoes/cal');
+  card('',r.pend,'pendentes em '+r.mes,'#radar-obrigacoes/cal');
+  card(aten?(c.po||c.ve?'v':'a'):'g',aten,'certidões pedindo atenção','#radar-obrigacoes/cert');
+  sub.textContent='Atualizado em '+dt.toLocaleDateString('pt-BR')+' às '+dt.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+' (a última vez que você usou o Radar). Atrasadas: mês passado e atual.';
+}
 function filtrar(){
   var q=busca.value.trim().toLowerCase(),total=0,secs=deps.querySelectorAll('.dep');
   for(var s=0;s<secs.length;s++){
@@ -121,17 +148,18 @@ function filtrar(){
   nada.style.display=(q&&!total)?'block':'none';
 }
 function abrir(d){
+  var par=d.split('/'),aba=/^(cal|mx|emp|cert|reg|bk)$/.test(par[1]||'')?par[1]:'';d=par[0];
   var ok=false;for(var i=0;i<sel.options.length;i++)if(sel.options[i].value===d&&d&&!sel.options[i].disabled)ok=true;
   if(!ok){fr.hidden=true;bar.hidden=true;menu.hidden=false;fr.removeAttribute('src');sel.value='';document.title='JF Assessoria | Jaqueline Ferreira Assessoria Contábil';return;}
   sel.value=d;var rl=false;try{var nv=performance.getEntriesByType('navigation')[0];rl=!!(nv&&nv.type==='reload')}catch(e){}
-  fr.src=d+'/index.html?v='+Math.floor(Date.now()/60000)+(window.__jfPrim===undefined&&rl?'&novo=1':'');window.__jfPrim=1;full.href=d+'/index.html';fr.hidden=false;bar.hidden=false;menu.hidden=true;
+  fr.src=d+'/index.html?v='+Math.floor(Date.now()/60000)+(aba?'&aba='+aba:'')+(window.__jfPrim===undefined&&rl?'&novo=1':'');window.__jfPrim=1;full.href=d+'/index.html';fr.hidden=false;bar.hidden=false;menu.hidden=true;
   document.title=sel.options[sel.selectedIndex].text+' | JF Assessoria';
 }
 sel.addEventListener('change',function(){location.hash=sel.value;});
 voltar.addEventListener('click',function(e){e.preventDefault();history.pushState('',document.title,location.pathname+location.search);abrir('');});
 busca.addEventListener('input',filtrar);
 window.addEventListener('hashchange',function(){abrir(location.hash.slice(1));});
-montarMenu();
+montarMenu();montarHome();
 abrir(location.hash.slice(1));
 })();
 </script>
