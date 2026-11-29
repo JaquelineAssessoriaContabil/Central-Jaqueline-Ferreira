@@ -205,12 +205,12 @@ a{color:var(--rose-d)}
 <section class="panel" id="p-cert">
   <div class="printhead"><img alt="" class="phlogo"><div><b>Radar de Obrigações — Certidões</b><br>Jaqueline Ferreira Assessoria Contábil • CRC SC-013019/O-4</div></div>
   <h2>Certidões</h2>
-  <p class="sub">Uma linha por empresa e certidão. Preencha a emissão e a <b>validade que está impressa na certidão</b> (o Radar não calcula prazo sozinho). Escolha "Com pendência" quando a certidão sair positiva.</p>
+  <p class="sub">Uma linha por empresa e certidão. Preencha a emissão e a <b>validade que está impressa na certidão</b> (o Radar não calcula prazo sozinho). Se a certidão sair positiva, escolha em Resultado: <b>amarelo</b> = pendência que não é dívida (dá para pedir liberação, ex.: parcelamento); <b>vermelho</b> = não sai (há débito).</p>
   <div class="kpis" id="ckpis"></div>
   <div class="fbox noprint"><div class="row" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr))!important">
     <div class="f"><label for="cEmp">Empresa</label><select id="cEmp"></select></div>
     <div class="f"><label for="cTipo">Certidão</label><select id="cTipo"></select></div>
-    <div class="f"><label for="cMostra">Mostrar</label><select id="cMostra"><option value="">Tudo</option><option value="prob">Só o que precisa de atenção</option><option value="venc">Vencidas ou sem certidão</option><option value="breve">Vencem em até 15 dias</option><option value="pos">Com pendência</option></select></div>
+    <div class="f"><label for="cMostra">Mostrar</label><select id="cMostra"><option value="">Tudo</option><option value="prob">Só o que precisa de atenção</option><option value="venc">Vencidas ou sem certidão</option><option value="breve">Vencem em até 15 dias</option><option value="pos">Não sai (débito)</option></select></div>
     <button class="btn" type="button" id="btnImpC">Imprimir</button>
   </div></div>
   <div class="scroll"><table id="tCert"><thead><tr><th>Empresa</th><th>Certidão</th><th>Situação</th><th>Emitida em</th><th>Validade</th><th>Nº / código</th><th>Resultado</th><th>Obs.</th></tr></thead><tbody></tbody></table></div>
@@ -665,7 +665,7 @@ function aplicaImport(){
 /* ---------- certidões ---------- */
 var CT=[["fed","CND Federal"],["fgts","CRF FGTS"],["trab","CNDT (trabalhista)"],["est","CND Estadual (SC)"],["mun","CND Municipal"]];
 function cDias(v){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||"");if(!m)return null;var d=D(+m[1],+m[2]-1,+m[3]);return Math.round((d-hoje())/864e5)}
-function cSit(c){c=c||{};var n=cDias(c.val);if(c.res==="pos")return["po","Com pendência",4];if(n===null)return["sem","Sem certidão",3];if(n<0)return["ve","Vencida há "+(-n)+" d",3];if(n<=15)return["br","Vence em "+n+" d",2];return["ok","Vigente ("+n+" d)",1]}
+function cSit(c){c=c||{};var n=cDias(c.val);if(c.res==="pos")return["po","Não sai (débito)",4];if(c.res==="lib")return["br","Pedir liberação",2];if(n===null)return["sem","Sem certidão",3];if(n<0)return["ve","Vencida há "+(-n)+" d",3];if(n<=15)return["br","Vence em "+n+" d",2];return["ok","Vigente ("+n+" d)",1]}
 function renderCert(){
   var eS=$("cEmp"),tS=$("cTipo");
   if(eS.options.length!==S.empresas.filter(function(e){return !e.inativa}).length+1||tS.options.length<2){
@@ -680,11 +680,11 @@ function renderCert(){
      +'<td><input type="date" class="cIn" data-k="'+esc(key)+'" data-w="emi" value="'+esc(c.emi||"")+'" aria-label="Data de emissão"></td>'
      +'<td><input type="date" class="cIn" data-k="'+esc(key)+'" data-w="val" value="'+esc(c.val||"")+'" aria-label="Validade"></td>'
      +'<td><input type="text" class="cIn cNum" data-k="'+esc(key)+'" data-w="num" maxlength="60" value="'+esc(c.num||"")+'" placeholder="nº ou código"></td>'
-     +'<td><select class="cIn" data-k="'+esc(key)+'" data-w="res"><option value=""'+(!c.res?" selected":"")+'>–</option><option value="neg"'+(c.res==="neg"?" selected":"")+'>Negativa / regular</option><option value="pos"'+(c.res==="pos"?" selected":"")+'>Com pendência</option></select></td>'
+     +'<td><select class="cIn" data-k="'+esc(key)+'" data-w="res"><option value=""'+(!c.res?" selected":"")+'>–</option><option value="neg"'+(c.res==="neg"?" selected":"")+'>Negativa / regular</option><option value="lib"'+(c.res==="lib"?" selected":"")+'>Pendência sem dívida (pedir liberação)</option><option value="pos"'+(c.res==="pos"?" selected":"")+'>Não sai (débito)</option></select></td>'
      +'<td class="cObsTd"><textarea class="cIn cObs" rows="1" data-k="'+esc(key)+'" data-w="obs" maxlength="300" title="'+esc(c.obs||"")+'" placeholder="observação">'+esc(c.obs||"")+'</textarea></td></tr>'})});
   $("tCert").tBodies[0].innerHTML=rows||'<tr><td colspan="8" class="vazio">Nada para mostrar neste filtro.</td></tr>';
   Array.prototype.forEach.call(document.querySelectorAll("#tCert textarea.cObs"),function(t){var n=Math.max(1,Math.ceil(t.value.length/34));t.style.height=(20+n*20)+"px"});
-  $("ckpis").innerHTML='<div class="kpi ok"><b>'+k.ok+'</b>vigentes</div><div class="kpi"><b>'+k.br+'</b>vencem em até 15 dias</div><div class="kpi bad"><b>'+k.ve+'</b>vencidas ou sem certidão</div><div class="kpi bad"><b>'+k.po+'</b>com pendência</div><div class="kpi"><b>'+(k.ok+k.br+k.ve+k.po)+'</b>no total</div>'}
+  $("ckpis").innerHTML='<div class="kpi ok"><b>'+k.ok+'</b>vigentes</div><div class="kpi"><b>'+k.br+'</b>vencem em 15 dias ou a liberar</div><div class="kpi bad"><b>'+k.ve+'</b>vencidas ou sem certidão</div><div class="kpi bad"><b>'+k.po+'</b>não saem (débito)</div><div class="kpi"><b>'+(k.ok+k.br+k.ve+k.po)+'</b>no total</div>'}
 function renderAll(){renderEmpSel();renderCal();renderCert();renderMx();renderEmp();renderReg();$("feriados").value=S.feriados}
 function show(p){
   document.querySelectorAll(".panel").forEach(function(x){x.classList.remove("on","imprime")});
