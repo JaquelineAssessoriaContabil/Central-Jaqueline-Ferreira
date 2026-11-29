@@ -51,6 +51,17 @@ main.menu{flex:1;overflow:auto;padding:22px clamp(16px,2.5vw,48px) 12px}
 .hb a{flex:1 1 220px;text-align:center;text-decoration:none;font-weight:700;font-size:19px;padding:15px 18px;border-radius:12px;background:var(--rose-d);color:#fff}
 .hb a.s{background:#fff;color:var(--rose-d);border:2px solid var(--rose-d)}.hb a:hover,.hb a:focus-visible{filter:brightness(1.08)}
 .home .nota{margin:12px 0 0;color:var(--muted);font-size:14px}
+.dcards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;margin:6px 0 22px}@media(max-width:1100px){.dcards{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:700px){.dcards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:440px){.dcards{grid-template-columns:1fr}}
+.dcard{display:flex;flex-direction:column;align-items:center;text-align:center;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 16px 18px;box-shadow:0 2px 8px rgba(142,111,107,.08)}
+.dcard:hover,.dcard:focus-visible{box-shadow:0 8px 22px rgba(142,111,107,.2);transform:translateY(-2px)}
+.dcard .ic{width:64px;height:64px;border-radius:50%;background:#fdf1ee;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.dcard .ic svg{width:30px;height:30px;stroke:var(--gold);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.dcard b{font-size:21px}.dcard small{display:block;margin:6px 0 4px;color:var(--muted);font-size:15px;line-height:1.35}.dcard em{font-style:normal;color:var(--rose-d);font-size:14px;margin-bottom:14px}
+.dcard span.go{margin-top:auto;width:100%;background:#e8dbd6;color:#7a5a3c;font-weight:800;letter-spacing:.1em;font-size:14px;padding:11px;border-radius:10px}
+.dcard:hover span.go{background:var(--rose-d);color:#fff}
+.dcards[hidden],.bar2[hidden],#deps[hidden],.intro[hidden],.home[hidden]{display:none!important}
+.bar2{display:flex;align-items:center;gap:14px;margin:0 0 14px}.bar2 a{color:var(--rose-d);font-weight:700;text-decoration:none;font-size:17px;border:1px solid var(--line);border-radius:999px;padding:9px 16px;background:#fff}.bar2 h2{margin:0;font-size:24px}
+#deps.um{display:block}#deps.um .dep h2{display:none}#deps.um .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}#deps.um .card b{font-size:19px}#deps.um .card small{font-size:15px}
 footer{padding:10px 16px;color:var(--muted);font-size:12px;text-align:center;border-top:1px solid var(--line);background:#fff}
 header .irp{margin-left:auto;color:var(--rose-d);font-size:13px;font-weight:600;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:8px 14px;background:#fff}header .irp:hover{border-color:var(--rose-d)}
 footer a{color:var(--rose-d);text-decoration:none;font-weight:600}
@@ -67,14 +78,16 @@ footer span{white-space:nowrap}
 <select id="sel"><option value="">Escolha uma ferramenta…</option><optgroup label="Escritório"><option value="calculadora-honorarios">Calculadora de Honorários</option><option value="levantamento-honorarios">Levantamento da Empresa (para honorários)</option><option value="minha-hora-financas">Minha Hora e Finanças (PJ e PF)</option><option value="proposta-revisao-2027">Proposta de Revisão para 2027</option><option value="contrato-proposta">Contratos e Propostas</option></optgroup><optgroup label="Societário"><option value="checklist-documentos-societarios">Checklist de Documentos Societários</option></optgroup><optgroup label="Fiscal"><option value="simples-hibrido">Simples Integral × Híbrido</option><option value="reforma-3-regimes">Reforma Tributária nos 3 Regimes</option><option value="precificacao-cbs-por-fora">Precificação com CBS por Fora</option><option value="simulacao-anual">Simulação do ano (Simples, Presumido e Real)</option><option value="credito-compras">Crédito das Compras (CBS/IBS)</option><option value="carta-reforma-tributaria">Carta de Adequação à Reforma Tributária</option><option value="reforma-sem-surto">Reforma Sem Surto — para entender</option><option value="fator-r">Calculadora de Fator R</option><option value="checklist-fechamento-mensal">Checklist de Fechamento Mensal</option><option value="checklist-obrigacoes-acessorias">Checklist de Obrigações Acessórias</option><option value="radar-obrigacoes">Radar de Obrigações (por empresa e mês)</option><option value="conferencia-pgdas">Conferência de PGDAS</option></optgroup><optgroup label="Pessoal"><option value="declaracoes-dp">Declarações DP</option><option value="jornadas-remuneracao">Jornadas e Remuneração</option></optgroup><optgroup label="Contábil"><option value="" disabled>(ainda sem ferramentas)</option></optgroup></select>
 </div>
 </header>
-<div class="bar" id="bar" hidden><a id="voltar" href="#">← Voltar ao menu</a><a id="full" href="#">Abrir em tela cheia ↗</a></div>
+<div class="bar" id="bar" hidden><a id="voltar" href="#">← Voltar</a><a id="full" href="#">Abrir em tela cheia ↗</a></div>
 <main class="menu" id="menu">
 <div class="wrap">
 <section class="home" id="home"><h2>Obrigações da carteira</h2><p class="sub" id="homeSub">Resumo do Radar de Obrigações.</p>
 <div class="hk" id="homeK"></div>
 <div class="hb"><a href="#radar-obrigacoes">Abrir o Radar de Obrigações</a><a class="s" href="#radar-obrigacoes/cal">Calendário do mês</a><a class="s" href="#radar-obrigacoes/cert">Certidões</a></div>
 <p class="nota" id="homeNota"></p></section>
-<div class="intro"><div><h2>O que você precisa hoje?</h2><p>Escolha abaixo ou no seletor acima. Tudo fica no seu navegador.</p></div>
+<div class="dcards" id="dcards"></div>
+<div class="bar2" id="bar2" hidden><a href="#" id="inicio">← Início</a><h2 id="bar2t"></h2></div>
+<div class="intro"><div><h2>Procurar uma ferramenta</h2><p>Escolha o departamento acima ou digite o nome aqui. Tudo fica no seu navegador.</p></div>
 <div class="busca"><input id="busca" type="search" placeholder="Buscar ferramenta…" aria-label="Buscar ferramenta"></div></div>
 <div id="deps"></div>
 <div class="nada" id="nada">Nenhuma ferramenta encontrada.</div>
@@ -133,6 +146,33 @@ function montarHome(){
   card(aten?(c.po||c.ve?'v':'a'):'g',aten,'certidões pedindo atenção','#radar-obrigacoes/cert');
   sub.textContent='Atualizado em '+dt.toLocaleDateString('pt-BR')+' às '+dt.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+' (a última vez que você usou o Radar). Atrasadas: mês passado e atual.';
 }
+var DEPINFO={escritorio:['Honorários, propostas e contratos.','M4 20V8l8-5 8 5v12M9 20v-6h6v6'],societario:['Documentos e atos societários.','M8 11a3 3 0 100-6 3 3 0 000 6zM16 12a2.5 2.5 0 100-5M3 20c0-3 2-5 5-5s5 2 5 5M14 15c3 0 5 1.5 5 5'],fiscal:['Impostos, Simples, reforma tributária e obrigações.','M4 20h16M6 16l4-5 3 3 5-7'],pessoal:['Declarações, jornadas e remuneração.','M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 3.5-6 8-6s8 2 8 6'],contabil:['Balancetes e rotinas contábeis.','M7 3h10v18H7zM10 8h4M10 12h4M10 16h4']};
+function slugDep(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]/g,'')}
+function montarCards(){
+  var dc=document.getElementById('dcards'),secs=deps.querySelectorAll('.dep');
+  for(var i=0;i<secs.length;i++){
+    var nome=secs[i].querySelector('h2').firstChild.textContent,sl=slugDep(nome),inf=DEPINFO[sl]||['',''],n=secs[i].querySelectorAll('.card').length;
+    secs[i].setAttribute('data-dep',sl);
+    var a=el('a','dcard');a.href='#dep-'+sl;
+    var ic=el('div','ic');ic.innerHTML='<svg viewBox="0 0 24 24"><path d="'+inf[1]+'"/></svg>';a.appendChild(ic);
+    a.appendChild(el('b',null,nome));a.appendChild(el('small',null,inf[0]));
+    a.appendChild(el('em',null,n?(n+(n===1?' ferramenta':' ferramentas')):'em breve'));a.appendChild(el('span','go','ACESSAR'));
+    dc.appendChild(a);
+  }
+}
+function vista(dep){
+  var home=document.getElementById('home'),dc=document.getElementById('dcards'),b2=document.getElementById('bar2'),intro=document.querySelector('.intro'),secs=deps.querySelectorAll('.dep');
+  window.__dep=dep||'';
+  if(dep){
+    home.hidden=true;dc.hidden=true;intro.hidden=true;nada.style.display='none';deps.hidden=false;deps.className='um';b2.hidden=false;
+    for(var i=0;i<secs.length;i++){var on=secs[i].getAttribute('data-dep')===dep;secs[i].style.display=on?'':'none';if(on)document.getElementById('bar2t').textContent=secs[i].querySelector('h2').firstChild.textContent;}
+    for(var j=0;j<deps.querySelectorAll('.card').length;j++)deps.querySelectorAll('.card')[j].style.display='';
+    document.title=document.getElementById('bar2t').textContent+' | JF Assessoria';
+  }else{
+    b2.hidden=true;intro.hidden=false;deps.className='';home.hidden=false;
+    var q=busca.value.trim();dc.hidden=!!q;deps.hidden=!q;filtrar();
+  }
+}
 function filtrar(){
   var q=busca.value.trim().toLowerCase(),total=0,secs=deps.querySelectorAll('.dep');
   for(var s=0;s<secs.length;s++){
@@ -148,18 +188,19 @@ function filtrar(){
   nada.style.display=(q&&!total)?'block':'none';
 }
 function abrir(d){
+  if(d.indexOf('dep-')===0&&DEPINFO[d.slice(4)]){fr.hidden=true;bar.hidden=true;menu.hidden=false;fr.removeAttribute('src');sel.value='';vista(d.slice(4));window.scrollTo(0,0);return;}
   var par=d.split('/'),aba=/^(cal|mx|emp|cert|reg|bk)$/.test(par[1]||'')?par[1]:'';d=par[0];
   var ok=false;for(var i=0;i<sel.options.length;i++)if(sel.options[i].value===d&&d&&!sel.options[i].disabled)ok=true;
-  if(!ok){fr.hidden=true;bar.hidden=true;menu.hidden=false;fr.removeAttribute('src');sel.value='';document.title='JF Assessoria | Jaqueline Ferreira Assessoria Contábil';return;}
+  if(!ok){fr.hidden=true;bar.hidden=true;menu.hidden=false;fr.removeAttribute('src');sel.value='';document.title='JF Assessoria | Jaqueline Ferreira Assessoria Contábil';vista('');return;}
   sel.value=d;var rl=false;try{var nv=performance.getEntriesByType('navigation')[0];rl=!!(nv&&nv.type==='reload')}catch(e){}
   fr.src=d+'/index.html?v='+Math.floor(Date.now()/60000)+(aba?'&aba='+aba:'')+(window.__jfPrim===undefined&&rl?'&novo=1':'');window.__jfPrim=1;full.href=d+'/index.html';fr.hidden=false;bar.hidden=false;menu.hidden=true;
   document.title=sel.options[sel.selectedIndex].text+' | JF Assessoria';
 }
 sel.addEventListener('change',function(){location.hash=sel.value;});
-voltar.addEventListener('click',function(e){e.preventDefault();history.pushState('',document.title,location.pathname+location.search);abrir('');});
-busca.addEventListener('input',filtrar);
+voltar.addEventListener('click',function(e){e.preventDefault();var dp=window.__dep||'';history.pushState('',document.title,location.pathname+location.search+(dp?'#dep-'+dp:''));abrir(dp?'dep-'+dp:'');});
+busca.addEventListener('input',function(){vista('')});document.getElementById('inicio').addEventListener('click',function(e){e.preventDefault();history.pushState('',document.title,location.pathname+location.search);abrir('');});
 window.addEventListener('hashchange',function(){abrir(location.hash.slice(1));});
-montarMenu();montarHome();
+montarMenu();montarCards();montarHome();
 abrir(location.hash.slice(1));
 })();
 </script>
