@@ -14,7 +14,7 @@ body{margin:0;background:var(--rose-l);font-family:"Segoe UI",system-ui,-apple-s
 .aviso{background:#fff;border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:10px;padding:10px 14px;margin:14px 0;font-size:14px}
 .aviso.erro{border-left-color:var(--bad)}
 .aviso.ok{border-left-color:var(--ok)}
-.tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:14px 0 0}@media(max-width:700px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;margin:14px 0 0}@media(max-width:700px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tabs button{font:inherit;font-size:17px;font-weight:600;border:1.5px solid var(--rose);background:#fff;color:#000;border-radius:999px;padding:11px 12px;min-height:46px;cursor:pointer}
 .tabs button.on{background:var(--rose-d);color:#fff;border-color:var(--rose-d)}
 .panel{display:none;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-top:12px}
@@ -32,6 +32,7 @@ h3{margin:16px 0 6px;font-size:16px;color:#000}
 .fbox .btn.mini{font-size:16px}
 .tgFil{display:inline-flex;align-items:center;gap:10px;font-size:17px;font-weight:700;color:#000;cursor:pointer;margin:2px 0 4px}.tgFil input{width:24px;height:24px;accent-color:#8E6F6B;cursor:pointer}.fbox.oculto{display:none}
 td.cObsTd{min-width:300px}textarea.cObs{display:block;min-height:0;width:100%;min-width:280px;box-sizing:border-box;font:inherit;font-size:15px;line-height:1.35;padding:7px 9px;border:1px solid var(--line);border-radius:8px;resize:vertical;overflow:hidden;white-space:normal}
+#tCdig input,#tCdig select{font:inherit;font-size:15px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;max-width:100%}#tCdig td.emp{max-width:220px}#tCdig select[data-w=tipo]{width:170px}#tCdig input[data-w=onde]{width:190px}#tCdig input[data-w=obs]{width:100%;min-width:150px}
 .cstat{display:inline-block;box-sizing:border-box;width:150px;text-align:center;padding:5px 8px;border-radius:999px;font-weight:700;font-size:14px;border:1.5px solid;white-space:nowrap}
 .cstat.ok{color:#fff;background:#2e8b57;border-color:#2e8b57}.cstat.br{color:#3d2f00;border-color:#e0a800;background:#e0a800}.cstat.ve{color:#fff;background:#c0392b;border-color:#c0392b}.cstat.po{color:#fff;background:#c0392b;border-color:#c0392b}.cstat.sem{color:#fff;background:#8a8a8a;border-color:#8a8a8a}
 #tCert input,#tCert select{font:inherit;font-size:15px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:#000}
@@ -108,6 +109,7 @@ a{color:var(--rose-d)}
   td.obsTd{min-width:0}
   td:first-child{white-space:nowrap}td .nota{font-size:8px;color:#999}h2{font-size:12px;font-weight:600;margin:4px 0}tr.atraso td:first-child{border-left:2px solid #c0392b}
   textarea.obs{display:none!important}
+  #tCdig input,#tCdig select{border:0!important;font-size:9px!important;padding:0!important;width:auto!important;background:none!important;appearance:none;-webkit-appearance:none}#tCdig input[type=date]::-webkit-calendar-picker-indicator{display:none}
   #tCert textarea{border:0!important;font-size:9px!important;padding:0!important;resize:none!important;background:none!important}#tCert input,#tCert select{border:0!important;font-size:9px!important;padding:0!important;width:auto!important;background:none!important;appearance:none;-webkit-appearance:none}#tCert input[type=date]::-webkit-calendar-picker-indicator{display:none}.cstat{font-size:9px!important;padding:1px 6px!important;width:auto!important;background:none!important;color:#000!important}.cstat.po,.cstat.ve{border-color:#c0392b;color:#c0392b!important;font-weight:700}
   input.recIn,input.dtIn{font-size:9px!important;width:auto!important;border:0!important}input.dtIn::-webkit-calendar-picker-indicator{display:none}input.recIn::placeholder{color:transparent}
   .obsP{display:block;color:#555;font-size:9px;line-height:1.3}
@@ -137,6 +139,7 @@ a{color:var(--rose-d)}
   <button type="button" data-p="mx">Matriz por empresa</button>
   <button type="button" data-p="emp">Empresas</button>
   <button type="button" data-p="cert">Certidões</button>
+  <button type="button" data-p="cdig">Certificados</button>
   <button type="button" data-p="reg">Regras e fontes</button>
   <button type="button" data-p="bk">Backup</button>
 </nav>
@@ -214,6 +217,12 @@ a{color:var(--rose-d)}
     <button class="btn" type="button" id="btnImpC">Imprimir</button>
   </div></div>
   <div class="scroll"><table id="tCert"><thead><tr><th>Empresa</th><th>Certidão</th><th>Situação</th><th>Emitida em</th><th>Validade</th><th>Nº / código</th><th>Resultado</th><th>Obs.</th></tr></thead><tbody></tbody></table></div>
+  <div class="printfoot">WhatsApp (49) 9.9980-3552 • contato@jaquelineferreiracontadora.com.br</div>
+</section>
+<section class="panel" id="p-cdig">
+  <p class="sub">Certificados digitais de cada cliente, do escritório e o seu. <b>Aqui não entra senha nem PIN</b>: eles ficam no gerenciador de senhas (por exemplo, o Bitwarden). Preencha a <b>validade impressa no certificado</b>; o Radar avisa quando faltar 30 dias ou menos.</p>
+  <div class="kpis" id="dkpis"></div>
+  <div class="scroll"><table id="tCdig"><thead><tr><th>Titular</th><th>Tipo</th><th>Situação</th><th>Validade</th><th>Onde está guardado</th><th>Procuração e-CAC</th><th>Obs.</th></tr></thead><tbody></tbody></table></div>
   <div class="printfoot">WhatsApp (49) 9.9980-3552 • contato@jaquelineferreiracontadora.com.br</div>
 </section>
 <section class="panel" id="p-reg">
@@ -328,8 +337,8 @@ var MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto
 var DSEM=["dom","seg","ter","qua","qui","sex","sáb"];
 
 /* ---------- estado ---------- */
-var S={empresas:[],status:{},feriados:"",anexos:{},cert:{}};
-function load(){try{var j=JSON.parse(localStorage.getItem(KEY)||"null");if(j&&Array.isArray(j.empresas)){S.empresas=j.empresas;S.status=j.status||{};S.feriados=j.feriados||"";S.anexos=j.anexos||{};S.cert=j.cert||{};Object.keys(S.status).forEach(function(k){var t=S.status[k];if(t&&!t.rec&&t.s==="ok"&&modoDe(k)!=="pag"){var m=/Rec(?:ibo)?\.?\s*([0-9][0-9.\-]{9,})/i.exec(t.obs||"");if(m)t.rec=m[1].replace(/[.\-]+$/,"")}})}}catch(e){}}
+var S={empresas:[],status:{},feriados:"",anexos:{},cert:{},cdig:{}};
+function load(){try{var j=JSON.parse(localStorage.getItem(KEY)||"null");if(j&&Array.isArray(j.empresas)){S.empresas=j.empresas;S.status=j.status||{};S.feriados=j.feriados||"";S.anexos=j.anexos||{};S.cert=j.cert||{};S.cdig=j.cdig||{};Object.keys(S.status).forEach(function(k){var t=S.status[k];if(t&&!t.rec&&t.s==="ok"&&modoDe(k)!=="pag"){var m=/Rec(?:ibo)?\.?\s*([0-9][0-9.\-]{9,})/i.exec(t.obs||"");if(m)t.rec=m[1].replace(/[.\-]+$/,"")}})}}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));try{resumoHome()}catch(e2){}}catch(e){aviso("Não consegui gravar neste navegador. Baixe o backup agora para não perder os dados.","erro")}}
 var avT=null;
 function aviso(t,tipo){var a=$("aviso");a.textContent=t;a.className="aviso"+(tipo?" "+tipo:"");a.hidden=false;clearTimeout(avT);avT=setTimeout(function(){a.hidden=true},9000)}
@@ -657,7 +666,7 @@ function aplicaImport(){
   var ok=window.indexedDB?dbClear():Promise.resolve();
   ok.then(function(){return arqs.reduce(function(p,a){return p.then(function(){return dbPut({id:a.id,name:a.name,type:a.type,size:a.size,blob:debase(a.data,a.type)})})},Promise.resolve())})
   .then(function(){
-    S.empresas=d.empresas;S.status=d.status||{};S.feriados=d.feriados||"";S.anexos=d.anexos||{};S.cert=d.cert||{};hCache={};migraPag();save();armImp=null;$("bkImp").value="";$("bkConf").hidden=true;renderAll();aviso("Backup restaurado"+(arqs.length?" com "+arqs.length+" anexo(s)":"")+".","ok")})
+    S.empresas=d.empresas;S.status=d.status||{};S.feriados=d.feriados||"";S.anexos=d.anexos||{};S.cert=d.cert||{};S.cdig=d.cdig||{};hCache={};migraPag();save();armImp=null;$("bkImp").value="";$("bkConf").hidden=true;renderAll();aviso("Backup restaurado"+(arqs.length?" com "+arqs.length+" anexo(s)":"")+".","ok")})
   .catch(function(){aviso("Não consegui restaurar os anexos deste backup.","erro")})}
 
 /* ---------- geral ---------- */
@@ -674,6 +683,23 @@ function resumoHome(){
   var c={ok:0,br:0,ve:0,po:0,lib:0};
   S.empresas.filter(function(e){return !e.inativa}).forEach(function(e){CT.forEach(function(t){var cc=(S.cert||{})[e.id+"|"+t[0]]||{},x=cSit(cc);if(cc.res==="lib")c.lib++;else if(x[0]==="ok")c.ok++;else if(x[0]==="br")c.br++;else if(x[0]==="po")c.po++;else c.ve++})});
   R0.cert=c;R0.t=Date.now();localStorage.setItem("jf_radar_resumo",JSON.stringify(R0))}
+function cdSit(v){var n=cDias(v);if(n===null)return["sem","Sem data",3];if(n<0)return["ve","Vencido há "+(-n)+" d",3];if(n<=30)return["br","Vence em "+n+" d",2];return["ok","Vigente ("+n+" d)",1]}
+function renderCdig(){
+  var tit=S.empresas.filter(function(e){return !e.inativa}).map(function(e){return{id:e.id,nome:e.nome}});tit.push({id:"pf",nome:"Jaqueline do Prado Ferreira (pessoa física)"});
+  var k={ok:0,br:0,ve:0,sem:0},rows="";
+  function sel(key,w,v,ops){return '<select class="dIn" data-k="'+esc(key)+'" data-w="'+w+'" aria-label="'+w+'">'+ops.map(function(o){return '<option value="'+esc(o[0])+'"'+(v===o[0]?" selected":"")+'>'+esc(o[1])+'</option>'}).join("")+'</select>'}
+  tit.forEach(function(e){
+    var c=(S.cdig||{})[e.id]||{},st=cdSit(c.val);k[st[0]]++;
+    rows+='<tr><td class="emp" title="'+esc(e.nome)+'">'+esc(e.nome)+'</td>'
+     +'<td>'+sel(e.id,"tipo",c.tipo||"",[["","–"],["a1","A1 (arquivo)"],["a3","A3 (token ou cartão)"],["nuvem","Em nuvem"],["nao","Não tem"]])+'</td>'
+     +'<td><span class="cstat '+st[0]+'">'+esc(st[1])+'</span></td>'
+     +'<td><input type="date" class="dIn" data-k="'+esc(e.id)+'" data-w="val" value="'+esc(c.val||"")+'" aria-label="Validade do certificado"></td>'
+     +'<td><input type="text" class="dIn" data-k="'+esc(e.id)+'" data-w="onde" maxlength="120" value="'+esc(c.onde||"")+'" placeholder="pasta, token, gaveta…"></td>'
+     +'<td>'+sel(e.id,"proc",c.proc||"",[["","–"],["sim","Sim"],["nao","Não"],["na","Não precisa"]])+'</td>'
+     +'<td><input type="text" class="dIn" data-k="'+esc(e.id)+'" data-w="obs" maxlength="200" value="'+esc(c.obs||"")+'" placeholder="observação"></td></tr>'});
+  $("tCdig").tBodies[0].innerHTML=rows;
+  $("dkpis").innerHTML='<div class="kpi ok"><b>'+k.ok+'</b>vigentes</div><div class="kpi"><b>'+k.br+'</b>vencem em 30 dias</div><div class="kpi bad"><b>'+k.ve+'</b>vencidos</div><div class="kpi"><b>'+k.sem+'</b>sem data</div><div class="kpi"><b>'+tit.length+'</b>no total</div>'}
+document.addEventListener("change",function(ev){var t=ev.target;if(!t.classList||!t.classList.contains("dIn"))return;S.cdig=S.cdig||{};var c=S.cdig[t.dataset.k]||{};if(t.value)c[t.dataset.w]=t.value;else delete c[t.dataset.w];S.cdig[t.dataset.k]=c;save();renderCdig()});
 function cSit(c){c=c||{};var n=cDias(c.val);if(c.res==="pos")return["po","Não sai (débito)",4];if(c.res==="lib")return["br","Pedir liberação",2];if(n===null)return["sem","Sem certidão",3];if(n<0)return["ve","Vencida há "+(-n)+" d",3];if(n<=15)return["br","Vence em "+n+" d",2];return["ok","Vigente ("+n+" d)",1]}
 function renderCert(){
   var eS=$("cEmp"),tS=$("cTipo");
@@ -698,7 +724,7 @@ function renderAll(){renderEmpSel();renderCal();renderCert();renderMx();renderEm
 function show(p){
   document.querySelectorAll(".panel").forEach(function(x){x.classList.remove("on","imprime")});
   document.querySelectorAll("#tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.p===p)});
-  var el=$("p-"+p);el.classList.add("on");if(p==="cal"||p==="mx"||p==="cert")el.classList.add("imprime");if(p==="cert")renderCert()}
+  var el=$("p-"+p);el.classList.add("on");if(p==="cal"||p==="mx"||p==="cert"||p==="cdig")el.classList.add("imprime");if(p==="cert")renderCert();if(p==="cdig")renderCdig()}
 function init(){
   document.querySelectorAll(".phlogo").forEach(function(i){i.src=document.querySelector(".logo").src});
   load();migraPag();montaChecks();
@@ -723,11 +749,11 @@ function init(){
   $("bkImp").addEventListener("change",function(){var f=this.files&&this.files[0];if(f)importa(f)});
   $("bkConf").addEventListener("click",aplicaImport);
   $("bkLimpa").addEventListener("click",function(){var b=this;if(!armLimpa){armLimpa=true;b.textContent="Clique de novo para apagar tudo";b.classList.add("arm");clearTimeout(armLT);armLT=setTimeout(function(){armLimpa=false;b.textContent="Apagar tudo";b.classList.remove("arm")},4000);return}
-    S={empresas:[],status:{},feriados:"",anexos:{},cert:{}};save();if(window.indexedDB)dbClear().catch(function(){});armLimpa=false;b.textContent="Apagar tudo";b.classList.remove("arm");limpaForm();renderAll();aviso("Tudo apagado.","ok")});
+    S={empresas:[],status:{},feriados:"",anexos:{},cert:{},cdig:{}};save();if(window.indexedDB)dbClear().catch(function(){});armLimpa=false;b.textContent="Apagar tudo";b.classList.remove("arm");limpaForm();renderAll();aviso("Tudo apagado.","ok")});
   renderAll();
 }
 window.addEventListener("load",function(){try{resumoHome()}catch(e){}});
-(function(){try{var ab=new URLSearchParams(location.search).get("aba");if(ab&&/^(cal|mx|emp|cert|reg|bk)$/.test(ab))window.addEventListener("load",function(){show(ab)})}catch(e){}})();
+(function(){try{var ab=new URLSearchParams(location.search).get("aba");if(ab&&/^(cal|mx|emp|cert|cdig|reg|bk)$/.test(ab))window.addEventListener("load",function(){show(ab)})}catch(e){}})();
 window.__radar={R:R,D:D,util:util,prox:prox,ant:ant,ultUtil:ultUtil,nUtil:nUtil,itensDoMes:itensDoMes,get S(){return S},fmt:fmt};
 init();
 })();
