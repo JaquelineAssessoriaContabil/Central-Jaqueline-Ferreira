@@ -38598,5 +38598,31 @@ var pr=window.matchMedia&&window.matchMedia("print").matches;
 for(var i=0;i<fs.length;i++){var f=fs[i];f.style.zoom=1;if(pr)continue;var p=f.parentElement,w=p?p.clientWidth:0;
 var z=Math.max(1,Math.min(1.75,(w-4)/793.7));f.style.zoom=z>1.02?z:1}}
 window.addEventListener("resize",aj);window.addEventListener("beforeprint",function(){var fs=document.querySelectorAll(".folha");for(var i=0;i<fs.length;i++)fs[i].style.zoom=1});window.addEventListener("afterprint",aj);
-if(document.readyState!=="loading")aj();else document.addEventListener("DOMContentLoaded",aj);setTimeout(aj,600)})();</script><!--/JFZOOM--></body>
+if(document.readyState!=="loading")aj();else document.addEventListener("DOMContentLoaded",aj);setTimeout(aj,600)})();</script><!--/JFZOOM--><script>
+/* JF • Calculadora → Contrato. Lê o que a Calculadora de Honorários guardou neste navegador. Nada é enviado para fora. */
+(function(){"use strict";
+var K="jf_contrato_calc",o=null;try{o=JSON.parse(localStorage.getItem(K)||"null")}catch(e){}
+if(!o||!o.valor)return;
+var ancora=document.getElementById("jfimpAqui");if(!ancora)return;
+function ev(el){el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}))}
+function set(id,v){var e=document.getElementById(id);if(!e||v===undefined||v===null||v==="")return;e.value=v;ev(e)}
+var box=document.createElement("div");box.id="jfCalc";box.style.cssText="border:1px solid #C9A15E;background:#F6EFED;border-radius:10px;padding:12px 14px;margin:0 0 12px";
+var t=document.createElement("div");t.style.cssText="font-weight:700;font-size:16px";
+t.textContent="Há uma proposta da Calculadora"+(o.razao?" para "+o.razao:"")+" ("+o.plano+", "+o.valor+" por mês).";
+var d=document.createElement("div");d.style.cssText="font-size:14px;margin:4px 0 8px";d.textContent="Usar estes dados no contrato? Isso troca razão social, CNPJ/CPF, valor mensal e vencimento"+(o.mei?". O cliente é MEI: o contrato de MEI tem planos próprios, confira o plano depois":"")+".";
+var b1=document.createElement("button"),b2=document.createElement("button");b1.type=b2.type="button";b1.textContent="Usar estes dados";b2.textContent="Ignorar";
+b1.style.cssText=b2.style.cssText="font:inherit;font-weight:700;padding:9px 16px;border-radius:8px;border:1px solid #8E6F6B;cursor:pointer;margin-right:8px";b1.style.background="#8E6F6B";b1.style.color="#fff";b2.style.background="#fff";b2.style.color="#8E6F6B";
+b1.onclick=function(){
+  set("tipo",o.mei?"contrato_mei":"contrato");
+  set("c_razao",o.razao);
+  var dg=String(o.doc||"").replace(/\D/g,"");if(dg.length===14)set("c_cnpj",o.doc);else if(dg.length===11)set("c_cpf",o.doc);
+  if(!o.mei){set("valor",o.valor);set("venc",o.venc);var cp=document.getElementById("c_prop");if(cp){cp.checked=true;ev(cp)}var n=new Date();set("c_data_prop",n.getFullYear()+"-"+("0"+(n.getMonth()+1)).slice(-2)+"-"+("0"+n.getDate()).slice(-2))}
+  try{localStorage.removeItem(K)}catch(e){}
+  t.textContent="Dados da proposta aplicados. Confira todos os campos antes de gerar o contrato.";d.remove();b1.remove();b2.remove()};
+b2.onclick=function(){try{localStorage.removeItem(K)}catch(e){}box.remove()};
+box.appendChild(t);box.appendChild(d);box.appendChild(b1);box.appendChild(b2);
+ancora.parentNode.insertBefore(box,ancora);
+})();
+</script>
+</body>
 </html>
