@@ -31,7 +31,7 @@ h3{margin:16px 0 6px;font-size:16px;color:#000}
 .fbox .btn{font-size:16px;padding:10px 20px;min-height:44px}
 .fbox .btn.mini{font-size:16px}
 .tgFil{display:inline-flex;align-items:center;gap:10px;font-size:17px;font-weight:700;color:#000;cursor:pointer;margin:2px 0 4px}.tgFil input{width:24px;height:24px;accent-color:#8E6F6B;cursor:pointer}.fbox.oculto{display:none}
-td.cObsTd{min-width:300px}textarea.cObs{display:block;width:100%;min-width:280px;box-sizing:border-box;font:inherit;font-size:15px;line-height:1.35;padding:7px 9px;border:1px solid var(--line);border-radius:8px;resize:vertical;overflow:hidden;white-space:normal}
+td.cObsTd{min-width:300px}textarea.cObs{display:block;min-height:0;width:100%;min-width:280px;box-sizing:border-box;font:inherit;font-size:15px;line-height:1.35;padding:7px 9px;border:1px solid var(--line);border-radius:8px;resize:vertical;overflow:hidden;white-space:normal}
 .cstat{display:inline-block;box-sizing:border-box;width:150px;text-align:center;padding:5px 8px;border-radius:999px;font-weight:700;font-size:14px;border:1.5px solid;white-space:nowrap}
 .cstat.ok{color:#fff;background:#2e8b57;border-color:#2e8b57}.cstat.br{color:#3d2f00;border-color:#e0a800;background:#e0a800}.cstat.ve{color:#fff;background:#c0392b;border-color:#c0392b}.cstat.po{color:#fff;background:#c0392b;border-color:#c0392b}.cstat.sem{color:#fff;background:#8a8a8a;border-color:#8a8a8a}
 #tCert input,#tCert select{font:inherit;font-size:15px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:#000}
@@ -682,8 +682,8 @@ function renderCert(){
      +'<td><input type="text" class="cIn cNum" data-k="'+esc(key)+'" data-w="num" maxlength="60" value="'+esc(c.num||"")+'" placeholder="nº ou código"></td>'
      +'<td><select class="cIn" data-k="'+esc(key)+'" data-w="res"><option value=""'+(!c.res?" selected":"")+'>–</option><option value="neg"'+(c.res==="neg"?" selected":"")+'>Negativa / regular</option><option value="pos"'+(c.res==="pos"?" selected":"")+'>Com pendência</option></select></td>'
      +'<td class="cObsTd"><textarea class="cIn cObs" rows="1" data-k="'+esc(key)+'" data-w="obs" maxlength="300" title="'+esc(c.obs||"")+'" placeholder="observação">'+esc(c.obs||"")+'</textarea></td></tr>'})});
-  Array.prototype.forEach.call(document.querySelectorAll("#tCert textarea.cObs"),function(t){t.style.height="auto";t.style.height=Math.max(44,t.scrollHeight+4)+"px"});
   $("tCert").tBodies[0].innerHTML=rows||'<tr><td colspan="8" class="vazio">Nada para mostrar neste filtro.</td></tr>';
+  Array.prototype.forEach.call(document.querySelectorAll("#tCert textarea.cObs"),function(t){var n=Math.max(1,Math.ceil(t.value.length/34));t.style.height=(20+n*20)+"px"});
   $("ckpis").innerHTML='<div class="kpi ok"><b>'+k.ok+'</b>vigentes</div><div class="kpi"><b>'+k.br+'</b>vencem em até 15 dias</div><div class="kpi bad"><b>'+k.ve+'</b>vencidas ou sem certidão</div><div class="kpi bad"><b>'+k.po+'</b>com pendência</div><div class="kpi"><b>'+(k.ok+k.br+k.ve+k.po)+'</b>no total</div>'}
 function renderAll(){renderEmpSel();renderCal();renderCert();renderMx();renderEmp();renderReg();$("feriados").value=S.feriados}
 function show(p){
