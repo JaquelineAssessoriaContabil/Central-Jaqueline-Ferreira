@@ -96,6 +96,8 @@ body[data-tab="proposta"] #impressao{display:block}
 .doc .pk{display:flex;gap:8px;margin:6px 0}
 .doc .pk div{flex:1;border:1px solid var(--linha);border-radius:6px;padding:6px 8px;text-align:center}
 .doc .pk .esc{border:2px solid var(--ouro);background:var(--rose-claro)}
+.doc .pk ul.inc{text-align:left;margin:6px 0 0;padding-left:16px;font-size:9pt;line-height:1.3;color:#222}.doc .pk ul.inc li{margin:2px 0}
+.doc .pk div{break-inside:avoid}
 .doc .pk b{display:block;font-size:13pt;color:var(--rose-escuro)}
 .doc .ass{margin-top:22px}
 .doc .ass .li{width:60mm;border-top:1px solid #000;margin-top:26px;padding-top:2px;font-size:9pt}
@@ -393,7 +395,7 @@ var ESCOPO={
   Premium:["Tudo do Profissional","Reunião mensal curta de resultados","Prioridade no atendimento"]
 };
 var MEI_ESC={Essencial:["Emissão do DAS-MEI e DASN-SIMEI","Controle do limite de faturamento","Atendimento por WhatsApp em horário comercial"],Profissional:["Tudo do Essencial","Orientação sobre notas fiscais","Relatório mensal de situação fiscal"],Premium:["Tudo do Profissional","Reunião mensal curta","Prioridade no atendimento"]};
-ESCOPO.Performance=ESCOPO.Profissional;ESCOPO.Estratégico=ESCOPO.Premium;
+ESCOPO.Performance=ESCOPO.Profissional;ESCOPO.Estratégico=ESCOPO.Premium.map(function(x){return x==="Tudo do Profissional"?"Tudo do Performance":x});
 function escopo(nome,mei){return (mei?MEI_ESC:ESCOPO)[nome]||[]}
 
 var plano=1;
@@ -449,7 +451,7 @@ function conteudo(){
 }
 function htmlProposta(k){
   var it=escopo(k.p.nome,k.c.mei).map(function(x){return "<li>"+esc(x)+"</li>"}).join("");
-  var pk=k.c.pk.map(function(p,i){return "<div"+(i===plano?" class='esc'":"")+"><small>"+esc(p.nome)+"</small><b>"+brl(p.v)+"</b><small>por mês</small></div>"}).join("");
+  var pk=k.c.pk.map(function(p,i){return "<div"+(i===plano?" class='esc'":"")+"><small>"+esc(p.nome)+"</small><b>"+brl(p.v)+"</b><small>por mês</small><ul class='inc'>"+escopo(p.nome,k.c.mei).map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+"</ul></div>"}).join("");
   var blocos=k.bl.map(function(b){return "<h3>"+esc(b.t)+"</h3><p>"+esc(b.x).replace(/\n/g,"<br>")+"</p>"}).join("");
   return "<div class='doc'><h2>Proposta de Honorários</h2><p class='peq'>"+ESC.cidade+", "+hoje()+" · válida por "+k.vd+" dias (até "+add(k.vd)+")</p>"+
   "<h3>Cliente</h3><p><b>"+esc(k.nome)+"</b>"+(k.docc?" · "+esc(k.docc):"")+"<br>Regime: "+NOMES[k.e.regime]+"</p>"+
