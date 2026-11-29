@@ -613,6 +613,49 @@ box.appendChild(tx);box.appendChild(b1);box.appendChild(b2);
 alvo.insertBefore(box,alvo.firstChild);
 })();
 </script>
+<script>
+/* JF • Colar respostas do Jotform. Lê o texto colado e preenche os campos do cliente. Nada é enviado para fora. */
+(function(){"use strict";
+var alvo=document.getElementById("a-calculo");if(!alvo)return;
+function sem(s){return String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase()}
+function ev(el){el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}))}
+function set(id,v){var e=document.getElementById(id);if(!e||v===undefined||v===null||v==="")return false;e.value=v;ev(e);return true}
+var box=document.createElement("div");box.className="aviso";box.id="jfJot";
+var t=document.createElement("div");t.style.fontWeight="700";t.textContent="Colar respostas do Jotform";
+var d=document.createElement("div");d.style.cssText="font-size:13px;margin:2px 0 6px";d.textContent="Cole aqui o texto da resposta do levantamento (do Jotform ou do aviso diário). Os campos do cliente são preenchidos para você conferir.";
+var ta=document.createElement("textarea");ta.rows=5;ta.style.cssText="width:100%;box-sizing:border-box;font:inherit;padding:8px;border:1px solid #d9c9c6;border-radius:8px";ta.setAttribute("aria-label","Respostas do Jotform");
+var b=document.createElement("button");b.type="button";b.className="btn";b.textContent="Preencher campos";b.style.marginTop="6px";
+var r=document.createElement("div");r.style.cssText="font-size:14px;margin-top:6px";
+box.appendChild(t);box.appendChild(d);box.appendChild(ta);box.appendChild(b);box.appendChild(r);
+alvo.insertBefore(box,alvo.firstChild);
+function achar(linhas,rotulos){
+  for(var i=0;i<linhas.length;i++){var l=sem(linhas[i]);
+    for(var k=0;k<rotulos.length;k++){var p=l.indexOf(rotulos[k]);if(p<0)continue;
+      var orig=linhas[i],pos=orig.indexOf(":");var apos=pos>=0&&sem(orig.slice(0,pos)).indexOf(rotulos[k])>=0?orig.slice(pos+1).trim():"";
+      if(apos)return apos;
+      var q=l.indexOf("?",p);if(q>=0&&q<l.length-1){var tail=orig.slice(q+1).trim();if(tail)return tail}
+      for(var j=i+1;j<linhas.length;j++){if(linhas[j].trim())return linhas[j].trim()}
+    }}
+  return "";
+}
+function nums(s){var x=sem(s).replace(/r\$/g,"").replace(/\./g,"").replace(",",".");var out=[],re=/(\d+(?:\.\d+)?)\s*(mil)?/g,m;while((m=re.exec(x))){var n=parseFloat(m[1]);if(m[2])n*=1000;out.push(n)}return out}
+b.onclick=function(){
+  var L=ta.value.split(/\r?\n/);if(!ta.value.trim()){r.textContent="Cole o texto antes de preencher.";return}
+  var msg=[],nome=achar(L,["nome da empresa","empresa"]),reg=sem(achar(L,["regime tributario atual","regime"])),at=sem(achar(L,["atividade"])),fat=achar(L,["faturamento mensal medio","faturamento"]),
+  ns=achar(L,["notas fiscais de saida"]),ne=achar(L,["notas fiscais de entrada"]),fu=achar(L,["quantidade de funcionarios","funcionarios"]);
+  if(nome&&set("cliente",nome))msg.push("empresa");
+  var rv=reg.indexOf("hibrid")>=0?"hibrido":reg.indexOf("mei")>=0&&reg.indexOf("simples")<0?"mei":reg.indexOf("simples")>=0?"simples":reg.indexOf("presumido")>=0?"lp":reg.indexOf("real")>=0?"lr":"";
+  if(rv&&set("regime",rv))msg.push("regime");
+  var av=at.indexOf("servic")>=0?"servicos":at.indexOf("comerc")>=0?"comercio":at.indexOf("industr")>=0?"industria":"";
+  if(av&&set("ativ",av))msg.push("atividade");
+  var fa=nums(fat),aviso="";if(sem(fat).indexOf("mil")>=0)fa=fa.map(function(x){return x<1000?x*1000:x});
+  if(fa.length){var v=fa.length>=2?(fa[0]+fa[1])/2:fa[0];if(set("fat",v)){msg.push("faturamento");if(fa.length>=2)aviso=" O faturamento veio como faixa; usei o meio dela. Ajuste para o valor real."}}
+  var n1=nums(ns),n2=nums(ne);if(n1.length||n2.length){if(set("notas",(n1[0]||0)+(n2[0]||0)))msg.push("notas (saída + entrada)")}
+  var f=nums(fu);if(f.length&&set("func",f[0]))msg.push("funcionários");
+  r.className="";r.textContent=msg.length?"Preenchi: "+msg.join(", ")+"."+aviso+" Confira os campos e escolha o plano.":"Não encontrei os campos no texto colado. Cole a resposta inteira, com as perguntas.";
+};
+})();
+</script>
 <!--JFIMP-INI-->
 <script>/**
  * @licstart The following is the entire license notice for the
