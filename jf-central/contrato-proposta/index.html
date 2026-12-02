@@ -37839,6 +37839,10 @@ function renderPrevia(blocos){
     const b = blocos[i];
     if(!b) return false;
     if(b.k === "h") return true;
+    // fecho ("E, por estarem de acordo...", cidade/data) fica junto das assinaturas: assinatura nunca sozinha na última folha
+    const p1 = blocos[i + 1], p2 = blocos[i + 2];
+    if(p1 && p1.k === "assin") return true;
+    if(p1 && p2 && p2.k === "assin" && p1.k === "p") return true;
     return false;
   };
   for(let i = 0; i < strs.length; i++){
