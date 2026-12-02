@@ -355,7 +355,7 @@
 
     <div class="botoes">
       <button class="btn btn-word" onclick="baixarWord()">Baixar em Word (.docx)</button>
-      <button class="btn btn-pdf" onclick="window.print()">Imprimir / Salvar como PDF</button>
+      <button class="btn btn-pdf" onclick="imprimirA4()">Imprimir / Salvar como PDF</button>
     </div>
     <div class="aviso" id="aviso"></div>
     <div class="dica">
@@ -36697,6 +36697,21 @@ function ressarcimentoMEI(){
   planos().forEach(pl => { const v = valorEstrito(pl.valor); if(!v.invalido && !v.vazio && (!melhor || v.n > melhor.n)) melhor = {n: v.n, txt: fmtMoeda(v.n)}; });
   return melhor ? melhor.txt : "R$ 197,00";
 }
+/* Impressão em A4: dentro do menu (iframe) o navegador ignora o tamanho A4 e sai em Carta, com o timbrado cortado. Por isso abre a ferramenta em aba própria. */
+function imprimirA4(){
+  try{
+    if(window.self !== window.top){
+      var w = window.open(location.pathname + "#imprimir", "_blank");
+      if(w) return;
+    }
+  }catch(e){}
+  window.print();
+}
+window.addEventListener("load", function(){
+  if(location.hash === "#imprimir" && window.self === window.top){
+    setTimeout(function(){ try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){} window.print(); }, 1500);
+  }
+});
 function comRS(t){t=String(t||"").trim();return t&&!/^R\$/.test(t)?"R$ "+t:t}
 function aplicarPlano(){ val("valor").value = planoMEI().valor; }
 
