@@ -256,6 +256,8 @@
     <div class="grupo-titulo so-aditivo">Termo aditivo</div>
     <div class="campo so-aditivo"><label for="ad_data">Data do contrato que será aditado</label><input type="date" id="ad_data"></div>
     <div class="campo so-aditivo"><label for="ad_art">Tipo de cliente</label><select id="ad_art" class="sel"><option value="a">Empresa (A CONTRATANTE)</option><option value="o">MEI ou pessoa física (O CONTRATANTE)</option></select></div>
+    <label class="check so-aditivo"><input type="checkbox" id="ad_cfc" checked> Incluir a adequação à Resolução CFC nº 1.590/2020 (obrigações legais e profissionais). Desmarque se o aditivo for só do MEI</label>
+    <label class="check so-aditivo"><input type="checkbox" id="ad_mei"> Incluir cláusula do MEI: limite 2026/2027 (LC 238/2026), compras, excesso, empregados, DASN e débitos antigos (para MEIs abertos em 2026)</label>
     <label class="check so-aditivo"><input type="checkbox" id="ad_reaj"> Acrescentar cláusula de reajuste anual dos honorários pelo IPCA (use nos contratos que não têm, como os de MEI)</label>
     <label class="check so-aditivo"><input type="checkbox" id="ad_ext" checked> Acrescentar cláusula de uso de sistemas e serviços de terceiros (Domínio, e-mail, nuvem, IA) e aviso de incidente</label>
     <div class="campo so-aditivo"><label for="ad_inc">Prazo para avisar o cliente de incidente de segurança (dias úteis)</label><input type="number" id="ad_inc" min="1" value="2"></div>
@@ -36753,9 +36755,16 @@ function montarContratoMEI(){
   b.push(P(SEG(`5.3. A falta de pagamento por mais de ${atraso} (${extenso(atraso)}) dias faculta à CONTRATADA a suspensão dos serviços e rescisão imediata.`)));
 
   b.push(H("CLÁUSULA SEXTA - DO LIMITE DE FATURAMENTO E LGPD"));
-  b.push(P("6.1. Limite MEI: caso o faturamento do CONTRATANTE exceda o limite legal do MEI (atualmente R$ 81.000,00 anuais), as partes deverão repactuar os valores de honorários para o regime de Microempresa (ME), cessando os efeitos deste contrato para a modalidade MEI."));
-  b.push(P("6.2. Proteção de dados (LGPD): o CONTRATANTE autoriza o tratamento de seus dados pessoais pela CONTRATADA exclusivamente para o cumprimento das obrigações fiscais e acessórias previstas neste instrumento, nos termos da Lei nº 13.709/2018."));
-  textosSistemasExternos(val("inc_dias").value, "o").forEach((s, i) => b.push(P("6." + (i + 3) + ". " + s)));
+  b.push(P("6.1. Limite MEI: o limite legal de receita bruta anual do MEI é de R$ 81.000,00 em 2026 e de R$ 110.000,00 em 2027, nos termos da Lei Complementar nº 238/2026 e das condições nela previstas, proporcional aos meses de atividade no ano de abertura. Caso o faturamento do CONTRATANTE exceda o limite do ano, as partes deverão repactuar os valores de honorários para o regime de Microempresa (ME), cessando os efeitos deste contrato para a modalidade MEI."));
+  b.push(P("6.1.1. Excesso de faturamento: se o excesso for de até 20% (vinte por cento) do limite, o desenquadramento vale, em regra, a partir de janeiro do ano seguinte, com recolhimento complementar sobre o excesso. Se o excesso for superior a 20% (vinte por cento), o desenquadramento é retroativo a janeiro do mesmo ano (ou à data de abertura, no primeiro ano), e os tributos são recalculados como microempresa, com juros e multa. A comunicação do excesso deve ser feita até o último dia útil do mês seguinte ao que ocorreu."));
+  b.push(P("6.1.2. Aviso de proximidade: a CONTRATADA avisará o CONTRATANTE quando o faturamento acumulado do ano, com base nas informações e documentos por ele enviados, atingir 80% (oitenta por cento) do limite. O CONTRATANTE é responsável por informar todas as suas receitas, inclusive as recebidas em maquininha de cartão e por Pix."));
+  b.push(P("6.1.3. Responsabilidade: se o CONTRATANTE ultrapassar o limite de faturamento ou o percentual de compras e não informar à CONTRATADA, ou deixar de enviar os dados no prazo, responde pelos tributos, juros e multas decorrentes do desenquadramento."));
+  b.push(P("6.2. Compras (orientação): o CONTRATANTE que comprar mercadorias para revenda ou insumos deve manter o total comprado no ano em até 80% (oitenta por cento) da receita bruta do mesmo ano, salvo no primeiro ano de atividade. Compras acima desse percentual, sem comprovação de estoque ou de uso nos serviços, podem ser questionadas pelo Fisco e levar ao desenquadramento. O CONTRATANTE deve guardar as notas de compra e enviá-las à CONTRATADA para acompanhamento. Recomenda-se manter conta bancária e Pix separados das despesas pessoais."));
+  b.push(P("6.3. Empregados e folha: o MEI pode ter um empregado em 2026 e até dois a partir de 1º de janeiro de 2027, respeitados os limites legais de remuneração. A folha de pagamento e as obrigações trabalhistas não fazem parte deste contrato e, se contratadas, terão valor à parte."));
+  b.push(P("6.4. Declaração anual: o CONTRATANTE deve enviar as informações de faturamento do ano até 30 de abril de cada ano, para que a CONTRATADA entregue a DASN-SIMEI até 31 de maio, prazo legal. A declaração é obrigatória mesmo sem faturamento. O atraso gera multa mínima de R$ 50,00, de responsabilidade do CONTRATANTE quando causado pela falta de envio dos dados."));
+  b.push(P("6.5. Débitos anteriores: a CONTRATADA não garante a baixa, o perdão (remissão) ou o parcelamento de débitos antigos do CONTRATANTE. A análise de eventual benefício previsto na Lei Complementar nº 238/2026 depende das condições legais e de serviço à parte."));
+  b.push(P("6.6. Proteção de dados (LGPD): o CONTRATANTE autoriza o tratamento de seus dados pessoais pela CONTRATADA exclusivamente para o cumprimento das obrigações fiscais e acessórias previstas neste instrumento, nos termos da Lei nº 13.709/2018."));
+  textosSistemasExternos(val("inc_dias").value, "o").forEach((s, i) => b.push(P("6." + (i + 7) + ". " + s)));
 
   b.push(...clausulaLegal(P, H, "SÉTIMA", "7", "o"));
 
@@ -36814,8 +36823,14 @@ function montarPropostaMEI(){
   b.push(P("5.2. A precisão dos valores informados para a emissão de notas e para a Declaração Anual é de responsabilidade do CLIENTE, eximindo a assessoria de multas decorrentes de informações incorretas."));
   b.push(P("5.3. O CLIENTE deve enviar os dados para emissão de notas fiscais e relatórios de faturamento até o 5º dia útil do mês seguinte ao fato gerador."));
   b.push(P(`5.4. Notas fiscais emitidas além do limite do plano terão custo adicional de ${val("m_excedente").value.trim() || "R$ 20,00"} por unidade.`));
-  b.push(P("5.5. A assessoria monitora o limite anual do MEI (R$ 81.000,00). Caso seja ultrapassado, auxiliaremos na migração para o regime de Microempresa (ME), sob nova proposta comercial."));
-  b.push(P("5.6. Serviços não previstos nesta proposta serão orçados à parte."));
+  b.push(P("5.5. A assessoria monitora o limite anual do MEI, que é de R$ 81.000,00 em 2026 e de R$ 110.000,00 em 2027, nos termos da Lei Complementar nº 238/2026 e das condições nela previstas, proporcional aos meses de atividade no ano de abertura. Caso seja ultrapassado, auxiliaremos na migração para o regime de Microempresa (ME), sob nova proposta comercial."));
+  b.push(P("5.6. Compras (orientação): quem compra mercadorias para revenda ou insumos deve manter o total comprado no ano em até 80% (oitenta por cento) da receita bruta do mesmo ano, salvo no primeiro ano de atividade. Compras acima disso, sem comprovação de estoque ou de uso nos serviços, podem ser questionadas pelo Fisco. Guarde as notas de compra e envie à assessoria para acompanhamento."));
+  b.push(P("5.7. Excesso de faturamento: até 20% acima do limite, o desenquadramento vale, em regra, a partir de janeiro do ano seguinte, com recolhimento complementar sobre o excesso. Acima de 20%, é retroativo a janeiro do mesmo ano (ou à data de abertura, no primeiro ano), com tributos recalculados, juros e multa. O excesso deve ser comunicado até o último dia útil do mês seguinte."));
+  b.push(P("5.8. Aviso de proximidade: avisaremos quando o faturamento acumulado do ano, com base nas informações que você enviar, chegar a 80% do limite. Informe todas as receitas, inclusive as de maquininha e Pix, e mantenha conta e Pix separados das despesas pessoais."));
+  b.push(P("5.9. Empregados: o MEI pode ter um empregado em 2026 e até dois a partir de 1º de janeiro de 2027. A folha de pagamento e as obrigações trabalhistas não estão incluídas nesta proposta e terão valor à parte."));
+  b.push(P("5.10. Declaração anual: envie as informações de faturamento até 30 de abril de cada ano. A DASN-SIMEI vence em 31 de maio, é obrigatória mesmo sem faturamento, e o atraso gera multa mínima de R$ 50,00."));
+  b.push(P("5.11. Débitos antigos: não garantimos a baixa, o perdão ou o parcelamento de dívidas anteriores. Eventual benefício da Lei Complementar nº 238/2026 depende das condições legais e de serviço à parte."));
+  b.push(P("5.12. Serviços não previstos nesta proposta serão orçados à parte."));
 
   b.push(H("6. INÍCIO E VALIDADE"));
   b.push(P(SEG("6.1. Início previsto dos serviços: "), V(inicio), SEG(".")));
@@ -37207,7 +37222,7 @@ function montarContratoCam(){
   b.push(P(SEG(`6.3. A falta de pagamento por mais de ${atraso} (${extenso(atraso)}) dias faculta à CONTRATADA a suspensão dos serviços e a rescisão imediata.`)));
 
   b.push(H("CLÁUSULA SÉTIMA - DO LIMITE DE FATURAMENTO E LGPD"));
-  b.push(P("7.1. Limite MEI: caso o faturamento do CONTRATANTE exceda o limite legal do MEI (atualmente R$ 81.000,00 anuais), as partes deverão repactuar os valores de honorários para o regime de Microempresa (ME), cessando os efeitos deste contrato para a modalidade MEI."));
+  b.push(P("7.1. Limite MEI: caso o faturamento do CONTRATANTE exceda o limite legal do MEI Caminhoneiro (atualmente R$ 251.600,00 anuais, proporcional aos meses de atividade no ano de abertura), as partes deverão repactuar os valores de honorários para o regime de Microempresa (ME), cessando os efeitos deste contrato para a modalidade MEI."));
   b.push(P("7.2. Proteção de dados (LGPD): o CONTRATANTE autoriza o tratamento de seus dados pessoais pela CONTRATADA exclusivamente para o cumprimento das obrigações fiscais e acessórias previstas neste instrumento, nos termos da Lei nº 13.709/2018."));
   textosSistemasExternos(val("inc_dias").value, "o").forEach((s, i) => b.push(P("7." + (i + 3) + ". " + s)));
 
@@ -37282,7 +37297,7 @@ function montarPropostaCam(){
   b.push(P("6.1. O valor mensal da guia DAS é de natureza tributária e deve ser pago pelo CLIENTE. A responsabilidade da CONTRATADA é a emissão e o envio da guia."));
   b.push(P("6.2. A precisão dos valores informados para a Declaração Anual é de responsabilidade do CLIENTE, eximindo a assessoria de multas decorrentes de informações incorretas."));
   b.push(P("6.3. O CLIENTE deve enviar os dados e documentos da atividade até o 5º dia útil do mês seguinte ao fato gerador."));
-  b.push(P("6.4. A assessoria monitora o limite anual do MEI (R$ 81.000,00). Caso seja ultrapassado, auxiliaremos na migração para o regime de Microempresa (ME), sob nova proposta comercial."));
+  b.push(P("6.4. A assessoria monitora o limite anual do MEI Caminhoneiro (R$ 251.600,00, proporcional aos meses de atividade no ano de abertura). Caso seja ultrapassado, auxiliaremos na migração para o regime de Microempresa (ME), sob nova proposta comercial."));
   b.push(P("6.5. A contratação não garante enquadramento tributário, aprovação cadastral ou resultado perante órgãos públicos, que dependem do cumprimento dos requisitos legais e de análise de terceiros."));
 
   b.push(H("7. INÍCIO E VALIDADE"));
@@ -37558,6 +37573,19 @@ function clausulaLegal(P, H, ord, num, art){
   return out;
 }
 
+function textosMEIAditivo(){
+  return [
+    "Limite MEI: o limite legal de receita bruta anual do MEI é de R$ 81.000,00 em 2026 e de R$ 110.000,00 em 2027, nos termos da Lei Complementar nº 238/2026 e das condições nela previstas, proporcional aos meses de atividade no ano de abertura. Esta cláusula substitui qualquer referência anterior ao limite de R$ 81.000,00 constante do contrato. Caso o faturamento do CONTRATANTE exceda o limite do ano, as partes deverão repactuar os valores de honorários para o regime de Microempresa (ME), cessando os efeitos do contrato para a modalidade MEI.",
+    "Excesso de faturamento: se o excesso for de até 20% (vinte por cento) do limite, o desenquadramento vale, em regra, a partir de janeiro do ano seguinte, com recolhimento complementar sobre o excesso. Se o excesso for superior a 20% (vinte por cento), o desenquadramento é retroativo a janeiro do mesmo ano (ou à data de abertura, no primeiro ano), e os tributos são recalculados como microempresa, com juros e multa. A comunicação do excesso deve ser feita até o último dia útil do mês seguinte ao que ocorreu.",
+    "Aviso de proximidade: a CONTRATADA avisará o CONTRATANTE quando o faturamento acumulado do ano, com base nas informações e documentos por ele enviados, atingir 80% (oitenta por cento) do limite. O CONTRATANTE é responsável por informar todas as suas receitas, inclusive as recebidas em maquininha de cartão e por Pix.",
+    "Responsabilidade: se o CONTRATANTE ultrapassar o limite de faturamento ou o percentual de compras e não informar à CONTRATADA, ou deixar de enviar os dados no prazo, responde pelos tributos, juros e multas decorrentes do desenquadramento.",
+    "Compras (orientação): o CONTRATANTE que comprar mercadorias para revenda ou insumos deve manter o total comprado no ano em até 80% (oitenta por cento) da receita bruta do mesmo ano, salvo no primeiro ano de atividade. Compras acima desse percentual, sem comprovação de estoque ou de uso nos serviços, podem ser questionadas pelo Fisco e levar ao desenquadramento. O CONTRATANTE deve guardar as notas de compra e enviá-las à CONTRATADA para acompanhamento. Recomenda-se manter conta bancária e Pix separados das despesas pessoais.",
+    "Empregados e folha: o MEI pode ter um empregado em 2026 e até dois a partir de 1º de janeiro de 2027, respeitados os limites legais de remuneração. A folha de pagamento e as obrigações trabalhistas não fazem parte do contrato e, se contratadas, terão valor à parte.",
+    "Declaração anual: o CONTRATANTE deve enviar as informações de faturamento do ano até 30 de abril de cada ano, para que a CONTRATADA entregue a DASN-SIMEI até 31 de maio, prazo legal. A declaração é obrigatória mesmo sem faturamento. O atraso gera multa mínima de R$ 50,00, de responsabilidade do CONTRATANTE quando causado pela falta de envio dos dados.",
+    "Débitos anteriores: a CONTRATADA não garante a baixa, o perdão (remissão) ou o parcelamento de débitos antigos do CONTRATANTE. A análise de eventual benefício previsto na Lei Complementar nº 238/2026 depende das condições legais e de serviço à parte."
+  ];
+}
+
 function montarAditivo(){
   const cNome = val("c_razao").value.trim();
   const art = val("ad_art").value;
@@ -37566,18 +37594,27 @@ function montarAditivo(){
   const H = (t) => ({k:"h", segs:[SEG(t, true)]});
   const I = (...segs) => ({k:"item", segs: segs.map(s => typeof s === "string" ? SEG(s) : s)});
   const doc = val("c_cnpj").value.trim() || val("c_cpf").value.trim();
+  const cfc = marcado("ad_cfc"), mei = marcado("ad_mei");
   const b = [];
   b.push({k:"titulo", segs:[SEG("TERMO ADITIVO AO CONTRATO DE PRESTAÇÃO DE", true), {t:"SERVIÇOS DE ASSESSORIA CONTÁBIL", b:true, e:false, quebra:true}]});
   b.push(P(SEG("CONTRATADA: ", true), SEG(ESCRITORIO.razao + ", CNPJ nº " + ESCRITORIO.cnpj + ", com sede em " + ESCRITORIO.endereco + ", representada por " + ESCRITORIO.rep + ", Contadora registrada no CRC/SC sob o nº " + ESCRITORIO.crc + ", CPF nº " + ESCRITORIO.cpf + ".")));
   b[b.length-1].extra = true;
   b.push(P(SEG("CONTRATANTE: ", true), V(cNome), SEG(", inscrito(a) sob o nº "), V(doc), SEG(", representado(a) por "), V(val("c_rep").value), SEG(", CPF nº "), V(val("c_cpf").value), SEG(".")));
   b[b.length-1].extra = true;
-  b.push(P(SEG("As partes celebraram, em "), V(dataCurta(val("ad_data").value)), SEG(", contrato de prestação de serviços de assessoria contábil, e resolvem aditá-lo para adequá-lo à Resolução CFC nº 1.590/2020, nos termos abaixo.")));
-  b.push(H("CLÁUSULA PRIMEIRA - DO OBJETO"));
-  b.push(P("1.1. Ficam acrescidas ao contrato, sob o título “Das obrigações legais e profissionais”, as seguintes disposições, que passam a integrá-lo:"));
-  textosLegais(art).forEach((segs, i) => b.push(I(SEG(String.fromCharCode(97 + i) + ") "), ...segs)));
-  let n = 2;
-  const ORD = ["PRIMEIRA","SEGUNDA","TERCEIRA","QUARTA","QUINTA","SEXTA"];
+  b.push(P(SEG("As partes celebraram, em "), V(dataCurta(val("ad_data").value)), SEG(", contrato de prestação de serviços de assessoria contábil, e resolvem aditá-lo " + (cfc && mei ? "para adequá-lo à Resolução CFC nº 1.590/2020 e atualizar as condições aplicáveis ao MEI" : mei ? "para atualizar as condições aplicáveis ao MEI" : "para adequá-lo à Resolução CFC nº 1.590/2020") + ", nos termos abaixo.")));
+  let n = 1;
+  if(cfc){
+    b.push(H("CLÁUSULA PRIMEIRA - DO OBJETO"));
+    b.push(P("1.1. Ficam acrescidas ao contrato, sob o título “Das obrigações legais e profissionais”, as seguintes disposições, que passam a integrá-lo:"));
+    textosLegais(art).forEach((segs, i) => b.push(I(SEG(String.fromCharCode(97 + i) + ") "), ...segs)));
+    n = 2;
+  }
+  const ORD = ["PRIMEIRA","SEGUNDA","TERCEIRA","QUARTA","QUINTA","SEXTA","SÉTIMA","OITAVA"];
+  if(mei){
+    b.push(H("CLÁUSULA " + ORD[n-1] + " - DO LIMITE DE FATURAMENTO E DAS ORIENTAÇÕES AO MEI"));
+    textosMEIAditivo().forEach((t, i) => b.push(P(n + "." + (i + 1) + ". " + t)));
+    n++;
+  }
   if(marcado("ad_reaj")){
     b.push(H("CLÁUSULA " + ORD[n-1] + " - DO REAJUSTE DOS HONORÁRIOS"));
     b.push(P(n + ".1. Os honorários mensais serão reajustados anualmente pelo índice IPCA/IBGE."));
@@ -38485,7 +38522,73 @@ root.JFCartao={cartao:cartao};
 if(typeof module!=="undefined")module.exports=root.JFCartao;
 })(typeof window!=="undefined"?window:globalThis);
 </script>
-<script>/* JF • Importação de documentos (PDF) — Extrato do PGDAS-D e Cartão CNPJ. Tudo é lido no navegador; nada é enviado para fora. */
+<script>/* JF • Leitor do CCMEI (Certificado da Condição de Microempreendedor Individual, PDF com texto). Roda só no navegador. */
+(function(root){"use strict";
+function cpfOk(c){var d=String(c).replace(/\D/g,"");if(d.length!==11||/^(\d)\1+$/.test(d))return false;
+  for(var t=9;t<11;t++){var s=0;for(var i=0;i<t;i++)s+=d[i]*(t+1-i);var r=(s*10)%11%10;if(r!==+d[t])return false}return true}
+function cols(l){return String(l).trim().split(/\s{2,}/).map(function(x){return x.trim()}).filter(Boolean)}
+function ccmei(linhas){
+  var L=linhas.filter(function(l){return l!=="\f"&&String(l).trim()!==""});
+  var T=L.join(" ").replace(/\s+/g," ");
+  if(!/Microempreendedor\s+Individual/i.test(T)||!/Nome\s+Civil/i.test(T)||!/Condi[çc][ãa]o/i.test(T))return null;
+  function abaixo(re){for(var i=0;i<L.length-1;i++)if(re.test(L[i]))return {h:cols(L[i]),v:cols(L[i+1])};return null}
+  function pega(par,re){if(!par)return "";for(var i=0;i<par.h.length;i++)if(re.test(par.h[i]))return par.v[i]||"";return ""}
+  var a=abaixo(/Nome\s+Civil/i), nome=pega(a,/Nome\s+Civil/i), cpf=pega(a,/^CPF/i);
+  var b=abaixo(/^CNPJ\b/i), cnpj=pega(b,/^CNPJ/i);
+  var c=abaixo(/^Nome\s+Empresarial/i), empresa=c&&c.v[0]||"";
+  var e1=abaixo(/^CEP\b/i), cep=pega(e1,/^CEP/i), logr=pega(e1,/Logradouro/i), num=pega(e1,/N[úu]mero/i), compl=pega(e1,/Complemento/i);
+  var e2=abaixo(/^Bairro\b/i), bairro=pega(e2,/Bairro/i), mun=pega(e2,/Mun[ií]cipio/i), uf=pega(e2,/^UF/i);
+  var d=String(cpf).replace(/\D/g,""), cj=String(cnpj).replace(/\D/g,"");
+  if(!nome||cj.length!==14)return null;
+  var cep8=String(cep).replace(/\D/g,"");
+  var end=[logr,num,compl&&!/^\*+$/.test(compl)?compl:"",bairro,mun&&uf?mun+"/"+uf:(mun||uf)].filter(function(x){return x}).join(", ");
+  return {nome:nome.toUpperCase(),cpf:cpfOk(d)?d.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/,"$1.$2.$3-$4"):"",cpfInvalido:!cpfOk(d),
+    cnpj:cj.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,"$1.$2.$3/$4-$5"),empresa:empresa,
+    cep:cep8.length===8?cep8.replace(/^(\d{5})(\d{3})$/,"$1-$2"):"",end:end};
+}
+root.JFCcmei={ccmei:ccmei};
+if(typeof module!=="undefined")module.exports=root.JFCcmei;
+})(typeof window!=="undefined"?window:globalThis);
+</script>
+<script>/* JF • Leitor de Contrato Social / Alteração (PDF com texto): extrai sócios (nome, CPF, RG) e indica o administrador. Roda só no navegador. */
+(function(root){"use strict";
+function cpfOk(c){var d=String(c).replace(/\D/g,"");if(d.length!==11||/^(\d)\1+$/.test(d))return false;
+  for(var t=9;t<11;t++){var s=0;for(var i=0;i<t;i++)s+=d[i]*(t+1-i);var r=(s*10)%11%10;if(r!==+d[t])return false}return true}
+function esc(x){return x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}
+function ehMaiusc(t){return t.length>0&&t===t.toUpperCase()&&/[A-ZÀ-Ý]/.test(t)&&!/\d/.test(t)}
+function socios(linhas){
+  var L=linhas.filter(function(l){return l!=="\f"}),T=" "+L.join(" ").replace(/\s+/g," ")+" ",out=[],vistos={};
+  for(var i=0;i<L.length;i++){
+    var k=L[i].search(/,\s*nacionalidade\b/i); if(k<0)continue;
+    var nome=L[i].slice(0,k).trim();
+    if(nome.length<5&&i>0)nome=(L[i-1].trim()+" "+nome).trim();
+    else if(nome.split(" ").length<2&&i>0&&ehMaiusc(L[i-1].trim())&&!/[.:;]$/.test(L[i-1].trim()))nome=(L[i-1].trim()+" "+nome).trim();
+    nome=nome.replace(/\s+/g," ");
+    if(!/^[A-Za-zÀ-ÿ'. -]{5,90}$/.test(nome)||nome.split(" ").length<2)continue;
+    var bloco=L.slice(i,i+9).join(" ").replace(/\s+/g," ");
+    var ini=bloco.search(/,\s*nacionalidade\b/i)+15, prox=bloco.slice(ini).search(/,\s*nacionalidade\b/i); if(prox>=0)bloco=bloco.slice(0,ini+prox);
+    var m=bloco.match(/CPF\s*n[º°o.]*\s*(\d{3}\.?\d{3}\.?\d{3}-?\d{2})/i); if(!m)continue;
+    var d=m[1].replace(/\D/g,""), cpf=d.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/,"$1.$2.$3-$4");
+    var rg=(bloco.match(/(?:CARTEIRA DE IDENTIDADE|IDENTIDADE|RG)\s*n[º°o.]*\s*([\dXx][\dXx.\-]{3,14})/i)||[])[1]||"";
+    var nasc=(bloco.match(/nascid[oa]\s+em\s+(\d{2}\/\d{2}\/\d{4})/i)||[])[1]||"";
+    var chave=nome.toUpperCase()+"|"+d; if(vistos[chave])continue; vistos[chave]=1;
+    var re=new RegExp(esc(nome).replace(/ /g,"\\s+"),"i");
+    var nm=esc(nome).replace(/ /g,"\\s+");
+    var saiu=new RegExp("retira(?:-se|m-se)[^.]{0,90}"+nm,"i").test(T)||new RegExp("(?:sócio|sócia)\\s+(?:retirante|que se retira)[^.]{0,40}"+nm,"i").test(T);
+    var adm=new RegExp("administra[çc][ãa]o[^.]{0,140}?"+nm,"i").test(T)||new RegExp("administrador[a]?\\s*[:,-]?\\s*"+nm,"i").test(T);
+    out.push({nome:nome.toUpperCase(),cpf:cpfOk(d)?cpf:"",cpfInvalido:!cpfOk(d),rg:rg.replace(/[.\-]+$/,""),nasc:nasc,saiu:saiu,adm:adm});
+  }
+  return out;
+}
+function escolher(lista){
+  var a=lista.filter(function(x){return x.adm&&!x.saiu})[0]; if(a)return a;
+  var v=lista.filter(function(x){return !x.saiu}); return v[0]||lista[0];
+}
+root.JFSocios={socios:socios,escolher:escolher,cpfOk:cpfOk};
+if(typeof module!=="undefined")module.exports=root.JFSocios;
+})(typeof window!=="undefined"?window:globalThis);
+</script>
+<script>/* JF • Importação de documentos (PDF) — Extrato do PGDAS-D, Cartão CNPJ e Contrato Social. Tudo é lido no navegador; nada é enviado para fora. */
 (function(){"use strict";
 var P=window.PGDAS, CC=window.JFCartao;
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -38510,10 +38613,15 @@ function lerArquivo(f){return new Promise(function(ok){var fr=new FileReader();f
 function analisaArquivo(f){
   return lerArquivo(f).then(function(buf){ if(!buf)return {erro:"não consegui abrir o arquivo"};
     return linhasDoPdf(buf).then(function(L){
-      if(L.a.join("").replace(/\s/g,"").length<40)return {erro:"PDF sem texto (digitalizado/foto). Use o arquivo original baixado do portal."};
+      if(L.a.join("").replace(/\s/g,"").length<40)return {erro:"PDF sem texto (digitalizado/foto ou CNH/RG em imagem). Use o arquivo original com texto ou digite os dados."};
       var c=CC&&CC.cartao(L.b); if(c)return {tipo:"cartao",c:c};
       if(P){var d=P.analisar(L.a); if(!d.erros.length)return {tipo:"pgdas",d:d}}
-      return {erro:"não reconheci o documento (aceito: Extrato do PGDAS-D e Cartão CNPJ em PDF)"}
+      var cm=window.JFCcmei&&window.JFCcmei.ccmei(L.a); if(cm)return {tipo:"ccmei",m:cm};
+      var sc=window.JFSocios&&window.JFSocios.socios(L.a); if(sc&&sc.length)return {tipo:"socios",s:sc};
+      var TX=L.a.join(" ");
+      if(/SENATRAN|HABILITA[ÇC][ÃA]O|REGISTRO GERAL|IDENTIDADE/i.test(TX)&&!/CPF\s*n/i.test(TX))return {erro:"CNH/RG digital: os dados estão em imagem dentro do PDF e não podem ser lidos. Digite nome e CPF, ou anexe o CCMEI ou o Contrato Social."};
+      if(/Quadro de S[óo]cios/i.test(TX)&&/N[ÃA]O PERMITE O PREENCHIMENTO/i.test(TX))return {erro:"QSA sem sócios (MEI/empresário individual). Anexe o CCMEI ou o Cartão CNPJ."};
+      return {erro:"não reconheci o documento (aceito: Cartão CNPJ, CCMEI, Contrato Social/Alteração e Extrato do PGDAS-D, em PDF com texto)"}
     })}).catch(function(){return {erro:"não consegui ler este PDF"}});
 }
 /* ---- preenchimento de campos ---- */
@@ -38537,7 +38645,7 @@ function mount(o){
    +'<div class="jfdrop" tabindex="0" role="button" aria-label="Anexar PDF">📎 Clique aqui para escolher o PDF ou arraste o arquivo para cá<br><small style="font-weight:400;color:#666">'+esc(o.aceita||"Extrato do PGDAS-D e/ou Cartão CNPJ (PDF)")+'</small></div>'
    +'<input type="file" accept="application/pdf,.pdf" multiple hidden><ul class="jflista" aria-live="polite"></ul><p class="jfnota">Os arquivos são lidos aqui no seu navegador; nada é enviado para a internet. PDF digitalizado (foto) não pode ser lido.</p></section>';
   var drop=host.querySelector(".jfdrop"), inp=host.querySelector("input"), ul=host.querySelector("ul");
-  var pgdas=[],cartao=null,itens=[];
+  var pgdas=[],cartao=null,itens=[],socios=[],ccmei=null;
   function desenha(){ul.innerHTML=itens.map(function(x){return x.erro?'<li class="e">✖ '+esc(x.nome)+' — '+esc(x.erro)+'</li>':'<li><span class="ok">✔</span> '+esc(x.nome)+'<small>'+esc(x.res)+'</small></li>'}).join("")}
   function processa(files){
     var fs=Array.prototype.filter.call(files,function(f){return /\.pdf$/i.test(f.name)||f.type==="application/pdf"});
@@ -38546,16 +38654,22 @@ function mount(o){
     var novos=[],i=0; ul.innerHTML='<li>Lendo…</li>';
     (function prox(){ if(i>=fs.length){
         if(!novos.some(function(x){return x.tipo})){desenha();return}
-        novos.forEach(function(x){ if(x.tipo==="pgdas"){pgdas=pgdas.filter(function(d){return !(d.cnpj===x.d.cnpj&&d.pa===x.d.pa)});pgdas.push(x.d)} else if(x.tipo==="cartao")cartao=x.c});
+        novos.forEach(function(x){ if(x.tipo==="pgdas"){pgdas=pgdas.filter(function(d){return !(d.cnpj===x.d.cnpj&&d.pa===x.d.pa)});pgdas.push(x.d)} else if(x.tipo==="cartao")cartao=x.c; else if(x.tipo==="socios")socios=x.s; else if(x.tipo==="ccmei")ccmei=x.m});
         pgdas.sort(ordem); desenha();
         var cnpjs={};pgdas.forEach(function(d){cnpjs[d.cnpj]=1});
-        var res={pgdas:pgdas.slice(),cartao:cartao,ultimo:pgdas.length?pgdas[pgdas.length-1]:null,variasEmpresas:Object.keys(cnpjs).length>1};
+        var res={pgdas:pgdas.slice(),cartao:cartao,socios:socios.slice(),ccmei:ccmei,ultimo:pgdas.length?pgdas[pgdas.length-1]:null,variasEmpresas:Object.keys(cnpjs).length>1};
         if(res.variasEmpresas){ul.insertAdjacentHTML("beforeend",'<li class="e">⚠ Os extratos são de empresas diferentes. Nada foi preenchido; anexe só os de uma empresa.</li>');return}
-        try{var msg=o.onResultado(res,{set:setCampo,fmt2:fmt2,maskCnpj:maskCnpj});if(msg)ul.insertAdjacentHTML("beforeend",'<li><b>Preenchido:</b> '+esc(msg)+'<small>Confira os campos destacados antes de usar.</small></li>')}catch(e){ul.insertAdjacentHTML("beforeend",'<li class="e">✖ Não consegui preencher os campos.</li>')}
+        try{var msg=o.onResultado(res,{set:setCampo,fmt2:fmt2,maskCnpj:maskCnpj});if(msg)ul.insertAdjacentHTML("beforeend",'<li><b>Preenchido:</b> '+esc(msg)+'<small>Confira os campos destacados antes de usar.</small></li>');
+          if(socios.length>1&&o.onSocio){var ativos=socios.filter(function(x){return !x.saiu});
+            var li=document.createElement("li");li.innerHTML='<b>Representante legal:</b> <select class="jfsoc" style="max-width:100%">'+socios.map(function(x,ix){return '<option value="'+ix+'">'+esc(x.nome)+(x.cpf?' — '+esc(x.cpf):'')+(x.adm?' (administrador)':'')+(x.saiu?' (retirou-se)':'')+'</option>'}).join("")+'</select><small>Escolha quem assina pelo cliente. Sócios que se retiraram aparecem marcados.</small>';
+            ul.appendChild(li);var sel=li.querySelector("select");var pre=window.JFSocios.escolher(socios);sel.value=String(socios.indexOf(pre));
+            sel.onchange=function(){o.onSocio(socios[+this.value],{set:setCampo,fmt2:fmt2,maskCnpj:maskCnpj})}}}catch(e){ul.insertAdjacentHTML("beforeend",'<li class="e">✖ Não consegui preencher os campos.</li>')}
         return}
       var f=fs[i++]; analisaArquivo(f).then(function(r){
         if(r.erro){itens.push({nome:f.name,erro:r.erro})}
         else if(r.tipo==="pgdas"){itens.push({nome:f.name,res:"Extrato do PGDAS-D — "+r.d.nome+" — PA "+r.d.pa+(r.d.retificadora?" (retificadora)":"")});novos.push(r)}
+        else if(r.tipo==="ccmei"){itens.push({nome:f.name,res:"CCMEI — "+r.m.nome+" — "+r.m.cnpj});novos.push(r)}
+        else if(r.tipo==="socios"){itens.push({nome:f.name,res:"Contrato Social — "+r.s.length+" pessoa(s): "+r.s.map(function(x){return x.nome}).join(", ")});novos.push(r)}
         else{itens.push({nome:f.name,res:"Cartão CNPJ — "+r.c.razao+" — "+r.c.cnpj});novos.push(r)}
         prox()})})();
   }
@@ -38567,13 +38681,13 @@ function mount(o){
   drop.addEventListener("drop",function(e){processa(e.dataTransfer.files)});
   return {processa:processa};
 }
-window.JFImp={mount:mount,set:setCampo,fmt2:fmt2,maskCnpj:maskCnpj,_analisa:analisaArquivo};
+window.JFImp={mount:mount,set:setCampo,fmt2:fmt2,maskCnpj:maskCnpj,_analisa:analisaArquivo,_linhas:function(f){return lerArquivo(f).then(function(b){iniciaPdf();return linhasDoPdf(b)})}};
 })();
 </script>
 <script>
 (function(){"use strict";
-var TITULO='Anexar o Cartão CNPJ do cliente',TEXTO='Anexe o Cartão CNPJ (PDF com texto). Preenche razão social, CNPJ, endereço e CEP.',ACEITA='Cartão CNPJ (PDF com texto)';
-var M={"empresa": "c_razao", "cnpj": "c_cnpj", "end": "c_endereco", "cep": "c_cep"};
+var TITULO='Anexar documentos do cliente',TEXTO='Anexe o Cartão CNPJ, o CCMEI (MEI) e/ou o Contrato Social ou a última Alteração (PDF com texto). Preenche razão social, CNPJ, endereço, CEP, representante legal e CPF.',ACEITA='Cartão CNPJ, CCMEI e Contrato Social/Alteração (PDF com texto)';
+var M={"empresa": "c_razao", "cnpj": "c_cnpj", "end": "c_endereco", "cep": "c_cep", "rep": "c_rep", "cpf": "c_cpf"};
 JFImp.mount({el:"jfimpAqui",titulo:TITULO,texto:TEXTO,aceita:ACEITA,onResultado:function(r,u){
   var d=r.ultimo,c=r.cartao,ok=[];
   function p(id,v,rot){if(id&&v&&u.set(id,v))ok.push(rot)}
@@ -38581,13 +38695,16 @@ JFImp.mount({el:"jfimpAqui",titulo:TITULO,texto:TEXTO,aceita:ACEITA,onResultado:
     p(M.cnae,c.cnae?c.cnae.replace(/^(\d{2})\.(\d{2})-(\d)-(\d{2})$/,"$1$2-$3/$4")+" – "+c.cnaeDesc:"","CNAE");
     p(M.ativ,c.cnaeDesc,"atividade"); p(M.end,c.enderecoCurto,"endereço"); p(M.cep,c.cep,"CEP") }
   else if(d){ p(M.empresa,d.nome,"nome") }
+  if(r.ccmei){ var m=r.ccmei; p(M.empresa,m.empresa,"nome"); p(M.cnpj,m.cnpj,"CNPJ"); p(M.end,m.end,"endereço"); p(M.cep,m.cep,"CEP"); p(M.rep,m.nome,"empresário"); if(m.cpf)p(M.cpf,m.cpf,"CPF do empresário"); else ok.push("(CPF não preenchido: número inválido no documento)") }
+  if(r.socios&&r.socios.length){ var sx=JFSocios.escolher(r.socios); p(M.rep,sx.nome,"representante legal"); if(sx.cpf)p(M.cpf,sx.cpf,"CPF do representante"); else ok.push("(CPF não preenchido: número inválido no documento)") }
   if(d){
     if(M.regime&&u.set(M.regime,"simples"))ok.push("regime Simples Nacional");
     if(M.fat){var base=d.rbt12>0?Math.round(d.rbt12/12):d.rpa; if(base>0&&u.set(M.fat,M.fatPonto?(base/100).toFixed(2):u.fmt2(base)))ok.push("faturamento mensal médio (RBT12 ÷ 12)")}
   }
   if(!ok.length)return c||d?"Nada para preencher neste documento.":"";
+  var vistos={};ok=ok.filter(function(x){if(vistos[x])return false;vistos[x]=1;return true});
   return ok.join(", ")+".";
-}});
+},onSocio:function(sx,u){ if(M.rep)u.set(M.rep,sx.nome); if(M.cpf&&sx.cpf)u.set(M.cpf,sx.cpf) }});
 
 })();
 </script>
