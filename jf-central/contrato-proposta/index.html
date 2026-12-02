@@ -36697,6 +36697,7 @@ function ressarcimentoMEI(){
   planos().forEach(pl => { const v = valorEstrito(pl.valor); if(!v.invalido && !v.vazio && (!melhor || v.n > melhor.n)) melhor = {n: v.n, txt: fmtMoeda(v.n)}; });
   return melhor ? melhor.txt : "R$ 197,00";
 }
+function comRS(t){t=String(t||"").trim();return t&&!/^R\$/.test(t)?"R$ "+t:t}
 function aplicarPlano(){ val("valor").value = planoMEI().valor; }
 
 function servicosMEI(I, sec){
@@ -36744,7 +36745,7 @@ function montarContratoMEI(){
   b.push(P("3.2. O CONTRATANTE responde pela veracidade das informações e dos documentos enviados."));
 
   b.push(H("CLÁUSULA QUARTA - DOS HONORÁRIOS"));
-  b.push(P(SEG("4.1. Pelos serviços, o CONTRATANTE pagará o valor mensal de "), B(val("valor").value), SEG(", vencível todo dia "), V(val("venc").value), SEG(".")));
+  b.push(P(SEG("4.1. Pelos serviços, o CONTRATANTE pagará o valor mensal de "), B(comRS(val("valor").value)), SEG(", vencível todo dia "), V(val("venc").value), SEG(".")));
   b.push(P("4.2. O valor será reajustado anualmente pelo índice IPCA/IBGE."));
   b.push(P("4.3. Mora: o não pagamento na data do vencimento sujeitará o CONTRATANTE à multa moratória de 2% (dois por cento) sobre o valor devido, acrescida de juros de mora de 1% (um por cento) ao mês, calculados pro rata die, além da atualização monetária pelo índice previsto no item 4.2."));
   if(marcado("m_carencia")) b.push(P(`4.4. Isenção e carência: a isenção dos honorários de abertura do CNPJ MEI está vinculada à manutenção do contrato por, no mínimo, 6 (seis) meses. Em caso de rescisão antecipada por culpa ou vontade do CONTRATANTE, este pagará à CONTRATADA o valor de ${ressarc} a título de ressarcimento pelos serviços iniciais prestados.`));
@@ -36756,17 +36757,17 @@ function montarContratoMEI(){
 
   b.push(H("CLÁUSULA SEXTA - DO LIMITE DE FATURAMENTO E LGPD"));
   b.push(P("6.1. Limite MEI: o limite legal de receita bruta anual do MEI é de R$ 81.000,00 em 2026 e de R$ 110.000,00 em 2027, nos termos da Lei Complementar nº 238/2026 e das condições nela previstas, proporcional aos meses de atividade no ano de abertura. Caso o faturamento do CONTRATANTE exceda o limite do ano, as partes deverão repactuar os valores de honorários para o regime de Microempresa (ME), cessando os efeitos deste contrato para a modalidade MEI."));
-  b.push(P("6.1.1. Excesso de faturamento: se o excesso for de até 20% (vinte por cento) do limite, o desenquadramento vale, em regra, a partir de janeiro do ano seguinte, com recolhimento complementar sobre o excesso. Se o excesso for superior a 20% (vinte por cento), o desenquadramento é retroativo a janeiro do mesmo ano (ou à data de abertura, no primeiro ano), e os tributos são recalculados como microempresa, com juros e multa. A comunicação do excesso deve ser feita até o último dia útil do mês seguinte ao que ocorreu."));
+  b.push(P("6.1.1. Excesso de faturamento: se o excesso for de até 20% (vinte por cento) do limite, o desenquadramento vale, em regra, a partir de janeiro do ano seguinte, com recolhimento complementar sobre o excesso. Se o excesso for superior a 20% (vinte por cento), o desenquadramento é retroativo a janeiro do mesmo ano (ou à data de abertura, no primeiro ano), e os tributos são recalculados como microempresa, com juros e multa. A comunicação do excesso deve ser feita no prazo e na forma estabelecidos pela legislação vigente e pelos órgãos competentes."));
   b.push(P("6.1.2. Aviso de proximidade: a CONTRATADA avisará o CONTRATANTE quando o faturamento acumulado do ano, com base nas informações e documentos por ele enviados, atingir 80% (oitenta por cento) do limite. O CONTRATANTE é responsável por informar todas as suas receitas, inclusive as recebidas em maquininha de cartão e por Pix."));
   b.push(P("6.1.3. Responsabilidade: se o CONTRATANTE ultrapassar o limite de faturamento ou o percentual de compras e não informar à CONTRATADA, ou deixar de enviar os dados no prazo, responde pelos tributos, juros e multas decorrentes do desenquadramento."));
   b.push(P("6.2. Compras (orientação): o CONTRATANTE que comprar mercadorias para revenda ou insumos deve manter o total comprado no ano em até 80% (oitenta por cento) da receita bruta do mesmo ano, salvo no primeiro ano de atividade. Compras acima desse percentual, sem comprovação de estoque ou de uso nos serviços, podem ser questionadas pelo Fisco e levar ao desenquadramento. O CONTRATANTE deve guardar as notas de compra e enviá-las à CONTRATADA para acompanhamento. Recomenda-se manter conta bancária e Pix separados das despesas pessoais."));
   b.push(P("6.3. Empregados e folha: o MEI pode ter um empregado em 2026 e até dois a partir de 1º de janeiro de 2027, respeitados os limites legais de remuneração. A folha de pagamento e as obrigações trabalhistas não fazem parte deste contrato e, se contratadas, terão valor à parte."));
-  b.push(P("6.4. Declaração anual: o CONTRATANTE deve enviar as informações de faturamento do ano até 30 de abril de cada ano, para que a CONTRATADA entregue a DASN-SIMEI até 31 de maio, prazo legal. A declaração é obrigatória mesmo sem faturamento. O atraso gera multa mínima de R$ 50,00, de responsabilidade do CONTRATANTE quando causado pela falta de envio dos dados."));
+  b.push(P("6.4. Declaração anual: a DASN-SIMEI será entregue conforme o prazo divulgado pela Receita Federal a cada ano, e o CONTRATANTE deve enviar as informações de faturamento do ano com antecedência mínima de 30 (trinta) dias desse prazo. A declaração é obrigatória mesmo sem faturamento. A multa por atraso será a prevista na legislação vigente e é de responsabilidade do CONTRATANTE quando causada pela falta de envio dos dados."));
   b.push(P("6.5. Débitos anteriores: a CONTRATADA não garante a baixa, o perdão (remissão) ou o parcelamento de débitos antigos do CONTRATANTE. A análise de eventual benefício previsto na Lei Complementar nº 238/2026 depende das condições legais e de serviço à parte."));
   b.push(P("6.6. Proteção de dados (LGPD): o CONTRATANTE autoriza o tratamento de seus dados pessoais pela CONTRATADA exclusivamente para o cumprimento das obrigações fiscais e acessórias previstas neste instrumento, nos termos da Lei nº 13.709/2018."));
   textosSistemasExternos(val("inc_dias").value, "o").forEach((s, i) => b.push(P("6." + (i + 7) + ". " + s)));
 
-  b.push(...clausulaLegal(P, H, "SÉTIMA", "7", "o"));
+  b.push(...clausulaLegal(P, H, "SÉTIMA", "7", "o", true));
 
   b.push(H("CLÁUSULA OITAVA - DO FORO"));
   b.push(P(SEG("8.1. As partes elegem o Foro da Comarca de "), V(val("foro").value.toUpperCase()), SEG(" para dirimir quaisquer controvérsias oriundas deste instrumento.")));
@@ -36776,7 +36777,7 @@ function montarContratoMEI(){
 
   b.push(P("E, por estarem de acordo, firmam este instrumento particular, impresso em duas vias de igual teor e forma, assinado pelas partes e pelas testemunhas abaixo, a tudo presentes."));
   b.push(P(V(val("cidade").value.toUpperCase()), SEG(", "), V(assinatura), SEG(".")));
-  b.push({k:"assin", cont: cNome, contCnpj: val("c_cnpj").value.trim(), cnpjCont: ESCRITORIO.cnpj, t1: val("t1").value.trim(), t2: val("t2").value.trim()});
+  b.push({k:"assin", cont: cNome, contCnpj: val("c_cnpj").value.trim(), cnpjCont: ESCRITORIO.cnpj, rep: val("c_rep").value.trim(), repCpf: val("c_cpf").value.trim(), t1: val("t1").value.trim(), t2: val("t2").value.trim()});
   return b;
 }
 
@@ -36825,10 +36826,10 @@ function montarPropostaMEI(){
   b.push(P(`5.4. Notas fiscais emitidas além do limite do plano terão custo adicional de ${val("m_excedente").value.trim() || "R$ 20,00"} por unidade.`));
   b.push(P("5.5. A assessoria monitora o limite anual do MEI, que é de R$ 81.000,00 em 2026 e de R$ 110.000,00 em 2027, nos termos da Lei Complementar nº 238/2026 e das condições nela previstas, proporcional aos meses de atividade no ano de abertura. Caso seja ultrapassado, auxiliaremos na migração para o regime de Microempresa (ME), sob nova proposta comercial."));
   b.push(P("5.6. Compras (orientação): quem compra mercadorias para revenda ou insumos deve manter o total comprado no ano em até 80% (oitenta por cento) da receita bruta do mesmo ano, salvo no primeiro ano de atividade. Compras acima disso, sem comprovação de estoque ou de uso nos serviços, podem ser questionadas pelo Fisco. Guarde as notas de compra e envie à assessoria para acompanhamento."));
-  b.push(P("5.7. Excesso de faturamento: até 20% acima do limite, o desenquadramento vale, em regra, a partir de janeiro do ano seguinte, com recolhimento complementar sobre o excesso. Acima de 20%, é retroativo a janeiro do mesmo ano (ou à data de abertura, no primeiro ano), com tributos recalculados, juros e multa. O excesso deve ser comunicado até o último dia útil do mês seguinte."));
+  b.push(P("5.7. Excesso de faturamento: até 20% acima do limite, o desenquadramento vale, em regra, a partir de janeiro do ano seguinte, com recolhimento complementar sobre o excesso. Acima de 20%, é retroativo a janeiro do mesmo ano (ou à data de abertura, no primeiro ano), com tributos recalculados, juros e multa. O excesso deve ser comunicado no prazo e na forma estabelecidos pela legislação vigente e pelos órgãos competentes."));
   b.push(P("5.8. Aviso de proximidade: avisaremos quando o faturamento acumulado do ano, com base nas informações que você enviar, chegar a 80% do limite. Informe todas as receitas, inclusive as de maquininha e Pix, e mantenha conta e Pix separados das despesas pessoais."));
   b.push(P("5.9. Empregados: o MEI pode ter um empregado em 2026 e até dois a partir de 1º de janeiro de 2027. A folha de pagamento e as obrigações trabalhistas não estão incluídas nesta proposta e terão valor à parte."));
-  b.push(P("5.10. Declaração anual: envie as informações de faturamento até 30 de abril de cada ano. A DASN-SIMEI vence em 31 de maio, é obrigatória mesmo sem faturamento, e o atraso gera multa mínima de R$ 50,00."));
+  b.push(P("5.10. Declaração anual: a DASN-SIMEI será entregue conforme o prazo divulgado pela Receita Federal a cada ano. Envie as informações de faturamento com antecedência mínima de 30 dias desse prazo. A declaração é obrigatória mesmo sem faturamento, e a multa por atraso é a prevista na legislação vigente."));
   b.push(P("5.11. Débitos antigos: não garantimos a baixa, o perdão ou o parcelamento de dívidas anteriores. Eventual benefício da Lei Complementar nº 238/2026 depende das condições legais e de serviço à parte."));
   b.push(P("5.12. Serviços não previstos nesta proposta serão orçados à parte."));
 
@@ -36841,7 +36842,7 @@ function montarPropostaMEI(){
   b.push(P("7.2. Em seguida enviaremos o contrato para assinatura."));
 
   b.push(P(V(val("cidade").value.toUpperCase()), SEG(", "), V(emissao), SEG(".")));
-  b.push({k:"assin", proposta: true, cont: cNome, contCnpj: val("c_cnpj").value.trim(), cnpjCont: ESCRITORIO.cnpj, t1: "", t2: ""});
+  b.push({k:"assin", proposta: true, cont: cNome, contCnpj: val("c_cnpj").value.trim(), cnpjCont: ESCRITORIO.cnpj, rep: val("c_rep").value.trim(), repCpf: val("c_cpf").value.trim(), t1: "", t2: ""});
   return b;
 }
 
@@ -36868,7 +36869,7 @@ function montarProposta(){
   if(servicos.length) b.push(...servicos); else b.push(P(SEG("(nenhum serviço selecionado)")));
 
   b.push(H("2. HONORÁRIOS"));
-  b.push(P(SEG("2.1. Valor mensal: "), B(val("valor").value), SEG(", vencível todo dia "), V(val("venc").value), SEG(".")));
+  b.push(P(SEG("2.1. Valor mensal: "), B(comRS(val("valor").value)), SEG(", vencível todo dia "), V(val("venc").value), SEG(".")));
   b.push(P("2.2. O valor será reajustado anualmente pelo índice IPCA/IBGE."));
   b.push(P(marcado("h_dez")
     ? "2.3. Em dezembro de cada ano será cobrado valor equivalente a uma mensalidade, para cobrir o encerramento do exercício (Balanço, DIRF, eSocial, 13º Salário)."
@@ -37211,7 +37212,7 @@ function montarContratoCam(){
 
   b.push(H("CLÁUSULA QUINTA - DOS HONORÁRIOS"));
   b.push(P(SEG("5.1. Pela abertura do MEI Caminhoneiro, o CONTRATANTE pagará honorários no valor de "), B(abertura), SEG(".")));
-  b.push(P(SEG("5.2. Pelo acompanhamento mensal, o CONTRATANTE pagará "), B(val("valor").value), SEG(" por mês, a partir de "), V(val("cam_inicio").value), SEG(", vencível todo dia "), V(val("venc").value), SEG(".")));
+  b.push(P(SEG("5.2. Pelo acompanhamento mensal, o CONTRATANTE pagará "), B(comRS(val("valor").value)), SEG(" por mês, a partir de "), V(val("cam_inicio").value), SEG(", vencível todo dia "), V(val("venc").value), SEG(".")));
   b.push(P("5.3. O valor será reajustado anualmente pelo índice IPCA/IBGE."));
   b.push(P("5.4. Mora: o não pagamento na data do vencimento sujeitará o CONTRATANTE à multa moratória de 2% (dois por cento) sobre o valor devido, acrescida de juros de mora de 1% (um por cento) ao mês, calculados pro rata die, além da atualização monetária pelo índice previsto no item 5.3."));
   b.push(P("5.5. Os honorários não incluem tributos devidos pelo CONTRATANTE, inclusive o valor da guia DAS, taxas públicas ou despesas de terceiros."));
@@ -37226,7 +37227,7 @@ function montarContratoCam(){
   b.push(P("7.2. Proteção de dados (LGPD): o CONTRATANTE autoriza o tratamento de seus dados pessoais pela CONTRATADA exclusivamente para o cumprimento das obrigações fiscais e acessórias previstas neste instrumento, nos termos da Lei nº 13.709/2018."));
   textosSistemasExternos(val("inc_dias").value, "o").forEach((s, i) => b.push(P("7." + (i + 3) + ". " + s)));
 
-  b.push(...clausulaLegal(P, H, "OITAVA", "8", "o"));
+  b.push(...clausulaLegal(P, H, "OITAVA", "8", "o", true));
 
   b.push(H("CLÁUSULA NONA - DO FORO"));
   b.push(P(SEG("9.1. As partes elegem o Foro da Comarca de "), V(val("foro").value.toUpperCase()), SEG(" para dirimir quaisquer controvérsias oriundas deste instrumento.")));
@@ -37533,7 +37534,7 @@ function montarContratoBaixa(){
 }
 
 /* ---------- Cláusulas exigidas pela Res. CFC 1.590/2020 (art. 2º, c, i, j, k) ---------- */
-function textosLegais(art){
+function textosLegais(art, semCarta){
   const CT = art === "a" ? "A CONTRATANTE" : "O CONTRATANTE";
   return [
     [SEG(CT + " executará, por sua conta e responsabilidade, os seguintes serviços: "), V(val("c_exec").value), SEG(".")],
@@ -37567,21 +37568,21 @@ function textosSistemasContratante(art, comRef){
   ];
 }
 
-function clausulaLegal(P, H, ord, num, art){
+function clausulaLegal(P, H, ord, num, art, semCarta){
   const out = [H("CLÁUSULA " + ord + " - DAS OBRIGAÇÕES LEGAIS E PROFISSIONAIS")];
-  textosLegais(art).forEach((segs, i) => out.push(P(SEG(num + "." + (i + 1) + ". "), ...segs)));
+  textosLegais(art).filter((x, i) => !(semCarta && (i === 1 || i === 2))).forEach((segs, i) => out.push(P(SEG(num + "." + (i + 1) + ". "), ...segs)));
   return out;
 }
 
 function textosMEIAditivo(){
   return [
     "Limite MEI: o limite legal de receita bruta anual do MEI é de R$ 81.000,00 em 2026 e de R$ 110.000,00 em 2027, nos termos da Lei Complementar nº 238/2026 e das condições nela previstas, proporcional aos meses de atividade no ano de abertura. Esta cláusula substitui qualquer referência anterior ao limite de R$ 81.000,00 constante do contrato. Caso o faturamento do CONTRATANTE exceda o limite do ano, as partes deverão repactuar os valores de honorários para o regime de Microempresa (ME), cessando os efeitos do contrato para a modalidade MEI.",
-    "Excesso de faturamento: se o excesso for de até 20% (vinte por cento) do limite, o desenquadramento vale, em regra, a partir de janeiro do ano seguinte, com recolhimento complementar sobre o excesso. Se o excesso for superior a 20% (vinte por cento), o desenquadramento é retroativo a janeiro do mesmo ano (ou à data de abertura, no primeiro ano), e os tributos são recalculados como microempresa, com juros e multa. A comunicação do excesso deve ser feita até o último dia útil do mês seguinte ao que ocorreu.",
+    "Excesso de faturamento: se o excesso for de até 20% (vinte por cento) do limite, o desenquadramento vale, em regra, a partir de janeiro do ano seguinte, com recolhimento complementar sobre o excesso. Se o excesso for superior a 20% (vinte por cento), o desenquadramento é retroativo a janeiro do mesmo ano (ou à data de abertura, no primeiro ano), e os tributos são recalculados como microempresa, com juros e multa. A comunicação do excesso deve ser feita no prazo e na forma estabelecidos pela legislação vigente e pelos órgãos competentes.",
     "Aviso de proximidade: a CONTRATADA avisará o CONTRATANTE quando o faturamento acumulado do ano, com base nas informações e documentos por ele enviados, atingir 80% (oitenta por cento) do limite. O CONTRATANTE é responsável por informar todas as suas receitas, inclusive as recebidas em maquininha de cartão e por Pix.",
     "Responsabilidade: se o CONTRATANTE ultrapassar o limite de faturamento ou o percentual de compras e não informar à CONTRATADA, ou deixar de enviar os dados no prazo, responde pelos tributos, juros e multas decorrentes do desenquadramento.",
     "Compras (orientação): o CONTRATANTE que comprar mercadorias para revenda ou insumos deve manter o total comprado no ano em até 80% (oitenta por cento) da receita bruta do mesmo ano, salvo no primeiro ano de atividade. Compras acima desse percentual, sem comprovação de estoque ou de uso nos serviços, podem ser questionadas pelo Fisco e levar ao desenquadramento. O CONTRATANTE deve guardar as notas de compra e enviá-las à CONTRATADA para acompanhamento. Recomenda-se manter conta bancária e Pix separados das despesas pessoais.",
     "Empregados e folha: o MEI pode ter um empregado em 2026 e até dois a partir de 1º de janeiro de 2027, respeitados os limites legais de remuneração. A folha de pagamento e as obrigações trabalhistas não fazem parte do contrato e, se contratadas, terão valor à parte.",
-    "Declaração anual: o CONTRATANTE deve enviar as informações de faturamento do ano até 30 de abril de cada ano, para que a CONTRATADA entregue a DASN-SIMEI até 31 de maio, prazo legal. A declaração é obrigatória mesmo sem faturamento. O atraso gera multa mínima de R$ 50,00, de responsabilidade do CONTRATANTE quando causado pela falta de envio dos dados.",
+    "Declaração anual: a DASN-SIMEI será entregue conforme o prazo divulgado pela Receita Federal a cada ano, e o CONTRATANTE deve enviar as informações de faturamento do ano com antecedência mínima de 30 (trinta) dias desse prazo. A declaração é obrigatória mesmo sem faturamento. A multa por atraso será a prevista na legislação vigente e é de responsabilidade do CONTRATANTE quando causada pela falta de envio dos dados.",
     "Débitos anteriores: a CONTRATADA não garante a baixa, o perdão (remissão) ou o parcelamento de débitos antigos do CONTRATANTE. A análise de eventual benefício previsto na Lei Complementar nº 238/2026 depende das condições legais e de serviço à parte."
   ];
 }
@@ -37728,7 +37729,7 @@ function montarBlocos(){
   textosSistemasExternos(val("inc_dias").value, "a").forEach((s, i) => b.push(P("4." + (i + 3) + ". " + s)));
 
   b.push(H("CLÁUSULA QUINTA - DOS HONORÁRIOS"));
-  b.push(P(SEG("5.1. Pelos serviços, a CONTRATANTE pagará o valor mensal de "), B(val("valor").value), SEG(", vencível todo dia "), V(val("venc").value), SEG(".")));
+  b.push(P(SEG("5.1. Pelos serviços, a CONTRATANTE pagará o valor mensal de "), B(comRS(val("valor").value)), SEG(", vencível todo dia "), V(val("venc").value), SEG(".")));
   b.push(P("5.2. O valor será reajustado anualmente pelo índice IPCA/IBGE."));
   b.push(P("5.3. Mora: O não pagamento dos honorários na data do vencimento sujeitará a CONTRATANTE ao pagamento de multa moratória de 2% (dois por cento) sobre o valor devido, acrescido de juros de mora de 1% (um por cento) ao mês, calculados pro rata die, além da atualização monetária pelo índice previsto no item 5.2."));
   if(marcado("h_dez")) b.push(P("5.4. Honorário Adicional: Em dezembro de cada ano, será devido valor equivalente a uma mensalidade para cobrir o encerramento do exercício (Balanço, DIRF, eSocial, 13º Salário)."));
@@ -37790,14 +37791,14 @@ function blocoHTML(bl){
     const cc = bl.contCnpj ? escH(bl.contCnpj) : '<span class="vazio">' + "_".repeat(20) + '</span>';
     return `<div class="bl"><div class="assin">
         <div class="linha"><b>PROPONENTE</b><div class="nome">${escH(ESCRITORIO.razao)}</div><div>CNPJ nº ${escH(bl.cnpjCont)}</div></div>
-        <div class="linha"><b>CLIENTE (ACEITE)</b><div class="nome">${cn}</div><div>${bl.cpfCont ? "CPF nº" : "CNPJ nº"} ${cc}</div></div>
+        <div class="linha"><b>CLIENTE (ACEITE)</b><div class="nome">${cn}</div><div>${bl.cpfCont ? "CPF nº" : "CNPJ nº"} ${cc}</div>${bl.rep ? `<div>Representado por: ${escH(bl.rep)}</div>${bl.repCpf ? `<div>CPF nº ${escH(bl.repCpf)}</div>` : ""}` : ""}</div>
       </div></div>`;
   }
   if(bl.k === "assin"){
     const cn = bl.cont ? escH(bl.cont) : '<span class="vazio">' + "_".repeat(30) + '</span>';
     const cc = bl.contCnpj ? escH(bl.contCnpj) : '<span class="vazio">' + "_".repeat(20) + '</span>';
     return `<div class="bl"><div class="assin">
-        <div class="linha"><b>CONTRATANTE</b><div class="nome">${cn}</div><div>${bl.cpfCont ? "CPF nº" : "CNPJ nº"} ${cc}</div></div>
+        <div class="linha"><b>CONTRATANTE</b><div class="nome">${cn}</div><div>${bl.cpfCont ? "CPF nº" : "CNPJ nº"} ${cc}</div>${bl.rep ? `<div>Representado por: ${escH(bl.rep)}</div>${bl.repCpf ? `<div>CPF nº ${escH(bl.repCpf)}</div>` : ""}` : ""}</div>
         <div class="linha"><b>CONTRATADA</b><div class="nome">${escH(ESCRITORIO.razao)}</div><div>CNPJ nº ${escH(bl.cnpjCont)}</div></div>
       </div>
       ${bl.semTest ? "" : `<div class="testem">
@@ -37961,12 +37962,14 @@ async function baixarWord(){
       filhos.push(txt("PROPONENTE", true), txt(ESCRITORIO.razao), txt("CNPJ nº " + ESCRITORIO.cnpj));
       filhos.push(linha());
       filhos.push(txt("CLIENTE (ACEITE)", true), txt(bl.cont || "__________________________________"), txt("CNPJ nº " + (bl.contCnpj || "__________________")));
+      if(bl.rep){ filhos.push(txt("Representado por: " + bl.rep)); if(bl.repCpf) filhos.push(txt("CPF nº " + bl.repCpf)); }
       filhos.push(linha());
     }
     else if(bl.k === "assin"){
       const linha = t => new docx.Paragraph({spacing:{before:720}, children:[new docx.TextRun({text:t, font:FONTE, size:TAM-2})]});
       const txt = (t, b=false) => new docx.Paragraph({keepNext:true, keepLines:true, children:[new docx.TextRun({text:t, bold:b, font:FONTE, size:TAM-2})]});
       filhos.push(txt("CONTRATANTE", true), txt(bl.cont || "__________________________________"), txt((bl.cpfCont ? "CPF nº " : "CNPJ nº ") + (bl.contCnpj || "__________________")));
+      if(bl.rep){ filhos.push(txt("Representado por: " + bl.rep)); if(bl.repCpf) filhos.push(txt("CPF nº " + bl.repCpf)); }
       filhos.push(linha("______________________________________________"));
       filhos.push(txt("CONTRATADA", true), txt(ESCRITORIO.razao), txt("CNPJ nº " + ESCRITORIO.cnpj));
       filhos.push(linha("______________________________________________"));
