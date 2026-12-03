@@ -315,6 +315,7 @@
     <label class="check so-geral"><input type="checkbox" id="c_simples" checked> Cliente do Simples Nacional (inclui folha no PGDAS-D e opção do regime regular IBS/CBS)</label>
     <label class="check so-geral"><input type="checkbox" id="c_subst"> Este contrato substitui um contrato anterior</label>
     <div class="campo so-geral"><label for="c_subst_data">Data do contrato anterior</label><input type="date" id="c_subst_data"></div>
+    <label class="check so-geral"><input type="checkbox" id="c_subst_carencia"> Explicar início efetivo após carência/permanência na contabilidade anterior</label>
     <label class="check so-geral"><input type="checkbox" id="c_subst_aviso"> Declarar sem efeito avisos prévios e minutas de rescisão anteriores</label>
     <label class="check so-geral"><input type="checkbox" id="c_altval"> Incluir cláusula de alteração de valores dos honorários</label>
     <div class="campo so-geral"><label for="c_altval_ant">Valor anterior (R$)</label><input type="text" id="c_altval_ant" placeholder="450,00"></div>
@@ -37869,7 +37870,7 @@ function montarBlocos(){
   b.push(P(SEG("5.1. Pelos serviços, a CONTRATANTE pagará o valor mensal de "), B(comRS(val("valor").value)), SEG(", vencível todo dia "), V(val("venc").value), SEG(".")));
   b.push(P("5.2. O valor será reajustado anualmente pelo índice IPCA/IBGE."));
   b.push(P("5.3. Mora: O não pagamento dos honorários na data do vencimento sujeitará a CONTRATANTE ao pagamento de multa moratória de 2% (dois por cento) sobre o valor devido, acrescido de juros de mora de 1% (um por cento) ao mês, calculados pro rata die, além da atualização monetária pelo índice previsto no item 5.2."));
-  if(marcado("h_dez")) b.push(P("5.4. Honorário Adicional: Em dezembro de cada ano, será devido valor equivalente a uma mensalidade para cobrir o encerramento do exercício (demonstrações contábeis, obrigações anuais, 13º salário e procedimentos de fechamento)."));
+  if(marcado("h_dez")) b.push(P("5.4. Honorário Adicional: Em dezembro de cada ano, será devido valor equivalente a uma mensalidade, destinado a remunerar os serviços adicionais de encerramento do exercício, elaboração das demonstrações contábeis e cumprimento das obrigações anuais e procedimentos de fechamento."));
 
   b.push(H("CLÁUSULA SEXTA - VIGÊNCIA E RESCISÃO"));
   b.push(P(SEG("6.1. O contrato vigora por prazo indeterminado a partir de "), V(inicio), SEG(".")));
@@ -37915,7 +37916,8 @@ function montarBlocos(){
   }
   if(marcado("c_subst")){
     b.push(H("CLÁUSULA " + ORDC[nc-1] + " - DA SUBSTITUIÇÃO DO CONTRATO ANTERIOR"));
-    b.push(P(SEG(nc + ".1. Este contrato substitui integralmente o contrato de prestação de serviços firmado entre as partes em "), V(dataCurta(val("c_subst_data").value)), SEG(", mantida a continuidade da prestação dos serviços desde a data de início prevista na cláusula sexta, sem interrupção.")));
+    if(marcado("c_subst_carencia")) b.push(P(SEG(nc + ".1. Este instrumento consolida e substitui as condições anteriormente ajustadas entre as partes, inclusive o contrato firmado em "), V(dataCurta(val("c_subst_data").value)), SEG(", considerando que o início efetivo da prestação dos serviços pela CONTRATADA ocorreu em "), V(inicio), SEG(", após o cumprimento do período de permanência junto à organização contábil anterior, mantida a continuidade da prestação dos serviços desde essa data, sem interrupção.")));
+    else b.push(P(SEG(nc + ".1. Este contrato substitui integralmente o contrato de prestação de serviços firmado entre as partes em "), V(dataCurta(val("c_subst_data").value)), SEG(", mantida a continuidade da prestação dos serviços desde a data de início prevista na cláusula sexta, sem interrupção.")));
     b.push(P(nc + ".2. A substituição não extingue nem altera as obrigações já vencidas ou cumpridas até a data de assinatura deste contrato, inclusive os honorários devidos, que permanecem exigíveis."));
     if(marcado("c_subst_aviso")) b.push(P(nc + ".3. As partes declaram que qualquer aviso prévio ou comunicação de rescisão enviada anteriormente por qualquer delas, inclusive por mensagem, fica sem efeito e deve ser tida como não realizada, e que eventuais minutas de rescisão não assinadas não produzem efeitos."));
     nc++;
