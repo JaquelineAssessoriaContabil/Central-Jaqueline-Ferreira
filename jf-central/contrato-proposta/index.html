@@ -285,6 +285,7 @@
     <div class="grupo-titulo so-per">Período-base da Carta de Responsabilidade</div>
     <div class="campo so-per"><label for="ca_ini">Início do período-base</label><input type="date" id="ca_ini" value="2026-01-01"></div>
     <div class="campo so-per"><label for="ca_fim">Fim do período-base</label><input type="date" id="ca_fim" value="2026-12-31"></div>
+    <label class="so-carta">Sistema de gestão da empresa (opcional, só se usar um; ex.: Vedi)<input type="text" id="ca_sistema" placeholder="deixe em branco se não usar"></label>
     <label class="check so-carta"><input type="checkbox" id="ca_estoque" checked> A empresa mantém estoques (desmarque para empresa de serviços)</label>
 
     <div class="grupo-titulo so-nr">Honorários e vigência</div>
@@ -37774,7 +37775,8 @@ function montarCartaResp(){
     "os documentos emitidos e os recebidos de fornecedores são idôneos;"
   ];
   if(marcado("ca_estoque")) decl.push("os estoques registrados em conta própria foram avaliados, contados e levantados fisicamente, refletindo a realidade do período encerrado;");
-  decl.push("as informações do sistema de gestão e controle interno são controladas e validadas com documentação de suporte, sendo a administração responsável pelo banco de dados e pelos arquivos eletrônicos gerados.");
+  const sisCa = String(document.getElementById("ca_sistema").value || "").trim();
+  decl.push("as informações " + (sisCa ? "registradas no sistema de gestão e controle interno, denominado " + sisCa + "," : "do sistema de gestão e controle interno") + " são controladas e validadas com documentação de suporte, sendo a administração responsável pelo banco de dados e pelos arquivos eletrônicos gerados.");
   decl.forEach((t, i) => b.push(I(String.fromCharCode(97 + i) + ") ", t)));
   b.push(P("Não temos conhecimento de fatos adicionais, ocorridos no período-base e até a data desta carta, que afetem ou possam afetar as demonstrações contábeis ou a continuidade das operações da empresa."));
   b.push(P("Confirmamos, ainda, a inexistência de:"));
