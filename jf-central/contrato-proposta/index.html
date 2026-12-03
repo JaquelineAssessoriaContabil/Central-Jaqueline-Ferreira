@@ -268,7 +268,7 @@
     <div class="campo so-aditivo"><label for="ad_valor_ant">Valor atual dos honorários</label><input type="text" id="ad_valor_ant" value="R$ 450,00"></div>
     <div class="campo so-aditivo"><label for="ad_valor_novo">Novo valor mensal</label><input type="text" id="ad_valor_novo" value="R$ 380,00"></div>
     <div class="campo so-aditivo"><label for="ad_valor_desde">Novo valor vale para honorários com vencimento a partir de</label><input type="date" id="ad_valor_desde" value="2027-01-10"></div>
-    <label class="check so-aditivo"><input type="checkbox" id="ad_valor_13"> O honorário de encerramento do exercício (13º, em dezembro) também passa a ser o novo valor</label>
+    <label class="check so-aditivo"><input type="checkbox" id="ad_valor_13"> 13º honorário: não cobrar em 2026 e cobrar, a partir de 2027, pelo novo valor</label>
     <label class="check so-aditivo"><input type="checkbox" id="ad_reforma"> Acrescentar cláusula de revisão dos honorários por causa da Reforma Tributária (CBS e IBS)</label>
     <label class="check so-aditivo"><input type="checkbox" id="ad_resc"> Registrar que o contrato continua e os termos de rescisão não têm efeito</label>
     <div class="campo so-aditivo"><label for="ad_resc_txt">Datas das minutas de rescisão não assinadas (opcional)</label><input type="text" id="ad_resc_txt" value=""></div>
@@ -37666,7 +37666,7 @@ function montarAditivo(){
     b.push(P(SEG(n + ".1. Os honorários mensais com vencimento a partir de "), V(dataCurta(val("ad_valor_desde").value)), SEG(" passam de "), V(vm("ad_valor_ant")), SEG(" para "), V(vm("ad_valor_novo")), SEG(".")));
     b.push(P(n + ".2. Os honorários com vencimento anterior a essa data permanecem no valor anterior."));
     let k = 3;
-    if(marcado("ad_valor_13")) b.push(P(SEG(n + "." + (k++) + ". O honorário de encerramento do exercício (13º honorário), previsto no contrato, passa a corresponder ao novo valor mensal a partir do exercício de 2027, permanecendo o do exercício de 2026 no valor anterior.")));
+    if(marcado("ad_valor_13")) b.push(P(SEG(n + "." + (k++) + ". O honorário de encerramento do exercício (13º honorário), previsto no contrato, não será cobrado no exercício de 2026 e, a partir do exercício de 2027, será devido em dezembro de cada ano, no valor equivalente à nova mensalidade.")));
     b.push(P(n + "." + k + ". As demais condições de pagamento previstas no contrato ficam mantidas."));
     n++;
   }
@@ -37737,7 +37737,7 @@ function montarAditivo(){
     rc.push([SEG("Honorários: "), V(marcado("ad_valor") ? vm("ad_valor_ant") + " até os vencimentos anteriores a " + dataCurta(val("ad_valor_desde").value) + " e " + vm("ad_valor_novo") + " a partir dessa data" : vm("ad_valor_ant")), SEG(", vencíveis todo dia "), V(val("ad_venc").value), SEG(";")]);
     if(marcado("ad_recap_ipca")) rc.push([SEG("Reajuste: anual, pelo índice IPCA/IBGE;")]);
     rc.push([SEG("Mora: "), V(val("ad_mora").value), SEG(", além da atualização monetária;")]);
-    if(marcado("ad_recap_13")) rc.push([SEG("Honorário de encerramento do exercício: devido em dezembro de cada ano, equivalente a uma mensalidade" + (marcado("ad_valor_13") ? ", calculada pelo novo valor a partir do exercício de 2027" : "") + ";")]);
+    if(marcado("ad_recap_13")) rc.push([SEG("Honorário de encerramento do exercício: devido em dezembro de cada ano, equivalente a uma mensalidade" + (marcado("ad_valor_13") ? ", não cobrado em 2026 e calculado pelo novo valor a partir do exercício de 2027" : "") + ";")]);
     rc.push([SEG("Vigência: prazo indeterminado, a partir da data do contrato ("), V(dataCurta(val("ad_data").value)), SEG(");")]);
     rc.push([SEG("Rescisão: a qualquer tempo, por escrito, com aviso prévio de "), V(val("ad_aviso").value + " (" + extenso(parseInt(val("ad_aviso").value, 10) || 0) + ")"), SEG(" dias;")]);
     rc.push([SEG("Inadimplência: a falta de pagamento por mais de 30 (trinta) dias faculta à CONTRATADA a suspensão dos serviços e a rescisão imediata;")]);
