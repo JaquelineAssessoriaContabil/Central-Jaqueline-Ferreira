@@ -309,6 +309,7 @@
     <div class="campo so-nr"><label for="valor">Valor mensal</label><input type="text" id="valor" value="R$ 300,00"></div>
     <div class="campo so-nr"><label for="venc">Dia de vencimento</label><input type="number" id="venc" min="1" max="31" value="10"></div>
     <label class="check so-geral"><input type="checkbox" id="h_dez" checked> Cobrar honorário adicional de dezembro (cláusula 5.4)</label>
+    <label class="check so-geral"><input type="checkbox" id="c_cartajunto"> Incluir a Carta de Responsabilidade no mesmo documento, após o contrato (usa o período-base abaixo)</label>
     <label class="check so-geral"><input type="checkbox" id="c_2027" checked> Incluir cláusulas da Reforma Tributária e do escopo de 2027</label>
     <label class="check so-geral"><input type="checkbox" id="c_simples" checked> Cliente do Simples Nacional (inclui folha no PGDAS-D e opção do regime regular IBS/CBS)</label>
     <label class="check so-geral"><input type="checkbox" id="c_subst"> Este contrato substitui um contrato anterior</label>
@@ -37922,6 +37923,11 @@ function montarBlocos(){
   b.push(P(marcado("sem_test") ? "E, para firmeza e como prova de assim haverem contratado, firmam este instrumento particular, impresso em duas vias de igual teor e forma, a tudo presentes." : "E, para firmeza e como prova de assim haverem contratado, firmam este instrumento particular, impresso em duas vias de igual teor e forma, assinado pelas partes contratantes e pelas testemunhas abaixo, a tudo presentes."));
   b.push(P(V(val("cidade").value.toUpperCase()), SEG(", "), V(assinatura), SEG(".")));
   b.push({k:"assin", cont: cNome, contCnpj: val("c_cnpj").value.trim(), cnpjCont: ESCRITORIO.cnpj, t1: val("t1").value.trim(), t2: val("t2").value.trim(), semTest: marcado("sem_test")});
+  if(marcado("c_cartajunto")){
+    const carta = montarCartaResp();
+    if(carta.length) carta[0].nova = true;
+    b.push(...carta);
+  }
   return b;
 }
 
@@ -37994,7 +38000,7 @@ function renderPrevia(blocos){
     const h = alturas[i];
     let precisa = h;
     for(let j = i; junto(j) && j + 1 < strs.length; j++) precisa += alturas[j + 1];
-    if(atual.length && usado + precisa > ALTURA_UTIL_PX){ paginas.push(atual); atual = []; usado = 0; }
+    if(atual.length && (blocos[i].nova || usado + precisa > ALTURA_UTIL_PX)){ paginas.push(atual); atual = []; usado = 0; }
     atual.push(i); usado += h;
   }
   if(atual.length) paginas.push(atual);
@@ -38112,7 +38118,7 @@ async function baixarWord(){
 
   const filhos = [];
   for(const bl of blocos){
-    if(bl.k === "titulo") filhos.push(new docx.Paragraph({alignment: docx.AlignmentType.CENTER, spacing:{before:120, after:240}, children: runs(bl.segs.map(s=>({...s,b:true})))}));
+    if(bl.k === "titulo") filhos.push(new docx.Paragraph({pageBreakBefore: !!bl.nova, alignment: docx.AlignmentType.CENTER, spacing:{before:120, after:240}, children: runs(bl.segs.map(s=>({...s,b:true})))}));
     else if(bl.k === "h") filhos.push(new docx.Paragraph({keepNext:true, spacing:{before:240, after:80}, children: runs(bl.segs)}));
     else if(bl.k === "item") filhos.push(new docx.Paragraph({alignment: docx.AlignmentType.JUSTIFIED, spacing:{after:80}, indent:{left:284}, children: runs(bl.segs)}));
     else if(bl.k === "p") filhos.push(new docx.Paragraph({alignment: docx.AlignmentType.JUSTIFIED, spacing:{after: bl.extra ? 240 : 120}, children: runs(bl.segs)}));
@@ -38171,8 +38177,8 @@ function ajustarCampos(){
   document.querySelectorAll(".so-end").forEach(el => el.style.display = (resc || carta || adit) ? "none" : "");
   document.querySelectorAll(".so-baixa").forEach(el => el.style.display = bx ? "" : "none");
   document.querySelectorAll(".so-aditivo").forEach(el => el.style.display = adit ? "" : "none");
-  document.querySelectorAll(".so-per").forEach(el => el.style.display = (carta || (adit && marcado("ad_carta"))) ? "" : "none");
-  document.querySelectorAll(".so-carta").forEach(el => el.style.display = carta ? "" : "none");
+  document.querySelectorAll(".so-per").forEach(el => el.style.display = (carta || (adit && marcado("ad_carta")) || (tipoAtual() === "contrato" && marcado("c_cartajunto"))) ? "" : "none");
+  document.querySelectorAll(".so-carta").forEach(el => el.style.display = (carta || (tipoAtual() === "contrato" && marcado("c_cartajunto"))) ? "" : "none");
   document.querySelectorAll(".so-proposta").forEach(el => el.style.display = proposta ? "" : "none");
   const avu = tipoAtual().startsWith("proposta_avulsa");
   const novo = tipoAtual() === "proposta_abertura" || tipoAtual() === "proposta_mensal";
@@ -38216,6 +38222,7 @@ val("rs_opcao").addEventListener("change", () => {
 document.querySelectorAll("select").forEach(el => el.addEventListener("change", render));
 val("outros_on").addEventListener("change", ajustarCampos);
 val("ad_carta").addEventListener("change", ajustarCampos);
+val("c_cartajunto").addEventListener("change", ajustarCampos);
 ajustarCampos();
 if(isMEI()) aplicarPlano();
 render();
