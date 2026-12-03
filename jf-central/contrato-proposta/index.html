@@ -257,6 +257,7 @@
 
     <div class="grupo-titulo so-aditivo">Termo aditivo</div>
     <div class="campo so-aditivo"><label for="ad_data">Data do contrato que será aditado</label><input type="date" id="ad_data"></div>
+    <div class="campo so-aditivo"><label for="ad_vig">Início da vigência (só se for diferente da data do contrato)</label><input type="date" id="ad_vig"></div>
     <div class="campo so-aditivo"><label for="ad_art">Tipo de cliente</label><select id="ad_art" class="sel"><option value="a">Empresa (A CONTRATANTE)</option><option value="o">MEI ou pessoa física (O CONTRATANTE)</option></select></div>
     <label class="check so-aditivo"><input type="checkbox" id="ad_cfc" checked> Incluir a adequação à Resolução CFC nº 1.590/2020 (obrigações legais e profissionais). Desmarque se o aditivo for só do MEI</label>
     <label class="check so-aditivo"><input type="checkbox" id="ad_mei"> Incluir cláusula do MEI: limite 2026/2027 (LC 238/2026), compras, excesso, empregados, DASN e débitos antigos (para MEIs abertos em 2026)</label>
@@ -37740,7 +37741,7 @@ function montarAditivo(){
     if(marcado("ad_recap_ipca")) rc.push([SEG("Reajuste: anual, pelo índice IPCA/IBGE;")]);
     rc.push([SEG("Mora: "), V(val("ad_mora").value), SEG(", além da atualização monetária;")]);
     if(marcado("ad_recap_13")) rc.push([SEG("Honorário de encerramento do exercício: devido em dezembro de cada ano, equivalente a uma mensalidade" + (marcado("ad_valor_13") ? ", não cobrado em 2026 e calculado pelo novo valor a partir do exercício de 2027" : "") + ";")]);
-    rc.push([SEG("Vigência: prazo indeterminado, a partir da data do contrato ("), V(dataCurta(val("ad_data").value)), SEG(");")]);
+    rc.push([SEG("Vigência: prazo indeterminado, a partir de "), V(dataCurta(val("ad_vig").value || val("ad_data").value)), SEG(";")]);
     rc.push([SEG("Rescisão: a qualquer tempo, por escrito, com aviso prévio de "), V(val("ad_aviso").value + " (" + extenso(parseInt(val("ad_aviso").value, 10) || 0) + ")"), SEG(" dias;")]);
     rc.push([SEG("Inadimplência: a falta de pagamento por mais de 30 (trinta) dias faculta à CONTRATADA a suspensão dos serviços e a rescisão imediata;")]);
     rc.push([SEG("Foro: Comarca de "), V(val("cidade").value.toUpperCase()), SEG("/SC.")]);
