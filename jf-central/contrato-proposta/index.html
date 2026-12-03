@@ -73,10 +73,12 @@
   h3.bl{ font-size:11.2pt; font-weight:bold; text-align:left; padding:14px 0 4px; margin:0; }
   .vazio{ color:#999; }
   .assin{ display:grid; grid-template-columns:1fr 1fr; gap:30px; padding-top:22px; text-align:left; font-size:10pt; line-height:1.3; }
-  .assin .linha{ border-bottom:1px solid #111; padding-bottom:3px; min-height:26mm; }
+  .assin .linha{ padding-top:24mm; }
+  .assin .linha::before{ content:""; display:block; border-top:1px solid #111; margin-bottom:6px; }
   .assin .nome{ min-height:2.9em; }
   .testem{ display:grid; grid-template-columns:1fr 1fr; gap:30px; padding-top:46px; font-size:10pt; text-align:left; line-height:1.3; }
-  .testem div{ border-top:1px solid #111; padding-top:4px; }
+  .testem .tst{ padding-top:24mm; }
+  .testem .tl{ display:block; border-top:1px solid #111; margin-bottom:6px; }
   /* Arte do timbrado: fica atrás do texto, dentro da própria página */
   .tb{ position:absolute; pointer-events:none; z-index:-1; }
   .tb-fundo{ top:0; left:0; width:210mm; height:297mm; z-index:-2; }
@@ -36729,7 +36731,7 @@ function servicosMEI(I, sec){
 }
 
 function montarContratoMEI(){
-  const cNome = val("c_razao").value.trim();
+  const cNome = val("c_razao").value.trim().replace(/^[\d.\/\-]+\s+/, "");
   const inicio = dataCurta(val("inicio").value);
   const assinatura = dataLonga(val("data_ass").value);
   const P = (...segs) => ({k:"p", segs: segs.map(s => typeof s === "string" ? SEG(s) : s)});
@@ -36797,7 +36799,7 @@ function montarContratoMEI(){
 }
 
 function montarPropostaMEI(){
-  const cNome = val("c_razao").value.trim();
+  const cNome = val("c_razao").value.trim().replace(/^[\d.\/\-]+\s+/, "");
   const inicio = dataCurta(val("inicio").value);
   const emissao = dataLonga(val("data_ass").value);
   const P = (...segs) => ({k:"p", segs: segs.map(s => typeof s === "string" ? SEG(s) : s)});
@@ -36864,7 +36866,7 @@ function montarPropostaMEI(){
 function montarProposta(){
   const inicio = dataCurta(val("inicio").value);
   const emissao = dataLonga(val("data_ass").value);
-  const cNome = val("c_razao").value.trim();
+  const cNome = val("c_razao").value.trim().replace(/^[\d.\/\-]+\s+/, "");
   const P = (...segs) => ({k:"p", segs: segs.map(s => typeof s === "string" ? SEG(s) : s)});
   const H = (t) => ({k:"h", segs:[SEG(t, true)]});
   const I = (...segs) => ({k:"item", segs: segs.map(s => typeof s === "string" ? SEG(s) : s)});
@@ -36940,7 +36942,7 @@ const SERV_MENSAL = [
   ["mm_atend", "Atendimento contábil por WhatsApp e e-mail em horário comercial"]
 ];
 function blocoCabecalhoNovo(tituloA, tituloB){
-  const cNome = val("c_razao").value.trim();
+  const cNome = val("c_razao").value.trim().replace(/^[\d.\/\-]+\s+/, "");
   const b = [];
   b.push({k:"titulo", segs:[SEG(tituloA, true), {t: tituloB, b:true, e:false, quebra:true}]});
   b.push(PP(SEG("PROPONENTE: ", true), SEG(ESCRITORIO.razao + ", CNPJ nº " + ESCRITORIO.cnpj + ", com sede em " + ESCRITORIO.endereco + ", representada por " + ESCRITORIO.rep + ", Contadora registrada no CRC/SC sob o nº " + ESCRITORIO.crc + ".")));
@@ -36956,7 +36958,7 @@ function fechoPropostaNova(b, sec){
   b.push(HH(`${++sec}. FORO`));
   b.push(PP(SEG(`${sec}.1. As partes elegem o Foro da Comarca de `), V(val("foro").value.toUpperCase()), SEG(" para dirimir quaisquer controvérsias oriundas desta proposta.")));
   b.push(PP(V(val("cidade").value.toUpperCase()), SEG(", "), V(dataLonga(val("data_ass").value)), SEG(".")));
-  b.push({k:"assin", proposta: true, cont: val("c_razao").value.trim(), contCnpj: val("c_cnpj").value.trim(), cnpjCont: ESCRITORIO.cnpj, t1: "", t2: ""});
+  b.push({k:"assin", proposta: true, cont: val("c_razao").value.trim().replace(/^[\d.\/\-]+\s+/, ""), contCnpj: val("c_cnpj").value.trim(), cnpjCont: ESCRITORIO.cnpj, t1: "", t2: ""});
   return b;
 }
 function textoAceite(n){
@@ -37035,7 +37037,7 @@ const SERVICOS_PADRAO = [
 ];
 function montarPropostaAvulsa(){
   const emissao = dataLonga(val("data_ass").value);
-  const cNome = val("c_razao").value.trim();
+  const cNome = val("c_razao").value.trim().replace(/^[\d.\/\-]+\s+/, "");
   const P = (...segs) => ({k:"p", segs: segs.map(s => typeof s === "string" ? SEG(s) : s)});
   const H = (t) => ({k:"h", segs:[SEG(t, true)]});
   const I = (...segs) => ({k:"item", segs: segs.map(s => typeof s === "string" ? SEG(s) : s)});
@@ -37172,7 +37174,7 @@ function isRescisao(){ return tipoAtual() === "rescisao"; }
 /* ----- MEI Caminhoneiro: textos fixos do modelo, com campos de cliente, valores e prazos ----- */
 /* ----- MEI Caminhoneiro: mesmo formato dos modelos MEI simples, com o texto do caminhoneiro ----- */
 function montarContratoCam(){
-  const cNome = val("c_razao").value.trim();
+  const cNome = val("c_razao").value.trim().replace(/^[\d.\/\-]+\s+/, "");
   const inicio = dataCurta(val("inicio").value);
   const assinatura = dataLonga(val("data_ass").value);
   const P = (...segs) => ({k:"p", segs: segs.map(s => typeof s === "string" ? SEG(s) : s)});
@@ -37257,7 +37259,7 @@ function montarContratoCam(){
 }
 
 function montarPropostaCam(){
-  const cNome = val("c_razao").value.trim();
+  const cNome = val("c_razao").value.trim().replace(/^[\d.\/\-]+\s+/, "");
   const inicio = dataCurta(val("inicio").value);
   const emissao = dataLonga(val("data_ass").value);
   const P = (...segs) => ({k:"p", segs: segs.map(s => typeof s === "string" ? SEG(s) : s)});
@@ -37362,7 +37364,7 @@ function valorNumero(texto){
   return isNaN(n) ? 0 : n;
 }
 function montarRescisao(){
-  const cNome = val("c_razao").value.trim();
+  const cNome = val("c_razao").value.trim().replace(/^[\d.\/\-]+\s+/, "");
   const dProposta = dataCurta(val("rs_data_proposta").value);
   const dContrato = dataCurta(val("rs_data_contrato").value);
   const efetiva = dataCurta(val("rs_efetiva").value);
@@ -37466,7 +37468,7 @@ function montarRescisao(){
 }
 
 function montarContratoBaixa(){
-  const cNome = val("c_razao").value.trim();
+  const cNome = val("c_razao").value.trim().replace(/^[\d.\/\-]+\s+/, "");
   const P = (...segs) => ({k:"p", segs: segs.map(s => typeof s === "string" ? SEG(s) : s)});
   const H = (t) => ({k:"h", segs:[SEG(t, true)]});
   const I = (...segs) => ({k:"item", segs: segs.map(s => typeof s === "string" ? SEG(s) : s)});
@@ -37603,7 +37605,7 @@ function textosMEIAditivo(){
 }
 
 function montarAditivo(){
-  const cNome = val("c_razao").value.trim();
+  const cNome = val("c_razao").value.trim().replace(/^[\d.\/\-]+\s+/, "");
   const art = val("ad_art").value;
   const CT = art === "a" ? "A CONTRATANTE" : "O CONTRATANTE";
   const P = (...segs) => ({k:"p", segs: segs.map(s => typeof s === "string" ? SEG(s) : s)});
@@ -37661,7 +37663,7 @@ function montarAditivo(){
 }
 
 function montarCartaResp(){
-  const cNome = val("c_razao").value.trim();
+  const cNome = val("c_razao").value.trim().replace(/^[\d.\/\-]+\s+/, "");
   const P = (...segs) => ({k:"p", segs: segs.map(s => typeof s === "string" ? SEG(s) : s)});
   const I = (...segs) => ({k:"item", segs: segs.map(s => typeof s === "string" ? SEG(s) : s)});
   const b = [];
@@ -37707,7 +37709,7 @@ function montarBlocos(){
   if(tipoAtual() === "rescisao") return montarRescisao();
   const inicio = dataCurta(val("inicio").value);
   const assinatura = dataLonga(val("data_ass").value);
-  const cNome = val("c_razao").value.trim();
+  const cNome = val("c_razao").value.trim().replace(/^[\d.\/\-]+\s+/, "");
   const P = (...segs) => ({k:"p", segs: segs.map(s => typeof s === "string" ? SEG(s) : s)});
   const H = (t) => ({k:"h", segs:[SEG(t, true)]});
   const I = (...segs) => ({k:"item", segs: segs.map(s => typeof s === "string" ? SEG(s) : s)});
@@ -37817,8 +37819,8 @@ function blocoHTML(bl){
         <div class="linha"><b>CONTRATADA</b><div class="nome">${escH(ESCRITORIO.razao)}</div><div>CNPJ nº ${escH(bl.cnpjCont)}</div></div>
       </div>
       ${bl.semTest ? "" : `<div class="testem">
-        <div>TESTEMUNHA 1: ${escH(bl.t1)}</div>
-        <div>TESTEMUNHA 2: ${escH(bl.t2)}</div>
+        <div class="tst"><i class="tl"></i>TESTEMUNHA 1: ${escH(bl.t1)}</div>
+        <div class="tst"><i class="tl"></i>TESTEMUNHA 2: ${escH(bl.t2)}</div>
       </div>`}</div>`;
   }
   return "";
@@ -37976,28 +37978,22 @@ async function baixarWord(){
       filhos.push(txt1("Administrador e representante legal", true), txt1(bl.nome || "__________________________________"), txt1("CPF nº " + (bl.cpf || "______________")), txt1((bl.cont || "__________________________________") + " · CNPJ nº " + (bl.cnpj || "__________________")));
     }
     else if(bl.k === "assin" && bl.proposta){
-      const linha = () => new docx.Paragraph({keepLines:true, spacing:{before:720}, children:[new docx.TextRun({text:"______________________________________________", font:FONTE, size:TAM-2})]});
+      const sig = () => new docx.Paragraph({keepNext:true, keepLines:true, spacing:{before:1100}, children:[new docx.TextRun({text:"______________________________________________", font:FONTE, size:TAM-2})]});
       const txt = (t, b=false) => new docx.Paragraph({keepNext:true, keepLines:true, children:[new docx.TextRun({text:t, bold:b, font:FONTE, size:TAM-2})]});
-      filhos.push(txt("PROPONENTE", true), txt(ESCRITORIO.razao), txt("CNPJ nº " + ESCRITORIO.cnpj));
-      filhos.push(linha());
-      filhos.push(txt("CLIENTE (ACEITE)", true), txt(bl.cont || "__________________________________"), txt("CNPJ nº " + (bl.contCnpj || "__________________")));
+      filhos.push(sig(), txt("PROPONENTE", true), txt(ESCRITORIO.razao), txt("CNPJ nº " + ESCRITORIO.cnpj));
+      filhos.push(sig(), txt("CLIENTE (ACEITE)", true), txt(bl.cont || "__________________________________"), txt((bl.cpfCont ? "CPF nº " : "CNPJ nº ") + (bl.contCnpj || "__________________")));
       if(bl.rep){ filhos.push(txt("Representado por: " + bl.rep)); if(bl.repCpf) filhos.push(txt("CPF nº " + bl.repCpf)); }
-      filhos.push(linha());
     }
     else if(bl.k === "assin"){
-      const linha = t => new docx.Paragraph({spacing:{before:720}, children:[new docx.TextRun({text:t, font:FONTE, size:TAM-2})]});
+      const sig = () => new docx.Paragraph({keepNext:true, keepLines:true, spacing:{before:1100}, children:[new docx.TextRun({text:"______________________________________________", font:FONTE, size:TAM-2})]});
       const txt = (t, b=false) => new docx.Paragraph({keepNext:true, keepLines:true, children:[new docx.TextRun({text:t, bold:b, font:FONTE, size:TAM-2})]});
-      filhos.push(txt("CONTRATANTE", true), txt(bl.cont || "__________________________________"), txt((bl.cpfCont ? "CPF nº " : "CNPJ nº ") + (bl.contCnpj || "__________________")));
+      filhos.push(sig(), txt("CONTRATANTE", true), txt(bl.cont || "__________________________________"), txt((bl.cpfCont ? "CPF nº " : "CNPJ nº ") + (bl.contCnpj || "__________________")));
       if(bl.rep){ filhos.push(txt("Representado por: " + bl.rep)); if(bl.repCpf) filhos.push(txt("CPF nº " + bl.repCpf)); }
-      filhos.push(linha("______________________________________________"));
-      filhos.push(txt("CONTRATADA", true), txt(ESCRITORIO.razao), txt("CNPJ nº " + ESCRITORIO.cnpj));
-      filhos.push(linha("______________________________________________"));
-      const espaco = t => new docx.Paragraph({spacing:{before:900}, children:[new docx.TextRun({text:t, font:FONTE, size:TAM-2})]});
+      filhos.push(sig(), txt("CONTRATADA", true), txt(ESCRITORIO.razao), txt("CNPJ nº " + ESCRITORIO.cnpj));
       if(!bl.semTest){
-        filhos.push(espaco("______________________________________________"));
-        filhos.push(txt("TESTEMUNHA 1: " + (bl.t1 || "")));
-        filhos.push(espaco("______________________________________________"));
-        filhos.push(txt("TESTEMUNHA 2: " + (bl.t2 || "")));
+        const tsig = () => new docx.Paragraph({keepNext:true, spacing:{before:900}, children:[new docx.TextRun({text:"______________________________________________", font:FONTE, size:TAM-2})]});
+        filhos.push(tsig(), txt("TESTEMUNHA 1: " + (bl.t1 || "")));
+        filhos.push(tsig(), txt("TESTEMUNHA 2: " + (bl.t2 || "")));
       }
     }
   }
