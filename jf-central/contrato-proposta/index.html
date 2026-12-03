@@ -309,6 +309,16 @@
     <div class="campo so-nr"><label for="valor">Valor mensal</label><input type="text" id="valor" value="R$ 300,00"></div>
     <div class="campo so-nr"><label for="venc">Dia de vencimento</label><input type="number" id="venc" min="1" max="31" value="10"></div>
     <label class="check so-geral"><input type="checkbox" id="h_dez" checked> Cobrar honorário adicional de dezembro (cláusula 5.4)</label>
+    <label class="check so-geral"><input type="checkbox" id="c_2027" checked> Incluir cláusulas da Reforma Tributária e do escopo de 2027</label>
+    <label class="check so-geral"><input type="checkbox" id="c_simples" checked> Cliente do Simples Nacional (inclui folha no PGDAS-D e opção do regime regular IBS/CBS)</label>
+    <label class="check so-geral"><input type="checkbox" id="c_subst"> Este contrato substitui um contrato anterior</label>
+    <div class="campo so-geral"><label for="c_subst_data">Data do contrato anterior</label><input type="date" id="c_subst_data"></div>
+    <label class="check so-geral"><input type="checkbox" id="c_subst_aviso"> Declarar sem efeito avisos prévios e minutas de rescisão anteriores</label>
+    <label class="check so-geral"><input type="checkbox" id="c_altval"> Incluir cláusula de alteração de valores dos honorários</label>
+    <div class="campo so-geral"><label for="c_altval_ant">Valor anterior (R$)</label><input type="text" id="c_altval_ant" placeholder="450,00"></div>
+    <div class="campo so-geral"><label for="c_altval_novo">Valor novo (R$)</label><input type="text" id="c_altval_novo" placeholder="380,00"></div>
+    <div class="campo so-geral"><label for="c_altval_desde">Novo valor a partir do vencimento de</label><input type="date" id="c_altval_desde"></div>
+    <label class="check so-geral"><input type="checkbox" id="c_altval_13"> O 13º honorário não é cobrado em 2026 e passa ao novo valor em 2027</label>
 
     <div class="grupo-titulo so-contrato">Proposta e assinatura</div>
     <label class="check so-contrato"><input type="checkbox" id="c_sisext"> Incluir cláusula dos sistemas do contratante (ERP, emissor de notas e plataformas próprias do cliente), só no contrato de empresa</label>
@@ -37857,8 +37867,45 @@ function montarBlocos(){
   b.push(...clausulaLegal(P, H, "SÉTIMA", "7", "a"));
 
   const comProp = marcado("c_prop");
-  const ORDC = ["PRIMEIRA","SEGUNDA","TERCEIRA","QUARTA","QUINTA","SEXTA","SÉTIMA","OITAVA","NONA","DÉCIMA"];
+  const ORDC = ["PRIMEIRA","SEGUNDA","TERCEIRA","QUARTA","QUINTA","SEXTA","SÉTIMA","OITAVA","NONA","DÉCIMA","DÉCIMA PRIMEIRA","DÉCIMA SEGUNDA","DÉCIMA TERCEIRA","DÉCIMA QUARTA"];
   let nc = 8;
+  const simp = marcado("c_simples");
+  if(marcado("c_altval")){
+    const vmv = id => { const n = parseFloat(String(val(id).value).replace(/\./g, "").replace(",", ".")); return isNaN(n) ? "R$ ______" : fmtMoeda(n) + " (" + extensoReais(n) + ")"; };
+    b.push(H("CLÁUSULA " + ORDC[nc-1] + " - DA ALTERAÇÃO DOS VALORES DOS HONORÁRIOS"));
+    b.push(P(SEG(nc + ".1. O valor mensal previsto no item 5.1, de "), V(vmv("c_altval_ant")), SEG(", passa a ser de "), V(vmv("c_altval_novo")), SEG(" para os honorários com vencimento a partir de "), V(dataCurta(val("c_altval_desde").value)), SEG(".")));
+    let k = 2;
+    b.push(P(nc + "." + (k++) + ". Os honorários com vencimento anterior a essa data permanecem no valor anterior."));
+    if(marcado("c_altval_13")) b.push(P(nc + "." + (k++) + ". O honorário adicional de dezembro (cláusula 5.4) não será cobrado no exercício de 2026 e, a partir do exercício de 2027, será devido no valor equivalente à nova mensalidade."));
+    b.push(P(nc + "." + (k++) + ". A CONTRATANTE declara que leu esta cláusula, que compreendeu o valor, a data de início e as condições acima, e que concorda com elas ao assinar este contrato."));
+    b.push(P(nc + "." + k + ". Qualquer alteração futura dos valores ou das condições de pagamento só terá validade se feita por termo aditivo escrito, assinado pelas partes, não bastando conversa, mensagem ou aceite verbal."));
+    nc++;
+  }
+  if(marcado("c_2027")){
+    b.push(H("CLÁUSULA " + ORDC[nc-1] + " - DA REFORMA TRIBUTÁRIA E DO ESCOPO PARA 2027"));
+    let k = 1;
+    b.push(P(nc + "." + (k++) + ". Em razão da Reforma Tributária (Emenda Constitucional nº 132/2023 e Lei Complementar nº 214/2025), havendo aumento relevante e comprovado do volume de trabalho decorrente da implantação da CBS e do IBS (novas obrigações acessórias, apuração e conciliação), a CONTRATADA poderá propor a revisão dos honorários, mediante comunicação escrita com 30 (trinta) dias de antecedência."));
+    b.push(P(nc + "." + (k++) + ". A revisão será ajustada de comum acordo, por termo aditivo. Não havendo acordo, qualquer das partes poderá rescindir o contrato, nos termos da cláusula de vigência e rescisão."));
+    if(simp){
+      b.push(P(nc + "." + (k++) + ". Sendo a CONTRATANTE optante pelo Simples Nacional, a apuração observará as regras do Comitê Gestor do Simples Nacional para a inclusão da CBS e do IBS. A DEFIS deixa de ser obrigação separada, e as informações anuais passam a ser prestadas no PGDAS-D, nos prazos da legislação."));
+    }
+    b.push(P(nc + "." + (k++) + ". A CONTRATANTE emitirá os documentos fiscais no padrão exigido pela legislação, inclusive a NFS-e de padrão nacional, quando obrigatória, com os campos de IBS e CBS corretamente preenchidos, e responde pelas informações neles contidas."));
+    b.push(P(nc + "." + (k++) + ". A CONTRATANTE informará à CONTRATADA, com a documentação de suporte, as receitas de vendas ou de serviços prestados a órgãos públicos, que devem ser identificadas de forma específica nas declarações."));
+    if(simp){
+      b.push(P(nc + "." + (k++) + ". As informações sobre a folha de salários dos últimos 12 (doze) meses (inclusive pró-labore e encargos), exigidas no PGDAS-D, serão informadas com base nos dados fornecidos pela CONTRATANTE, que se compromete a enviá-los à CONTRATADA até o 5º (quinto) dia útil de cada mês, ficando responsável pela veracidade deles e por eventuais diferenças de tributo decorrentes de informação omitida ou enviada fora do prazo."));
+      b.push(P(nc + "." + (k++) + ". Os optantes pelo Simples Nacional poderão recolher o IBS e a CBS dentro do DAS ou pelo regime regular, fora do DAS (Simples Nacional híbrido), conforme as resoluções do Comitê Gestor do Simples Nacional. A CONTRATADA orientará a CONTRATANTE sobre os prazos de opção e de cancelamento fixados pela legislação (em 2027, a janela para efeitos de julho a dezembro vai de 1º a 31 de março, salvo alteração pelo Comitê Gestor) e sobre as consequências básicas de cada escolha."));
+      b.push(P(nc + "." + (k++) + ". A escolha é de responsabilidade exclusiva da CONTRATANTE e deverá ser comunicada por escrito à CONTRATADA com antecedência mínima de 10 (dez) dias do fim do prazo. Não havendo comunicação, a CONTRATADA manterá o regime em vigor, sem responsabilidade por eventual vantagem não obtida."));
+      b.push(P(nc + "." + k + ". Estudos comparativos detalhados, simulações adicionais e planejamento tributário não integram os honorários mensais e serão cobrados à parte, mediante orçamento prévio."));
+    }
+    nc++;
+  }
+  if(marcado("c_subst")){
+    b.push(H("CLÁUSULA " + ORDC[nc-1] + " - DA SUBSTITUIÇÃO DO CONTRATO ANTERIOR"));
+    b.push(P(SEG(nc + ".1. Este contrato substitui integralmente o contrato de prestação de serviços firmado entre as partes em "), V(dataCurta(val("c_subst_data").value)), SEG(", mantida a continuidade da prestação dos serviços desde a data de início prevista na cláusula sexta, sem interrupção.")));
+    b.push(P(nc + ".2. A substituição não extingue nem altera as obrigações já vencidas ou cumpridas até a data de assinatura deste contrato, inclusive os honorários devidos, que permanecem exigíveis."));
+    if(marcado("c_subst_aviso")) b.push(P(nc + ".3. As partes declaram que qualquer aviso prévio ou comunicação de rescisão enviada anteriormente por qualquer delas, inclusive por mensagem, fica sem efeito e deve ser tida como não realizada, e que eventuais minutas de rescisão não assinadas não produzem efeitos."));
+    nc++;
+  }
   if(marcado("c_sisext")){
     b.push(H("CLÁUSULA " + ORDC[nc-1] + " - DOS SISTEMAS DO CONTRATANTE"));
     textosSistemasContratante("a", true).forEach((s, i) => b.push(P(nc + "." + (i + 1) + ". " + s)));
