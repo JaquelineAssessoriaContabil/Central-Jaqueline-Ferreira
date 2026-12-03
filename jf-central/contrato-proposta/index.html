@@ -309,6 +309,7 @@
     <div class="campo so-nr"><label for="valor">Valor mensal</label><input type="text" id="valor" value="R$ 300,00"></div>
     <div class="campo so-nr"><label for="venc">Dia de vencimento</label><input type="number" id="venc" min="1" max="31" value="10"></div>
     <label class="check so-geral"><input type="checkbox" id="h_dez" checked> Cobrar honorário adicional de dezembro (cláusula 5.4)</label>
+    <label class="check so-geral"><input type="checkbox" id="c_propjunto"> Incluir a Proposta de honorários no mesmo documento, após o contrato</label>
     <label class="check so-geral"><input type="checkbox" id="c_cartajunto"> Incluir a Carta de Responsabilidade no mesmo documento, após o contrato (usa o período-base abaixo)</label>
     <label class="check so-geral"><input type="checkbox" id="c_2027" checked> Incluir cláusulas da Reforma Tributária e do escopo de 2027</label>
     <label class="check so-geral"><input type="checkbox" id="c_simples" checked> Cliente do Simples Nacional (inclui folha no PGDAS-D e opção do regime regular IBS/CBS)</label>
@@ -36917,13 +36918,20 @@ function montarProposta(){
 
   b.push(H("2. HONORÁRIOS"));
   b.push(P(SEG("2.1. Valor mensal: "), B(comRS(val("valor").value)), SEG(", vencível todo dia "), V(val("venc").value), SEG(".")));
+  if(marcado("c_altval") && marcado("c_propjunto")){
+    const vmp = id => { const n = parseFloat(String(val(id).value).replace(/\./g, "").replace(",", ".")); return isNaN(n) ? "R$ ______" : fmtMoeda(n); };
+    b.push(P(SEG("2.1.1. Para os honorários com vencimento a partir de "), V(dataCurta(val("c_altval_desde").value)), SEG(", o valor mensal passa de "), V(vmp("c_altval_ant")), SEG(" para "), B(vmp("c_altval_novo")), SEG(".")));
+  }
   b.push(P("2.2. O valor será reajustado anualmente pelo índice IPCA/IBGE."));
-  b.push(P(marcado("h_dez")
+  b.push(P(marcado("h_dez") && marcado("c_propjunto") && marcado("c_altval") && marcado("c_altval_13")
+    ? "2.3. O honorário adicional de dezembro (encerramento do exercício: Balanço, DIRF, eSocial, 13º Salário) não será cobrado em 2026 e, a partir de 2027, será devido no valor equivalente à nova mensalidade."
+    : marcado("h_dez")
     ? "2.3. Em dezembro de cada ano será cobrado valor equivalente a uma mensalidade, para cobrir o encerramento do exercício (Balanço, DIRF, eSocial, 13º Salário)."
     : "2.3. Esta proposta não inclui honorário adicional de dezembro."));
 
   b.push(H("3. INÍCIO E VALIDADE"));
-  b.push(P(SEG("3.1. Início previsto dos serviços: "), V(inicio), SEG(".")));
+  const jaIniciado = marcado("c_propjunto") && val("inicio").value && val("data_ass").value && val("inicio").value < val("data_ass").value;
+  b.push(P(SEG(jaIniciado ? "3.1. Data de início da prestação dos serviços: " : "3.1. Início previsto dos serviços: "), V(inicio), SEG(jaIniciado ? ", serviços já em andamento, cujas condições esta proposta consolida." : ".")));
   const validade = Math.max(1, parseInt(val("validade").value, 10) || 15);
   b.push(P(SEG(`3.2. Esta proposta é válida por ${validade} (${extenso(validade)}) dias a partir da data de emissão.`)));
 
@@ -36931,8 +36939,9 @@ function montarProposta(){
   b.push(P("4.1. O CLIENTE fornecerá a documentação (notas, extratos, comprovantes) até o 5º dia útil do mês subsequente ao fato gerador."));
   b.push(P("4.2. As guias de impostos serão entregues com antecedência mínima de 48 (quarenta e oito) horas do vencimento, desde que cumprido o prazo do item 4.1."));
   const prazoContrato = Math.max(1, parseInt(val("prazo_contrato").value, 10) || 5);
-  b.push(P(SEG(`4.3. O aceite desta proposta pelo CLIENTE, por escrito, inclusive por mensagem eletrônica (WhatsApp ou e-mail), implica a elaboração de contrato de prestação de serviços pela CONTRATADA, com base nas condições aqui descritas. O contrato será enviado ao CLIENTE para assinatura no prazo de ${prazoContrato} (${extenso(prazoContrato)}) dias úteis contados do aceite, podendo ser assinado de forma física ou eletrônica/digital. Até a assinatura do contrato, as condições desta proposta permanecem vinculantes para as partes.`)));
+  b.push(jaIniciado ? P("4.3. O aceite desta proposta ocorre com a assinatura deste documento, em conjunto com o contrato de prestação de serviços e a carta de responsabilidade. Os serviços já estão em execução e as condições desta proposta valem a partir da assinatura.") : P(SEG(`4.3. O aceite desta proposta pelo CLIENTE, por escrito, inclusive por mensagem eletrônica (WhatsApp ou e-mail), implica a elaboração de contrato de prestação de serviços pela CONTRATADA, com base nas condições aqui descritas. O contrato será enviado ao CLIENTE para assinatura no prazo de ${prazoContrato} (${extenso(prazoContrato)}) dias úteis contados do aceite, podendo ser assinado de forma física ou eletrônica/digital. Até a assinatura do contrato, as condições desta proposta permanecem vinculantes para as partes.`)));
   b.push(P("4.4. Serviços não previstos nesta proposta serão orçados à parte."));
+  if(marcado("c_propjunto") && marcado("c_2027")) b.push(P("4.5. Reforma Tributária: a CONTRATADA acompanhará as mudanças da Reforma Tributária (CBS e IBS) e adequará os serviços a partir de 01/01/2027, nos termos do contrato. A revisão dos honorários em razão da reforma só ocorrerá de comum acordo."));
   b.push(H("5. FORO"));
   b.push(P(SEG("5.1. As partes elegem o Foro da Comarca de "), V(val("foro").value.toUpperCase()), SEG(" para dirimir quaisquer controvérsias oriundas desta proposta.")));
 
@@ -37923,6 +37932,11 @@ function montarBlocos(){
   b.push(P(marcado("sem_test") ? "E, para firmeza e como prova de assim haverem contratado, firmam este instrumento particular, impresso em duas vias de igual teor e forma, a tudo presentes." : "E, para firmeza e como prova de assim haverem contratado, firmam este instrumento particular, impresso em duas vias de igual teor e forma, assinado pelas partes contratantes e pelas testemunhas abaixo, a tudo presentes."));
   b.push(P(V(val("cidade").value.toUpperCase()), SEG(", "), V(assinatura), SEG(".")));
   b.push({k:"assin", cont: cNome, contCnpj: val("c_cnpj").value.trim(), cnpjCont: ESCRITORIO.cnpj, t1: val("t1").value.trim(), t2: val("t2").value.trim(), semTest: marcado("sem_test")});
+  if(marcado("c_propjunto")){
+    const prop = montarProposta();
+    if(prop.length) prop[0].nova = true;
+    b.push(...prop);
+  }
   if(marcado("c_cartajunto")){
     const carta = montarCartaResp();
     if(carta.length) carta[0].nova = true;
