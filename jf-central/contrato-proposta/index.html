@@ -315,6 +315,12 @@
     <label class="check so-geral"><input type="checkbox" id="c_simples" checked> Cliente do Simples Nacional (inclui folha no PGDAS-D e opção do regime regular IBS/CBS)</label>
     <label class="check so-geral"><input type="checkbox" id="c_subst"> Este contrato substitui um contrato anterior</label>
     <div class="campo so-geral"><label for="c_subst_data">Data do contrato anterior</label><input type="date" id="c_subst_data"></div>
+    <label class="check so-geral"><input type="checkbox" id="c_esc"> Detalhar escopo trabalhista (itens 1.5 e 1.6)</label>
+    <div class="campo so-geral"><label for="c_esc_func">Funcionários incluídos no valor mensal</label><input type="number" id="c_esc_func" min="0" value="0"></div>
+    <div class="campo so-geral"><label for="c_esc_adm">Admissões</label><select id="c_esc_adm"><option value="inc">Incluídas</option><option value="ap">Cobradas à parte</option></select></div>
+    <div class="campo so-geral"><label for="c_esc_resc">Rescisões</label><select id="c_esc_resc"><option value="inc">Incluídas</option><option value="ap">Cobradas à parte</option></select></div>
+    <label class="check so-geral"><input type="checkbox" id="c_esc_prolab" checked> Pró-labore incluído</label>
+    <div class="campo so-geral"><label for="c_esc_fadic">Outros itens cobrados à parte (opcional)</label><input type="text" id="c_esc_fadic" placeholder="ex.: férias coletivas, 13º salário"></div>
     <label class="check so-geral"><input type="checkbox" id="c_subst_carencia"> Explicar início efetivo após carência/permanência na contabilidade anterior</label>
     <label class="check so-geral"><input type="checkbox" id="c_subst_aviso"> Declarar sem efeito avisos prévios e minutas de rescisão anteriores</label>
     <label class="check so-geral"><input type="checkbox" id="c_altval"> Incluir cláusula de alteração de valores dos honorários</label>
@@ -37794,7 +37800,7 @@ function montarCartaResp(){
   b.push(P(SEG("CRC/SC nº " + ESCRITORIO.crcOrg + " · CNPJ nº " + ESCRITORIO.cnpj)));
   b.push(P(SEG(ESCRITORIO.endereco + ".")));
   b.push(P("Prezados Senhores,"));
-  b.push(P(SEG("Em cumprimento à ITG 1000 e à Resolução CFC nº 1.590/2020, nós, administradores e responsáveis legais da empresa "), V(cNome), SEG(", CNPJ nº "), V(val("c_cnpj").value), SEG(", declaramos que as informações e os documentos referentes ao período-base de "), V(dataCurta(val("ca_ini").value)), SEG(" a "), V(dataCurta(val("ca_fim").value)), SEG(", fornecidos a essa organização contábil para a escrituração contábil, a elaboração das demonstrações contábeis, o cumprimento das obrigações acessórias, a apuração de impostos e a geração de arquivos eletrônicos, são completos e fidedignos. Declaramos ainda que:")));
+  b.push(P(SEG("Em cumprimento à ITG 1000 e à Resolução CFC nº 1.590/2020, eu, na qualidade de administrador e representante legal da empresa "), V(cNome), SEG(", CNPJ nº "), V(val("c_cnpj").value), SEG(", declaro que as informações e os documentos referentes ao período-base de "), V(dataCurta(val("ca_ini").value)), SEG(" a "), V(dataCurta(val("ca_fim").value)), SEG(", fornecidos a essa organização contábil para a escrituração contábil, a elaboração das demonstrações contábeis, o cumprimento das obrigações acessórias, a apuração de impostos e a geração de arquivos eletrônicos, são completos e fidedignos. Declaro ainda que:")));
   const decl = [
     "os controles internos são de responsabilidade da administração e são adequados ao tipo de atividade e ao volume de transações da empresa;",
     "não foi realizada nenhuma operação considerada ilegal pela legislação vigente;",
@@ -37804,8 +37810,8 @@ function montarCartaResp(){
   const sisCa = String(document.getElementById("ca_sistema").value || "").trim();
   decl.push("as informações " + (sisCa ? "registradas no sistema de gestão e controle interno, denominado " + sisCa + "," : "do sistema de gestão e controle interno") + " são controladas e validadas com documentação de suporte, sendo a administração responsável pelo banco de dados e pelos arquivos eletrônicos gerados.");
   decl.forEach((t, i) => b.push(I(String.fromCharCode(97 + i) + ") ", t)));
-  b.push(P("Não temos conhecimento de fatos adicionais, ocorridos no período-base e até a data desta carta, que afetem ou possam afetar as demonstrações contábeis ou a continuidade das operações da empresa."));
-  b.push(P("Confirmamos, ainda, a inexistência de:"));
+  b.push(P("Não tenho conhecimento de fatos adicionais, ocorridos no período-base e até a data desta carta, que afetem ou possam afetar as demonstrações contábeis ou a continuidade das operações da empresa."));
+  b.push(P("Confirmo, ainda, a inexistência de:"));
   ["fraude envolvendo a administração ou empregados em cargos de responsabilidade ou de confiança;",
    "fraude envolvendo terceiros, com possível efeito relevante nas demonstrações contábeis;",
    "violação ou possível violação de leis, normas ou regulamentos cujos efeitos devessem ser divulgados ou gerar provisão para contingências passivas."
@@ -37852,23 +37858,31 @@ function montarBlocos(){
   if(marcado("s_trib"))     servicos.push(I("1.4. ", SEG("Tributária:", true), " Orientação sobre IRPJ/CSLL (conforme regime tributário adotado)."));
   if(servicos.length) b.push(...servicos); else b.push(P(SEG("(nenhum serviço selecionado)")));
 
+  if(marcado("c_esc")){
+    const ef = String(document.getElementById("c_esc_func").value || "").trim();
+    const ad = document.getElementById("c_esc_adm").value === "inc" ? "incluídas no valor mensal" : "cobradas à parte";
+    const rs = document.getElementById("c_esc_resc").value === "inc" ? "incluídas no valor mensal" : "cobradas à parte";
+    const fa = String(document.getElementById("c_esc_fadic").value || "").trim();
+    b.push(P("1.5. Escopo trabalhista: o valor mensal contempla o processamento da folha de pagamento de até " + ef + " (" + (parseInt(ef,10) ? extenso(parseInt(ef,10)) : "") + ") funcionário(s)" + (marcado("c_esc_prolab") ? ", além do pró-labore dos sócios" : "") + ". As admissões ficam " + ad + " e as rescisões ficam " + rs + "."));
+    b.push(P("1.6. Serão cobrados à parte, mediante orçamento prévio: " + (fa ? fa + "; " : "") + "folhas adicionais ou funcionários que excedam o limite do item 1.5; e quaisquer serviços extraordinários, assim entendidos aqueles não previstos nesta cláusula."));
+  }
   b.push(H("CLÁUSULA SEGUNDA - DAS OBRIGAÇÕES E PRAZOS"));
   b.push(P("2.1. A CONTRATANTE obriga-se a fornecer toda a documentação (notas, extratos, comprovantes) até o 5º dia útil do mês subsequente ao fato gerador."));
   b.push(P("2.2. A CONTRATADA entregará as guias de impostos com antecedência mínima de 48 (quarenta e oito) horas do vencimento, desde que cumprido o prazo do item 2.1."));
 
   b.push(H("CLÁUSULA TERCEIRA - DA RESPONSABILIDADE E ÉTICA"));
   b.push(P("3.1. A CONTRATADA observará a NBC PG 01 (Código de Ética Profissional do Contador)."));
-  b.push(P("3.2. A CONTRATADA responde por erros técnicos decorrentes de culpa ou dolo, limitada a indenização ao valor das multas principais, excluindo-se juros e correção monetária."));
+  b.push(P("3.2. A CONTRATADA responde pelos erros técnicos que cometer no exercício de suas atividades, quando comprovada a culpa ou o dolo, nos termos da legislação aplicável."));
   b.push(P("3.3. A CONTRATANTE responde pela veracidade e inidoneidade dos documentos enviados. A CONTRATADA não assume responsabilidade por omissões de receitas ou fraudes perpetradas pela CONTRATANTE."));
 
   b.push(H("CLÁUSULA QUARTA - PROTEÇÃO DE DADOS (LGPD)"));
   b.push(P("4.1. As partes declaram conformidade com a Lei nº 13.709/2018 (LGPD)."));
-  b.push(P("4.2. A CONTRATADA, na qualidade de Operadora, tratará dados pessoais da CONTRATANTE e seus colaboradores exclusivamente para fins de cumprimento das obrigações trabalhistas e fiscais deste contrato."));
+  b.push(P("4.2. A CONTRATADA atua como Operadora quanto aos dados pessoais tratados em nome da CONTRATANTE e de seus colaboradores para a execução deste contrato, e como Controladora quanto aos dados que trata para cumprir suas próprias obrigações legais e regulatórias, inclusive as decorrentes das normas da profissão contábil."));
   textosSistemasExternos(val("inc_dias").value, "a").forEach((s, i) => b.push(P("4." + (i + 3) + ". " + s)));
 
   b.push(H("CLÁUSULA QUINTA - DOS HONORÁRIOS"));
   b.push(P(SEG("5.1. Pelos serviços, a CONTRATANTE pagará o valor mensal de "), B(comRS(val("valor").value)), SEG(", vencível todo dia "), V(val("venc").value), SEG(".")));
-  b.push(P("5.2. O valor será reajustado anualmente pelo índice IPCA/IBGE."));
+  b.push(P("5.2. Os honorários serão reajustados anualmente, a cada período mínimo de 12 (doze) meses, pela variação acumulada do IPCA/IBGE, considerando como data-base o aniversário do início efetivo da prestação dos serviços."));
   b.push(P("5.3. Mora: O não pagamento dos honorários na data do vencimento sujeitará a CONTRATANTE ao pagamento de multa moratória de 2% (dois por cento) sobre o valor devido, acrescido de juros de mora de 1% (um por cento) ao mês, calculados pro rata die, além da atualização monetária pelo índice previsto no item 5.2."));
   if(marcado("h_dez")) b.push(P("5.4. Honorário Adicional: Em dezembro de cada ano, será devido valor equivalente a uma mensalidade, destinado a remunerar os serviços adicionais de encerramento do exercício, elaboração das demonstrações contábeis e cumprimento das obrigações anuais e procedimentos de fechamento."));
 
@@ -37876,8 +37890,9 @@ function montarBlocos(){
   b.push(P(SEG("6.1. O contrato vigora por prazo indeterminado a partir de "), V(inicio), SEG(".")));
   const aviso = Math.max(1, parseInt(val("aviso_dias").value, 10) || 30);
   const atraso = Math.max(1, parseInt(val("atraso_dias").value, 10) || 30);
-  b.push(P(SEG(`6.2. A rescisão pode ocorrer a qualquer tempo, com aviso prévio por escrito de ${aviso} (${extenso(aviso)}) dias.`)));
-  b.push(P(SEG(`6.3. A falta de pagamento por mais de ${atraso} (${extenso(atraso)}) dias faculta à CONTRATADA a suspensão dos serviços e rescisão imediata.`)));
+  b.push(P(SEG(`6.2. A rescisão pode ocorrer a qualquer tempo, por iniciativa de qualquer das partes, com aviso prévio por escrito de ${aviso} (${extenso(aviso)}) dias, ressalvado o disposto no item 6.3.`)));
+  b.push(P(SEG(`6.3. Havendo falta de pagamento por mais de ${atraso} (${extenso(atraso)}) dias, a CONTRATADA comunicará a inadimplência por escrito à CONTRATANTE, concedendo o prazo de 5 (cinco) dias úteis para a regularização. Persistindo o débito, a CONTRATADA poderá suspender os serviços e rescindir o contrato sem a necessidade do aviso prévio previsto no item 6.2, permanecendo exigíveis os honorários vencidos e os devidos até a data da rescisão.`)));
+  b.push(P("6.4. Encerrado o contrato por qualquer motivo, a CONTRATADA entregará à CONTRATANTE ou ao novo profissional por ela indicado, mediante protocolo, os documentos, livros e informações que estejam em seu poder, e a entrega não ficará condicionada ao pagamento dos honorários. Eventuais pendências financeiras serão registradas no protocolo, ficando preservado o direito de cobrança da CONTRATADA."));
 
   b.push(...clausulaLegal(P, H, "SÉTIMA", "7", "a"));
 
@@ -37902,7 +37917,7 @@ function montarBlocos(){
     b.push(P(nc + "." + (k++) + ". Em razão da Reforma Tributária (Emenda Constitucional nº 132/2023 e Lei Complementar nº 214/2025), havendo aumento relevante e comprovado do volume de trabalho decorrente da implantação da CBS e do IBS (novas obrigações acessórias, apuração e conciliação), a CONTRATADA poderá propor a revisão dos honorários, mediante comunicação escrita com 30 (trinta) dias de antecedência."));
     b.push(P(nc + "." + (k++) + ". A revisão será ajustada de comum acordo, por termo aditivo. Não havendo acordo, qualquer das partes poderá rescindir o contrato, nos termos da cláusula de vigência e rescisão."));
     if(simp){
-      b.push(P(nc + "." + (k++) + ". Sendo a CONTRATANTE optante pelo Simples Nacional, a apuração observará as regras do Comitê Gestor do Simples Nacional para a inclusão da CBS e do IBS. A DEFIS deixa de ser obrigação separada, e as informações anuais passam a ser prestadas no PGDAS-D, nos prazos da legislação."));
+      b.push(P(nc + "." + (k++) + ". Sendo a CONTRATANTE optante pelo Simples Nacional, a apuração observará as regras do Comitê Gestor do Simples Nacional para a inclusão da CBS e do IBS. Para o ano-calendário de 2026, permanece obrigatória a entrega da DEFIS, nos termos da legislação aplicável. A partir de 2027, as informações socioeconômicas e fiscais anuais serão prestadas diretamente no PGDAS-D, conforme a regulamentação do Comitê Gestor do Simples Nacional."));
     }
     b.push(P(nc + "." + (k++) + ". A CONTRATANTE emitirá os documentos fiscais no padrão exigido pela legislação, inclusive a NFS-e de padrão nacional, quando obrigatória, com os campos de IBS e CBS corretamente preenchidos, e responde pelas informações neles contidas."));
     b.push(P(nc + "." + (k++) + ". A CONTRATANTE informará à CONTRATADA, com a documentação de suporte, as receitas de vendas ou de serviços prestados a órgãos públicos, que devem ser identificadas de forma específica nas declarações."));
