@@ -36924,9 +36924,9 @@ function montarProposta(){
   }
   b.push(P("2.2. O valor será reajustado anualmente pelo índice IPCA/IBGE."));
   b.push(P(marcado("h_dez") && marcado("c_propjunto") && marcado("c_altval") && marcado("c_altval_13")
-    ? "2.3. O honorário adicional de dezembro (encerramento do exercício: Balanço, DIRF, eSocial, 13º Salário) não será cobrado em 2026 e, a partir de 2027, será devido no valor equivalente à nova mensalidade."
+    ? "2.3. O honorário adicional de dezembro (encerramento do exercício: demonstrações contábeis, obrigações anuais, 13º salário e procedimentos de fechamento) não será cobrado em 2026 e, a partir de 2027, será devido no valor equivalente à nova mensalidade."
     : marcado("h_dez")
-    ? "2.3. Em dezembro de cada ano será cobrado valor equivalente a uma mensalidade, para cobrir o encerramento do exercício (Balanço, DIRF, eSocial, 13º Salário)."
+    ? "2.3. Em dezembro de cada ano será cobrado valor equivalente a uma mensalidade, para cobrir o encerramento do exercício (demonstrações contábeis, obrigações anuais, 13º salário e procedimentos de fechamento)."
     : "2.3. Esta proposta não inclui honorário adicional de dezembro."));
 
   b.push(H("3. INÍCIO E VALIDADE"));
@@ -37466,13 +37466,13 @@ function montarRescisao(){
     const fmt13 = x => x.toLocaleString("pt-BR", {minimumFractionDigits:2, maximumFractionDigits:2});
     const txt13 = v13 ? `R$ ${fmt13(v13)} (${extensoReais(v13)})` : "R$ __________";
     const ref13 = opcao === "B"
-      ? `Honorário referente ao encerramento do exercício (Balanço, DIRF, eSocial e 13º salário), no valor de ${txt13}, acordado entre as partes em substituição ao honorário previsto na cláusula 5.4 do contrato, com vencimento em `
+      ? `Honorário referente ao encerramento do exercício (demonstrações contábeis, obrigações anuais, 13º salário e procedimentos de fechamento), no valor de ${txt13}, acordado entre as partes em substituição ao honorário previsto na cláusula 5.4 do contrato, com vencimento em `
       : `Honorário referente ao 13º salário e ao encerramento do exercício (cláusula 5.4 do contrato), no valor de ${txt13}, com vencimento em `;
     b.push(P(SEG(`${num()}.4. ${ref13}`), V(val("rs_13_venc").value), SEG(".")));
   } else {
     const v13n = valorNumero(val("rs_13_valor").value);
     const txt13n = v13n ? `, no valor de R$ ${v13n.toLocaleString("pt-BR", {minimumFractionDigits:2, maximumFractionDigits:2})} (${extensoReais(v13n)}),` : ",";
-    b.push(P(SEG(`${num()}.4. Conforme acordado entre as partes, não será cobrado o honorário referente ao encerramento do exercício (Balanço, DIRF, eSocial e 13º salário)${txt13n} em substituição ao honorário previsto na cláusula 5.4 do contrato.`)));
+    b.push(P(SEG(`${num()}.4. Conforme acordado entre as partes, não será cobrado o honorário referente ao encerramento do exercício (demonstrações contábeis, obrigações anuais, 13º salário e procedimentos de fechamento)${txt13n} em substituição ao honorário previsto na cláusula 5.4 do contrato.`)));
   }
   if(marcado("rs_reg")){
     b.push(P(SEG(`${num()}.5. Fica registrado que, em conversa entre as partes, havia sido acordada uma parcela adicional de R$ 503,00 (quinhentos e três reais), destinada à regularização de débitos do MEI, a ser paga junto com a última parcela da transformação. Como essa regularização não foi realizada, a parcela não será cobrada, encerrando-se, nesse ponto, o compromisso relativo à transformação.`)));
@@ -37865,7 +37865,7 @@ function montarBlocos(){
   b.push(P(SEG("5.1. Pelos serviços, a CONTRATANTE pagará o valor mensal de "), B(comRS(val("valor").value)), SEG(", vencível todo dia "), V(val("venc").value), SEG(".")));
   b.push(P("5.2. O valor será reajustado anualmente pelo índice IPCA/IBGE."));
   b.push(P("5.3. Mora: O não pagamento dos honorários na data do vencimento sujeitará a CONTRATANTE ao pagamento de multa moratória de 2% (dois por cento) sobre o valor devido, acrescido de juros de mora de 1% (um por cento) ao mês, calculados pro rata die, além da atualização monetária pelo índice previsto no item 5.2."));
-  if(marcado("h_dez")) b.push(P("5.4. Honorário Adicional: Em dezembro de cada ano, será devido valor equivalente a uma mensalidade para cobrir o encerramento do exercício (Balanço, DIRF, eSocial, 13º Salário)."));
+  if(marcado("h_dez")) b.push(P("5.4. Honorário Adicional: Em dezembro de cada ano, será devido valor equivalente a uma mensalidade para cobrir o encerramento do exercício (demonstrações contábeis, obrigações anuais, 13º salário e procedimentos de fechamento)."));
 
   b.push(H("CLÁUSULA SEXTA - VIGÊNCIA E RESCISÃO"));
   b.push(P(SEG("6.1. O contrato vigora por prazo indeterminado a partir de "), V(inicio), SEG(".")));
