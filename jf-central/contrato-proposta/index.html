@@ -36904,15 +36904,17 @@ function montarProposta(){
 
   const b = [];
   b.push({k:"titulo", segs:[SEG("PROPOSTA DE PRESTAÇÃO DE", true), {t:"SERVIÇOS DE ASSESSORIA CONTÁBIL", b:true, e:false, quebra:true}]});
-  b.push(P(SEG("PROPONENTE: ", true), SEG(ESCRITORIO.razao + ", CNPJ nº " + ESCRITORIO.cnpj + ", com sede em " + ESCRITORIO.endereco + ", representada por " + ESCRITORIO.rep + ", Contadora registrada no CRC/SC sob o nº " + ESCRITORIO.crc + ".")));
-  b.push(P(SEG("CLIENTE: ", true), V(cNome), SEG(", CNPJ nº "), V(val("c_cnpj").value), SEG(", com sede em "), V(enderecoCliente()), SEG(", representado por "), V(val("c_rep").value), SEG(", CPF nº "), V(val("c_cpf").value), SEG(".")));
-  b.push(P("Apresentamos a seguinte proposta para a prestação de serviços contábeis."));
+  const comp0 = marcado("c_propjunto");
+  b.push(P(SEG("PROPONENTE: ", true), SEG(ESCRITORIO.razao + ", CNPJ nº " + ESCRITORIO.cnpj + (comp0 ? "" : ", com sede em " + ESCRITORIO.endereco) + ", representada por " + ESCRITORIO.rep + ", Contadora registrada no CRC/SC sob o nº " + ESCRITORIO.crc + ".")));
+  b.push(P(SEG("CLIENTE: ", true), V(cNome), SEG(", CNPJ nº "), V(val("c_cnpj").value), ...(comp0 ? [] : [SEG(", com sede em "), V(enderecoCliente())]), SEG(", representado por "), V(val("c_rep").value), SEG(", CPF nº "), V(val("c_cpf").value), SEG(".")));
+  if(!comp0) b.push(P("Apresentamos a seguinte proposta para a prestação de serviços contábeis."));
 
   b.push(H("1. SERVIÇOS PROPOSTOS"));
   const servicos = [];
-  if(marcado("s_contabil")) servicos.push(I("1.1. ", SEG("Contábil:", true), " Escrituração, balancetes e balanço anual conforme Normas Brasileiras de Contabilidade."));
-  if(marcado("s_fiscal"))   servicos.push(I("1.2. ", SEG("Fiscal:", true), " Apuração de tributos federais, estaduais e municipais, incluindo ICMS, IPI, ISS, PIS, COFINS e, conforme o cronograma da reforma tributária, CBS, IBS e os demais tributos que venham a substituí-los; escrituração de livros fiscais e entrega de obrigações acessórias (SPED, GIA, etc.)."));
-  if(marcado("s_trab"))     servicos.push(I("1.3. ", SEG("Trabalhista:", true), " Processamento de folha de pagamento, encargos sociais (FGTS, INSS), admissões, rescisões e eSocial."));
+  const comp = marcado("c_propjunto");
+  if(marcado("s_contabil")) servicos.push(I("1.1. ", SEG("Contábil:", true), comp ? " Escrituração, balancetes e balanço anual." : " Escrituração, balancetes e balanço anual conforme Normas Brasileiras de Contabilidade."));
+  if(marcado("s_fiscal"))   servicos.push(I("1.2. ", SEG("Fiscal:", true), comp ? " Apuração de tributos (inclusive CBS e IBS, conforme o cronograma da reforma tributária), livros fiscais e obrigações acessórias." : " Apuração de tributos federais, estaduais e municipais, incluindo ICMS, IPI, ISS, PIS, COFINS e, conforme o cronograma da reforma tributária, CBS, IBS e os demais tributos que venham a substituí-los; escrituração de livros fiscais e entrega de obrigações acessórias (SPED, GIA, etc.)."));
+  if(marcado("s_trab"))     servicos.push(I("1.3. ", SEG("Trabalhista:", true), comp ? " Folha de pagamento, encargos sociais, admissões, rescisões e eSocial." : " Processamento de folha de pagamento, encargos sociais (FGTS, INSS), admissões, rescisões e eSocial."));
   if(marcado("s_trib"))     servicos.push(I("1.4. ", SEG("Tributária:", true), " Orientação sobre IRPJ/CSLL (conforme regime tributário adotado)."));
   if(servicos.length) b.push(...servicos); else b.push(P(SEG("(nenhum serviço selecionado)")));
 
@@ -36924,26 +36926,28 @@ function montarProposta(){
   }
   b.push(P("2.2. O valor será reajustado anualmente pelo índice IPCA/IBGE."));
   b.push(P(marcado("h_dez") && marcado("c_propjunto") && marcado("c_altval") && marcado("c_altval_13")
-    ? "2.3. O honorário adicional de dezembro (encerramento do exercício: demonstrações contábeis, obrigações anuais, 13º salário e procedimentos de fechamento) não será cobrado em 2026 e, a partir de 2027, será devido no valor equivalente à nova mensalidade."
+    ? "2.3. O honorário adicional de dezembro (encerramento do exercício) não será cobrado em 2026 e, a partir de 2027, será devido no valor da nova mensalidade."
     : marcado("h_dez")
-    ? "2.3. Em dezembro de cada ano será cobrado valor equivalente a uma mensalidade, para cobrir o encerramento do exercício (demonstrações contábeis, obrigações anuais, 13º salário e procedimentos de fechamento)."
+    ? comp ? "2.3. Em dezembro de cada ano será cobrado valor equivalente a uma mensalidade, para o encerramento do exercício (demonstrações contábeis, obrigações anuais e 13º salário)." : "2.3. Em dezembro de cada ano será cobrado valor equivalente a uma mensalidade, para cobrir o encerramento do exercício (demonstrações contábeis, obrigações anuais, 13º salário e procedimentos de fechamento)."
     : "2.3. Esta proposta não inclui honorário adicional de dezembro."));
 
-  b.push(H("3. INÍCIO E VALIDADE"));
+  b.push(H(comp ? "3. INÍCIO DOS SERVIÇOS" : "3. INÍCIO E VALIDADE"));
   const jaIniciado = marcado("c_propjunto") && val("inicio").value && val("data_ass").value && val("inicio").value < val("data_ass").value;
-  b.push(P(SEG(jaIniciado ? "3.1. Data de início da prestação dos serviços: " : "3.1. Início previsto dos serviços: "), V(inicio), SEG(jaIniciado ? ", serviços já em andamento, cujas condições esta proposta consolida." : ".")));
+  b.push(P(SEG(jaIniciado ? "3.1. Data de início da prestação dos serviços: " : "3.1. Início previsto dos serviços: "), V(inicio), SEG(jaIniciado ? " (serviços em andamento; esta proposta consolida as condições)." : ".")));
   const validade = Math.max(1, parseInt(val("validade").value, 10) || 15);
-  b.push(P(SEG(`3.2. Esta proposta é válida por ${validade} (${extenso(validade)}) dias a partir da data de emissão.`)));
+  if(!comp) b.push(P(SEG(`3.2. Esta proposta é válida por ${validade} (${extenso(validade)}) dias a partir da data de emissão.`)));
 
   b.push(H("4. CONDIÇÕES GERAIS"));
-  b.push(P("4.1. O CLIENTE fornecerá a documentação (notas, extratos, comprovantes) até o 5º dia útil do mês subsequente ao fato gerador."));
-  b.push(P("4.2. As guias de impostos serão entregues com antecedência mínima de 48 (quarenta e oito) horas do vencimento, desde que cumprido o prazo do item 4.1."));
+  if(!comp) b.push(P("4.1. O CLIENTE fornecerá a documentação (notas, extratos, comprovantes) até o 5º dia útil do mês subsequente ao fato gerador."));
+  if(!comp) b.push(P("4.2. As guias de impostos serão entregues com antecedência mínima de 48 (quarenta e oito) horas do vencimento, desde que cumprido o prazo do item 4.1."));
   const prazoContrato = Math.max(1, parseInt(val("prazo_contrato").value, 10) || 5);
-  b.push(jaIniciado ? P("4.3. O aceite desta proposta ocorre com a assinatura deste documento, em conjunto com o contrato de prestação de serviços e a carta de responsabilidade. Os serviços já estão em execução e as condições desta proposta valem a partir da assinatura.") : P(SEG(`4.3. O aceite desta proposta pelo CLIENTE, por escrito, inclusive por mensagem eletrônica (WhatsApp ou e-mail), implica a elaboração de contrato de prestação de serviços pela CONTRATADA, com base nas condições aqui descritas. O contrato será enviado ao CLIENTE para assinatura no prazo de ${prazoContrato} (${extenso(prazoContrato)}) dias úteis contados do aceite, podendo ser assinado de forma física ou eletrônica/digital. Até a assinatura do contrato, as condições desta proposta permanecem vinculantes para as partes.`)));
-  b.push(P("4.4. Serviços não previstos nesta proposta serão orçados à parte."));
-  if(marcado("c_propjunto") && marcado("c_2027")) b.push(P("4.5. Reforma Tributária: a CONTRATADA acompanhará as mudanças da Reforma Tributária (CBS e IBS) e adequará os serviços a partir de 01/01/2027, nos termos do contrato. A revisão dos honorários em razão da reforma só ocorrerá de comum acordo."));
-  b.push(H("5. FORO"));
-  b.push(P(SEG("5.1. As partes elegem o Foro da Comarca de "), V(val("foro").value.toUpperCase()), SEG(" para dirimir quaisquer controvérsias oriundas desta proposta.")));
+  b.push(jaIniciado ? P("4.1. O aceite desta proposta ocorre com a assinatura deste documento, junto ao contrato e à carta de responsabilidade.") : P(SEG(`4.3. O aceite desta proposta pelo CLIENTE, por escrito, inclusive por mensagem eletrônica (WhatsApp ou e-mail), implica a elaboração de contrato de prestação de serviços pela CONTRATADA, com base nas condições aqui descritas. O contrato será enviado ao CLIENTE para assinatura no prazo de ${prazoContrato} (${extenso(prazoContrato)}) dias úteis contados do aceite, podendo ser assinado de forma física ou eletrônica/digital. Até a assinatura do contrato, as condições desta proposta permanecem vinculantes para as partes.`)));
+  b.push(P(comp ? "4.2. Serviços não previstos nesta proposta serão orçados à parte. Prazos e obrigações da documentação e das guias: conforme o contrato." : "4.4. Serviços não previstos nesta proposta serão orçados à parte."));
+  if(marcado("c_propjunto") && marcado("c_2027")) b.push(P("4.3. Reforma Tributária: acompanhamento da CBS e do IBS a partir de 01/01/2027, nos termos do contrato; revisão de honorários só de comum acordo."));
+  if(!comp){
+    b.push(H("5. FORO"));
+    b.push(P(SEG("5.1. As partes elegem o Foro da Comarca de "), V(val("foro").value.toUpperCase()), SEG(" para dirimir quaisquer controvérsias oriundas desta proposta.")));
+  }
 
   b.push(P(V(val("cidade").value.toUpperCase()), SEG(", "), V(emissao), SEG(".")));
   b.push({k:"assin", proposta: true, cont: cNome, contCnpj: val("c_cnpj").value.trim(), cnpjCont: ESCRITORIO.cnpj, t1: "", t2: ""});
@@ -37931,6 +37935,7 @@ function montarBlocos(){
 
   b.push(P(marcado("sem_test") ? "E, para firmeza e como prova de assim haverem contratado, firmam este instrumento particular, impresso em duas vias de igual teor e forma, a tudo presentes." : "E, para firmeza e como prova de assim haverem contratado, firmam este instrumento particular, impresso em duas vias de igual teor e forma, assinado pelas partes contratantes e pelas testemunhas abaixo, a tudo presentes."));
   b.push(P(V(val("cidade").value.toUpperCase()), SEG(", "), V(assinatura), SEG(".")));
+  for(let q = Math.max(0, b.length - 4); q < b.length; q++) b[q].keep = true;
   b.push({k:"assin", cont: cNome, contCnpj: val("c_cnpj").value.trim(), cnpjCont: ESCRITORIO.cnpj, t1: val("t1").value.trim(), t2: val("t2").value.trim(), semTest: marcado("sem_test")});
   if(marcado("c_propjunto")){
     const prop = montarProposta();
@@ -38003,7 +38008,7 @@ function renderPrevia(blocos){
   const junto = (i) => {
     const b = blocos[i];
     if(!b) return false;
-    if(b.k === "h") return true;
+    if(b.k === "h" || b.keep) return true;
     // fecho ("E, por estarem de acordo...", cidade/data) fica junto das assinaturas: assinatura nunca sozinha na última folha
     const p1 = blocos[i + 1], p2 = blocos[i + 2];
     if(p1 && p1.k === "assin") return true;
@@ -38135,7 +38140,7 @@ async function baixarWord(){
     if(bl.k === "titulo") filhos.push(new docx.Paragraph({pageBreakBefore: !!bl.nova, alignment: docx.AlignmentType.CENTER, spacing:{before:120, after:240}, children: runs(bl.segs.map(s=>({...s,b:true})))}));
     else if(bl.k === "h") filhos.push(new docx.Paragraph({keepNext:true, spacing:{before:240, after:80}, children: runs(bl.segs)}));
     else if(bl.k === "item") filhos.push(new docx.Paragraph({alignment: docx.AlignmentType.JUSTIFIED, spacing:{after:80}, indent:{left:284}, children: runs(bl.segs)}));
-    else if(bl.k === "p") filhos.push(new docx.Paragraph({alignment: docx.AlignmentType.JUSTIFIED, spacing:{after: bl.extra ? 240 : 120}, children: runs(bl.segs)}));
+    else if(bl.k === "p") filhos.push(new docx.Paragraph({keepNext: !!bl.keep, keepLines: !!bl.keep, alignment: docx.AlignmentType.JUSTIFIED, spacing:{after: bl.extra ? 240 : 120}, children: runs(bl.segs)}));
     else if(bl.k === "assin1"){
       const txt1 = (t, b=false) => new docx.Paragraph({keepNext:true, keepLines:true, children:[new docx.TextRun({text:t, bold:b, font:FONTE, size:TAM-2})]});
       filhos.push(new docx.Paragraph({keepNext:true, spacing:{before:720}, children:[new docx.TextRun({text:"______________________________________________", font:FONTE, size:TAM-2})]}));
@@ -38144,9 +38149,21 @@ async function baixarWord(){
     else if(bl.k === "assin" && bl.proposta){
       const sig = () => new docx.Paragraph({keepNext:true, keepLines:true, spacing:{before:1100}, children:[new docx.TextRun({text:"______________________________________________", font:FONTE, size:TAM-2})]});
       const txt = (t, b=false) => new docx.Paragraph({keepNext:true, keepLines:true, children:[new docx.TextRun({text:t, bold:b, font:FONTE, size:TAM-2})]});
-      filhos.push(sig(), txt("PROPONENTE", true), txt(ESCRITORIO.razao), txt("CNPJ nº " + ESCRITORIO.cnpj));
-      filhos.push(sig(), txt("CLIENTE (ACEITE)", true), txt(bl.cont || "__________________________________"), txt((bl.cpfCont ? "CPF nº " : "CNPJ nº ") + (bl.contCnpj || "__________________")));
-      if(bl.rep){ filhos.push(txt("Representado por: " + bl.rep)); if(bl.repCpf) filhos.push(txt("CPF nº " + bl.repCpf)); }
+      const NB = {style: docx.BorderStyle.NONE, size: 0, color: "FFFFFF"};
+      const SEMB = {top: NB, bottom: NB, left: NB, right: NB};
+      const sigc = () => new docx.Paragraph({spacing:{before:900}, children:[new docx.TextRun({text:"________________________________", font:FONTE, size:TAM-2})]});
+      const txc = (t, b=false) => new docx.Paragraph({children:[new docx.TextRun({text:t, bold:b, font:FONTE, size:TAM-2})]});
+      const colA = [sigc(), txc("PROPONENTE", true), txc(ESCRITORIO.razao), txc("CNPJ nº " + ESCRITORIO.cnpj)];
+      const colB = [sigc(), txc("CLIENTE (ACEITE)", true), txc(bl.cont || "__________________________________"), txc((bl.cpfCont ? "CPF nº " : "CNPJ nº ") + (bl.contCnpj || "__________________"))];
+      if(bl.rep){ colB.push(txc("Representado por: " + bl.rep)); if(bl.repCpf) colB.push(txc("CPF nº " + bl.repCpf)); }
+      filhos.push(new docx.Table({
+        width: {size: 100, type: docx.WidthType.PERCENTAGE},
+        borders: {...SEMB, insideHorizontal: NB, insideVertical: NB},
+        rows: [new docx.TableRow({cantSplit: true, children: [
+          new docx.TableCell({width: {size: 50, type: docx.WidthType.PERCENTAGE}, borders: SEMB, children: colA}),
+          new docx.TableCell({width: {size: 50, type: docx.WidthType.PERCENTAGE}, borders: SEMB, children: colB})
+        ]})]
+      }));
     }
     else if(bl.k === "assin"){
       const sig = () => new docx.Paragraph({keepNext:true, keepLines:true, spacing:{before:1100}, children:[new docx.TextRun({text:"______________________________________________", font:FONTE, size:TAM-2})]});
