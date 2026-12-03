@@ -37990,9 +37990,10 @@ function imagemFlutuante(b64, larg, alt, xCm, yCm, atras, camada){
 }
 function cabecalhoTimbrado(){
   // fundo A4 (marca d'água e faixa lateral) + logo, na posição do modelo enviado
-  return new docx.Header({children: [new docx.Paragraph({children: [
+  // o logo vai em linha (não flutuante), para aparecer em qualquer leitor de Word (Word, Google Docs, prévias)
+  return new docx.Header({children: [new docx.Paragraph({indent: {left: -816}, children: [
     imagemFlutuante(IMG.fundo, 794, 1123, 0, 0, true, 1),
-    imagemFlutuante(IMG.logo, 321, 51, 1.56, 0.69, true, 2)
+    new docx.ImageRun({type: "jpg", data: bytesDe(IMG.logo), transformation: {width: 321, height: 51}})
   ]})]});
 }
 function rodapeTimbrado(){
@@ -38044,7 +38045,7 @@ async function baixarWord(){
       properties: { page: {
         size: { width: 11906, height: 16838 },                       // A4
         margin: { top: 1417, bottom: 1417, left: 1701, right: 1701,  // 2,5 / 2,5 / 3 cm, como o timbrado
-                  header: 708, footer: 708 }
+                  header: 391, footer: 708 }
       }},
       ...(marcado("timb") ? { headers: { default: cabecalhoTimbrado() }, footers: { default: rodapeTimbrado() } } : {}),
       children: filhos
