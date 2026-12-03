@@ -264,6 +264,14 @@
     <label class="check so-aditivo"><input type="checkbox" id="ad_ext" checked> Acrescentar cláusula de uso de sistemas e serviços de terceiros (Domínio, e-mail, nuvem, IA) e aviso de incidente</label>
     <div class="campo so-aditivo"><label for="ad_inc">Prazo para avisar o cliente de incidente de segurança (dias úteis)</label><input type="number" id="ad_inc" min="1" value="2"></div>
     <label class="check so-aditivo"><input type="checkbox" id="ad_sisext"> Acrescentar cláusula dos sistemas do contratante (ERP, emissor de notas e plataformas próprias do cliente)</label>
+    <label class="check so-aditivo"><input type="checkbox" id="ad_valor"> Alterar o valor dos honorários mensais</label>
+    <div class="campo so-aditivo"><label for="ad_valor_ant">Valor atual dos honorários</label><input type="text" id="ad_valor_ant" value="R$ 450,00"></div>
+    <div class="campo so-aditivo"><label for="ad_valor_novo">Novo valor mensal</label><input type="text" id="ad_valor_novo" value="R$ 380,00"></div>
+    <div class="campo so-aditivo"><label for="ad_valor_desde">Novo valor vale para honorários com vencimento a partir de</label><input type="date" id="ad_valor_desde" value="2027-01-10"></div>
+    <label class="check so-aditivo"><input type="checkbox" id="ad_valor_13"> O honorário de encerramento do exercício (13º, em dezembro) também passa a ser o novo valor</label>
+    <label class="check so-aditivo"><input type="checkbox" id="ad_reforma"> Acrescentar cláusula de revisão dos honorários por causa da Reforma Tributária (CBS e IBS)</label>
+    <label class="check so-aditivo"><input type="checkbox" id="ad_resc"> Registrar que o contrato continua e os termos de rescisão não têm efeito</label>
+    <div class="campo so-aditivo"><label for="ad_resc_txt">Datas dos termos de rescisão sem efeito</label><input type="text" id="ad_resc_txt" value="01/12/2026 e 04/01/2027"></div>
     <label class="check so-aditivo"><input type="checkbox" id="ad_carta" checked> Incluir a entrega da Carta de Responsabilidade do período abaixo</label>
     <div class="grupo-titulo so-per">Período-base da Carta de Responsabilidade</div>
     <div class="campo so-per"><label for="ca_ini">Início do período-base</label><input type="date" id="ca_ini" value="2026-01-01"></div>
@@ -37613,13 +37621,23 @@ function montarAditivo(){
   const I = (...segs) => ({k:"item", segs: segs.map(s => typeof s === "string" ? SEG(s) : s)});
   const doc = val("c_cnpj").value.trim() || val("c_cpf").value.trim();
   const cfc = marcado("ad_cfc"), mei = marcado("ad_mei");
+  const objetivos = (() => {
+    const o = [];
+    if(cfc) o.push("adequá-lo à Resolução CFC nº 1.590/2020");
+    if(mei) o.push("atualizar as condições aplicáveis ao MEI");
+    if(marcado("ad_valor")) o.push("alterar o valor dos honorários mensais");
+    if(marcado("ad_reforma")) o.push("prever a revisão dos honorários em razão da Reforma Tributária");
+    if(marcado("ad_resc")) o.push("registrar a continuidade do contrato");
+    if(!o.length) return "registrar as alterações abaixo";
+    return o.length === 1 ? o[0] : o.slice(0, -1).join(", ") + " e " + o[o.length - 1];
+  })();
   const b = [];
   b.push({k:"titulo", segs:[SEG("TERMO ADITIVO AO CONTRATO DE PRESTAÇÃO DE", true), {t:"SERVIÇOS DE ASSESSORIA CONTÁBIL", b:true, e:false, quebra:true}]});
   b.push(P(SEG("CONTRATADA: ", true), SEG(ESCRITORIO.razao + ", CNPJ nº " + ESCRITORIO.cnpj + ", com sede em " + ESCRITORIO.endereco + ", representada por " + ESCRITORIO.rep + ", Contadora registrada no CRC/SC sob o nº " + ESCRITORIO.crc + ", CPF nº " + ESCRITORIO.cpf + ".")));
   b[b.length-1].extra = true;
   b.push(P(SEG("CONTRATANTE: ", true), V(cNome), SEG(", inscrito(a) sob o nº "), V(doc), SEG(", representado(a) por "), V(val("c_rep").value), SEG(", CPF nº "), V(val("c_cpf").value), SEG(".")));
   b[b.length-1].extra = true;
-  b.push(P(SEG("As partes celebraram, em "), V(dataCurta(val("ad_data").value)), SEG(", contrato de prestação de serviços de assessoria contábil, e resolvem aditá-lo " + (cfc && mei ? "para adequá-lo à Resolução CFC nº 1.590/2020 e atualizar as condições aplicáveis ao MEI" : mei ? "para atualizar as condições aplicáveis ao MEI" : "para adequá-lo à Resolução CFC nº 1.590/2020") + ", nos termos abaixo.")));
+  b.push(P(SEG("As partes celebraram, em "), V(dataCurta(val("ad_data").value)), SEG(", contrato de prestação de serviços de assessoria contábil, e resolvem aditá-lo para " + objetivos + ", nos termos abaixo.")));
   let n = 1;
   if(cfc){
     b.push(H("CLÁUSULA PRIMEIRA - DO OBJETO"));
@@ -37631,6 +37649,28 @@ function montarAditivo(){
   if(mei){
     b.push(H("CLÁUSULA " + ORD[n-1] + " - DO LIMITE DE FATURAMENTO E DAS ORIENTAÇÕES AO MEI"));
     textosMEIAditivo().forEach((t, i) => b.push(P(n + "." + (i + 1) + ". " + t)));
+    n++;
+  }
+  if(marcado("ad_resc")){
+    b.push(H("CLÁUSULA " + ORD[n-1] + " - DA CONTINUIDADE DO CONTRATO"));
+    b.push(P(SEG(n + ".1. As partes declaram que o contrato permanece vigente por prazo indeterminado e que os termos de rescisão elaborados para as datas de "), V(val("ad_resc_txt").value), SEG(" não produzem efeitos.")));
+    b.push(P(n + ".2. Ficam sem efeito as obrigações de pagamento previstas nesses termos, mantidas as demais obrigações do contrato e da proposta que o originou."));
+    n++;
+  }
+  if(marcado("ad_valor")){
+    const vm = id => { const r = valorEstrito(val(id).value); return (r.vazio || r.invalido) ? val(id).value : fmtMoeda(r.n) + " (" + extensoReais(r.n) + ")"; };
+    b.push(H("CLÁUSULA " + ORD[n-1] + " - DOS HONORÁRIOS"));
+    b.push(P(SEG(n + ".1. Os honorários mensais com vencimento a partir de "), V(dataCurta(val("ad_valor_desde").value)), SEG(" passam de "), V(vm("ad_valor_ant")), SEG(" para "), V(vm("ad_valor_novo")), SEG(".")));
+    b.push(P(n + ".2. Os honorários com vencimento anterior a essa data permanecem no valor anterior."));
+    let k = 3;
+    if(marcado("ad_valor_13")) b.push(P(SEG(n + "." + (k++) + ". O honorário de encerramento do exercício (13º honorário), previsto no contrato, passa a corresponder ao novo valor mensal a partir do exercício de 2027, permanecendo o do exercício de 2026 no valor anterior.")));
+    b.push(P(n + "." + k + ". As demais condições de pagamento previstas no contrato ficam mantidas."));
+    n++;
+  }
+  if(marcado("ad_reforma")){
+    b.push(H("CLÁUSULA " + ORD[n-1] + " - DA REVISÃO DOS HONORÁRIOS EM RAZÃO DA REFORMA TRIBUTÁRIA"));
+    b.push(P(n + ".1. Em razão da Reforma Tributária (Emenda Constitucional nº 132/2023 e Lei Complementar nº 214/2025), havendo aumento relevante e comprovado do volume de trabalho decorrente da implantação da CBS e do IBS (novas obrigações acessórias, apuração e conciliação), a CONTRATADA poderá propor a revisão dos honorários, mediante comunicação escrita com 30 (trinta) dias de antecedência."));
+    b.push(P(n + ".2. A revisão será ajustada de comum acordo, por termo aditivo. Não havendo acordo, qualquer das partes poderá rescindir o contrato, nos termos da cláusula de vigência e rescisão."));
     n++;
   }
   if(marcado("ad_reaj")){
