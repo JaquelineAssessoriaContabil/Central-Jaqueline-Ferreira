@@ -271,7 +271,16 @@
     <label class="check so-aditivo"><input type="checkbox" id="ad_valor_13"> O honorário de encerramento do exercício (13º, em dezembro) também passa a ser o novo valor</label>
     <label class="check so-aditivo"><input type="checkbox" id="ad_reforma"> Acrescentar cláusula de revisão dos honorários por causa da Reforma Tributária (CBS e IBS)</label>
     <label class="check so-aditivo"><input type="checkbox" id="ad_resc"> Registrar que o contrato continua e os termos de rescisão não têm efeito</label>
-    <div class="campo so-aditivo"><label for="ad_resc_txt">Datas dos termos de rescisão sem efeito</label><input type="text" id="ad_resc_txt" value="01/12/2026 e 04/01/2027"></div>
+    <div class="campo so-aditivo"><label for="ad_resc_txt">Datas das minutas de rescisão não assinadas (opcional)</label><input type="text" id="ad_resc_txt" value=""></div>
+    <label class="check so-aditivo"><input type="checkbox" id="ad_obj"> Atualizar o escopo para 2027: CBS e IBS no item fiscal, DEFIS dentro do PGDAS-D e obrigações do cliente com a reforma</label>
+    <label class="check so-aditivo"><input type="checkbox" id="ad_ibs"> Cláusula da opção pelo regime regular do IBS e da CBS (Simples híbrido), com decisão por escrito do cliente</label>
+    <label class="check so-aditivo"><input type="checkbox" id="ad_recap"> Recapitular as condições do contrato (honorários, vencimento, reajuste, mora, vigência, aviso prévio e foro)</label>
+    <div class="campo so-aditivo"><label for="ad_venc">Dia de vencimento dos honorários</label><input type="number" id="ad_venc" min="1" max="31" value="10"></div>
+    <div class="campo so-aditivo"><label for="ad_aviso">Aviso prévio para rescisão (dias)</label><input type="number" id="ad_aviso" min="1" value="60"></div>
+    <div class="campo so-aditivo"><label for="ad_mora">Mora prevista no contrato</label><input type="text" id="ad_mora" value="multa de 2% (dois por cento) e juros de 1% (um por cento) ao mês"></div>
+    <label class="check so-aditivo"><input type="checkbox" id="ad_recap_ipca" checked> O contrato prevê reajuste anual pelo IPCA/IBGE</label>
+    <label class="check so-aditivo"><input type="checkbox" id="ad_recap_13" checked> O contrato prevê honorário de encerramento do exercício (13º) em dezembro</label>
+    <div class="campo so-aditivo"><label for="ad_retif">Retificações de erros do contrato (uma por linha, opcional)</label><textarea id="ad_retif" rows="3"></textarea></div>
     <label class="check so-aditivo"><input type="checkbox" id="ad_carta" checked> Incluir a entrega da Carta de Responsabilidade do período abaixo</label>
     <div class="grupo-titulo so-per">Período-base da Carta de Responsabilidade</div>
     <div class="campo so-per"><label for="ca_ini">Início do período-base</label><input type="date" id="ca_ini" value="2026-01-01"></div>
@@ -37628,9 +37637,14 @@ function montarAditivo(){
     if(marcado("ad_valor")) o.push("alterar o valor dos honorários mensais");
     if(marcado("ad_reforma")) o.push("prever a revisão dos honorários em razão da Reforma Tributária");
     if(marcado("ad_resc")) o.push("registrar a continuidade do contrato");
+    if(marcado("ad_obj")) o.push("atualizar o escopo dos serviços para a Reforma Tributária");
+    if(marcado("ad_ibs")) o.push("tratar da opção pelo regime regular do IBS e da CBS");
+    if(val("ad_retif").value.trim()) o.push("retificar erros materiais");
+    if(marcado("ad_recap")) o.push("recapitular as condições do contrato");
     if(!o.length) return "registrar as alterações abaixo";
     return o.length === 1 ? o[0] : o.slice(0, -1).join(", ") + " e " + o[o.length - 1];
   })();
+  const vm = id => { const r = valorEstrito(val(id).value); return (r.vazio || r.invalido) ? val(id).value : fmtMoeda(r.n) + " (" + extensoReais(r.n) + ")"; };
   const b = [];
   b.push({k:"titulo", segs:[SEG("TERMO ADITIVO AO CONTRATO DE PRESTAÇÃO DE", true), {t:"SERVIÇOS DE ASSESSORIA CONTÁBIL", b:true, e:false, quebra:true}]});
   b.push(P(SEG("CONTRATADA: ", true), SEG(ESCRITORIO.razao + ", CNPJ nº " + ESCRITORIO.cnpj + ", com sede em " + ESCRITORIO.endereco + ", representada por " + ESCRITORIO.rep + ", Contadora registrada no CRC/SC sob o nº " + ESCRITORIO.crc + ", CPF nº " + ESCRITORIO.cpf + ".")));
@@ -37639,26 +37653,15 @@ function montarAditivo(){
   b[b.length-1].extra = true;
   b.push(P(SEG("As partes celebraram, em "), V(dataCurta(val("ad_data").value)), SEG(", contrato de prestação de serviços de assessoria contábil, e resolvem aditá-lo para " + objetivos + ", nos termos abaixo.")));
   let n = 1;
-  if(cfc){
-    b.push(H("CLÁUSULA PRIMEIRA - DO OBJETO"));
-    b.push(P("1.1. Ficam acrescidas ao contrato, sob o título “Das obrigações legais e profissionais”, as seguintes disposições, que passam a integrá-lo:"));
-    textosLegais(art).forEach((segs, i) => b.push(I(SEG(String.fromCharCode(97 + i) + ") "), ...segs)));
-    n = 2;
-  }
-  const ORD = ["PRIMEIRA","SEGUNDA","TERCEIRA","QUARTA","QUINTA","SEXTA","SÉTIMA","OITAVA"];
-  if(mei){
-    b.push(H("CLÁUSULA " + ORD[n-1] + " - DO LIMITE DE FATURAMENTO E DAS ORIENTAÇÕES AO MEI"));
-    textosMEIAditivo().forEach((t, i) => b.push(P(n + "." + (i + 1) + ". " + t)));
-    n++;
-  }
+  const ORD = ["PRIMEIRA","SEGUNDA","TERCEIRA","QUARTA","QUINTA","SEXTA","SÉTIMA","OITAVA","NONA","DÉCIMA","DÉCIMA PRIMEIRA","DÉCIMA SEGUNDA","DÉCIMA TERCEIRA","DÉCIMA QUARTA"];
   if(marcado("ad_resc")){
     b.push(H("CLÁUSULA " + ORD[n-1] + " - DA CONTINUIDADE DO CONTRATO"));
-    b.push(P(SEG(n + ".1. As partes declaram que o contrato permanece vigente por prazo indeterminado e que os termos de rescisão elaborados para as datas de "), V(val("ad_resc_txt").value), SEG(" não produzem efeitos.")));
-    b.push(P(n + ".2. Ficam sem efeito as obrigações de pagamento previstas nesses termos, mantidas as demais obrigações do contrato e da proposta que o originou."));
+    b.push(P(n + ".1. As partes declaram que o contrato permanece vigente por prazo indeterminado, retomada a sua execução normal, e que qualquer aviso prévio ou comunicação de rescisão enviada anteriormente por qualquer das partes, inclusive por mensagem, fica sem efeito e deve ser tida como não realizada."));
+    const dtResc = val("ad_resc_txt").value.trim();
+    b.push(P(SEG(n + ".2. Eventuais minutas de termo de rescisão elaboradas" + (dtResc ? " para as datas de " : ""), false), ...(dtResc ? [V(dtResc)] : []), SEG(" e não assinadas não produzem efeitos, e ficam sem efeito as obrigações de pagamento nelas previstas, mantidas as demais obrigações do contrato e da proposta que o originou.")));
     n++;
   }
   if(marcado("ad_valor")){
-    const vm = id => { const r = valorEstrito(val(id).value); return (r.vazio || r.invalido) ? val(id).value : fmtMoeda(r.n) + " (" + extensoReais(r.n) + ")"; };
     b.push(H("CLÁUSULA " + ORD[n-1] + " - DOS HONORÁRIOS"));
     b.push(P(SEG(n + ".1. Os honorários mensais com vencimento a partir de "), V(dataCurta(val("ad_valor_desde").value)), SEG(" passam de "), V(vm("ad_valor_ant")), SEG(" para "), V(vm("ad_valor_novo")), SEG(".")));
     b.push(P(n + ".2. Os honorários com vencimento anterior a essa data permanecem no valor anterior."));
@@ -37671,6 +37674,33 @@ function montarAditivo(){
     b.push(H("CLÁUSULA " + ORD[n-1] + " - DA REVISÃO DOS HONORÁRIOS EM RAZÃO DA REFORMA TRIBUTÁRIA"));
     b.push(P(n + ".1. Em razão da Reforma Tributária (Emenda Constitucional nº 132/2023 e Lei Complementar nº 214/2025), havendo aumento relevante e comprovado do volume de trabalho decorrente da implantação da CBS e do IBS (novas obrigações acessórias, apuração e conciliação), a CONTRATADA poderá propor a revisão dos honorários, mediante comunicação escrita com 30 (trinta) dias de antecedência."));
     b.push(P(n + ".2. A revisão será ajustada de comum acordo, por termo aditivo. Não havendo acordo, qualquer das partes poderá rescindir o contrato, nos termos da cláusula de vigência e rescisão."));
+    n++;
+  }
+  if(marcado("ad_obj")){
+    b.push(H("CLÁUSULA " + ORD[n-1] + " - DA ATUALIZAÇÃO DO ESCOPO PARA 2027"));
+    b.push(P(n + ".1. O item de serviços fiscais do contrato passa a abranger a apuração de tributos federais, estaduais e municipais, incluindo ICMS, IPI, ISS, PIS, COFINS e, conforme o cronograma da reforma tributária, CBS, IBS e os demais tributos que venham a substituí-los, bem como as obrigações acessórias correspondentes (SPED, GIA, etc.)."));
+    b.push(P(n + ".2. Quando " + (art === "a" ? "a CONTRATANTE" : "o CONTRATANTE") + " for optante pelo Simples Nacional, a apuração observará as regras do Comitê Gestor do Simples Nacional para a inclusão da CBS e do IBS. A DEFIS deixa de ser obrigação separada, e as informações anuais passam a ser prestadas no PGDAS-D, nos prazos da legislação, ficando a declaração referente ao ano-calendário de 2026 sujeita ao prazo fixado pelas normas vigentes."));
+    b.push(P(n + ".3. " + CT + " emitirá os documentos fiscais no padrão exigido pela legislação, inclusive a NFS-e de padrão nacional, quando obrigatória, com os campos de IBS e CBS corretamente preenchidos, e responde pelas informações neles contidas."));
+    b.push(P(n + ".4. " + CT + " informará à CONTRATADA, com a documentação de suporte, as receitas de vendas ou de serviços prestados a órgãos públicos, que devem ser identificadas de forma específica nas declarações."));
+    n++;
+  }
+  if(marcado("ad_ibs")){
+    b.push(H("CLÁUSULA " + ORD[n-1] + " - DA OPÇÃO PELO REGIME REGULAR DO IBS E DA CBS"));
+    b.push(P(n + ".1. Os optantes pelo Simples Nacional poderão recolher o IBS e a CBS dentro do DAS ou pelo regime regular, fora do DAS (Simples Nacional híbrido), conforme as resoluções do Comitê Gestor do Simples Nacional."));
+    b.push(P(n + ".2. A CONTRATADA orientará " + (art === "a" ? "a CONTRATANTE" : "o CONTRATANTE") + " sobre os prazos de opção e de cancelamento fixados pela legislação (em 2027, a janela para efeitos de julho a dezembro vai de 1º a 31 de março, salvo alteração pelo Comitê Gestor) e sobre as consequências básicas de cada escolha."));
+    b.push(P(n + ".3. A escolha é de responsabilidade exclusiva " + (art === "a" ? "da CONTRATANTE" : "do CONTRATANTE") + " e deverá ser comunicada por escrito à CONTRATADA com antecedência mínima de 10 (dez) dias do fim do prazo. Não havendo comunicação, a CONTRATADA manterá o regime em vigor, sem responsabilidade por eventual vantagem não obtida."));
+    b.push(P(n + ".4. Estudos comparativos detalhados, simulações adicionais e planejamento tributário não integram os honorários mensais e serão cobrados à parte, mediante orçamento prévio."));
+    n++;
+  }
+  if(cfc){
+    b.push(H("CLÁUSULA " + ORD[n-1] + " - " + (n === 1 ? "DO OBJETO" : "DAS OBRIGAÇÕES LEGAIS E PROFISSIONAIS")));
+    b.push(P(n + ".1. Ficam acrescidas ao contrato, sob o título “Das obrigações legais e profissionais”, as seguintes disposições, que passam a integrá-lo:"));
+    textosLegais(art).forEach((segs, i) => b.push(I(SEG(String.fromCharCode(97 + i) + ") "), ...segs)));
+    n++;
+  }
+  if(mei){
+    b.push(H("CLÁUSULA " + ORD[n-1] + " - DO LIMITE DE FATURAMENTO E DAS ORIENTAÇÕES AO MEI"));
+    textosMEIAditivo().forEach((t, i) => b.push(P(n + "." + (i + 1) + ". " + t)));
     n++;
   }
   if(marcado("ad_reaj")){
@@ -37691,6 +37721,28 @@ function montarAditivo(){
   if(marcado("ad_carta")){
     b.push(H("CLÁUSULA " + ORD[n-1] + " - DA CARTA DE RESPONSABILIDADE"));
     b.push(P(SEG(n + ".1. " + CT + " entregará à CONTRATADA, junto com a assinatura deste termo, a Carta de Responsabilidade da Administração referente ao período-base de "), V(dataCurta(val("ca_ini").value)), SEG(" a "), V(dataCurta(val("ca_fim").value)), SEG(".")));
+    n++;
+  }
+  const retifs = val("ad_retif").value.split("\n").map(x => x.trim()).filter(Boolean);
+  if(retifs.length){
+    b.push(H("CLÁUSULA " + ORD[n-1] + " - DAS RETIFICAÇÕES"));
+    b.push(P(n + ".1. Ficam retificados os seguintes pontos do contrato, por erro material:"));
+    retifs.forEach((t, i) => b.push(I(SEG(String.fromCharCode(97 + i) + ") "), SEG(t))));
+    n++;
+  }
+  if(marcado("ad_recap")){
+    b.push(H("CLÁUSULA " + ORD[n-1] + " - DA RECAPITULAÇÃO DAS CONDIÇÕES DO CONTRATO"));
+    b.push(P(n + ".1. Para fins de consolidação, e sem novação, permanecem em vigor as seguintes condições do contrato, com as alterações deste termo:"));
+    const rc = [];
+    rc.push([SEG("Honorários: "), V(marcado("ad_valor") ? vm("ad_valor_ant") + " até os vencimentos anteriores a " + dataCurta(val("ad_valor_desde").value) + " e " + vm("ad_valor_novo") + " a partir dessa data" : vm("ad_valor_ant")), SEG(", vencíveis todo dia "), V(val("ad_venc").value), SEG(";")]);
+    if(marcado("ad_recap_ipca")) rc.push([SEG("Reajuste: anual, pelo índice IPCA/IBGE;")]);
+    rc.push([SEG("Mora: "), V(val("ad_mora").value), SEG(", além da atualização monetária;")]);
+    if(marcado("ad_recap_13")) rc.push([SEG("Honorário de encerramento do exercício: devido em dezembro de cada ano, equivalente a uma mensalidade" + (marcado("ad_valor_13") ? ", calculada pelo novo valor a partir do exercício de 2027" : "") + ";")]);
+    rc.push([SEG("Vigência: prazo indeterminado, a partir da data do contrato ("), V(dataCurta(val("ad_data").value)), SEG(");")]);
+    rc.push([SEG("Rescisão: a qualquer tempo, por escrito, com aviso prévio de "), V(val("ad_aviso").value + " (" + extenso(parseInt(val("ad_aviso").value, 10) || 0) + ")"), SEG(" dias;")]);
+    rc.push([SEG("Inadimplência: a falta de pagamento por mais de 30 (trinta) dias faculta à CONTRATADA a suspensão dos serviços e a rescisão imediata;")]);
+    rc.push([SEG("Foro: Comarca de "), V(val("cidade").value.toUpperCase()), SEG("/SC.")]);
+    rc.forEach((segs, i) => b.push(I(SEG(String.fromCharCode(97 + i) + ") "), ...segs)));
     n++;
   }
   b.push(H("CLÁUSULA " + ORD[n-1] + " - DA RATIFICAÇÃO E DA ASSINATURA"));
@@ -38100,7 +38152,7 @@ function ajustarCampos(){
 }
 
 ["essencial","profissional","premium"].forEach(id => val("pl_valor_"+id).addEventListener("input", () => { aplicarPlano(); }));
-document.querySelectorAll("input").forEach(el => {
+document.querySelectorAll("input, textarea").forEach(el => {
   el.addEventListener("input", render);
   el.addEventListener("change", render);
 });
