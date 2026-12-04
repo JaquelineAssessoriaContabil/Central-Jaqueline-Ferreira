@@ -36911,7 +36911,7 @@ function escTrab(comp){
     : " O valor mensal contratado contempla exclusivamente o processamento da folha de pró-labore dos sócios. A contratação de empregados, admissões, processamento de folhas de pagamento de funcionários, rescisões, férias, afastamentos e demais serviços relacionados à gestão trabalhista não estão incluídos nos honorários mensais e serão executados mediante solicitação, orçamento prévio e aprovação da CONTRATANTE.";
   const adm = document.getElementById("c_esc_adm").value === "inc", resc = document.getElementById("c_esc_resc").value === "inc";
   const inc = (adm && resc) ? "admissões, rescisões" : adm ? "admissões" : resc ? "rescisões" : "";
-  return " Processamento da folha de pagamento de até " + nf + " (" + extenso(nf) + ") funcionários" + (npl ? " e de " + npl + " (" + extenso(npl) + ") pró-labores" : "") + ", com encargos sociais (FGTS, INSS)" + (inc ? ", " + inc : "") + (comp ? " e eSocial. Funcionários excedentes e folhas adicionais: à parte, mediante orçamento e aceite." : " e eSocial, nos limites do item 1.5.");
+  return " Processamento da folha de pagamento de até " + nf + " (" + extenso(nf) + ") funcionários" + (npl ? " e de " + npl + " (" + extenso(npl) + ") pró-labores" : "") + ", com encargos sociais (FGTS, INSS)" + (inc ? ", " + inc : "") + (comp ? " e eSocial. Funcionários excedentes e folhas adicionais: à parte, mediante orçamento e aceite." : " e eSocial, nos limites aqui previstos." + (adm && resc ? "" : " " + (!adm && !resc ? "As admissões e as rescisões" : !adm ? "As admissões" : "As rescisões") + " são cobradas à parte."));
 }
 
 function montarProposta(){
@@ -37873,18 +37873,8 @@ function montarBlocos(){
 
   if(marcado("c_esc")){
     const nf = parseInt(document.getElementById("c_esc_func").value, 10) || 0;
-    const npl = parseInt(document.getElementById("c_esc_prolab_n").value, 10) || 0;
-    const ad = document.getElementById("c_esc_adm").value === "inc" ? "incluídas no valor mensal" : "cobradas à parte";
-    const rs = document.getElementById("c_esc_resc").value === "inc" ? "incluídas no valor mensal" : "cobradas à parte";
     const fa = String(document.getElementById("c_esc_fadic").value || "").trim();
-    const plTxt = npl ? npl + " (" + extenso(npl) + ") " + (npl === 1 ? "pró-labore" : "pró-labores") : "pró-labore dos sócios";
-    if(nf === 0){
-      b.push(P("1.5. Escopo trabalhista: o valor mensal contempla exclusivamente o processamento d" + (npl ? "e " : "o ") + plTxt + ", não havendo funcionários incluídos."));
-      b.push(P("1.6. Serão cobrados à parte, mediante orçamento prévio: a contratação de funcionários, com as respectivas admissões, folhas de pagamento e rescisões; " + (fa ? fa + "; " : "") + "e quaisquer serviços extraordinários, assim entendidos aqueles não previstos nesta cláusula."));
-    } else {
-      b.push(P("1.5. Escopo trabalhista: o valor mensal contempla o processamento da folha de pagamento de até " + nf + " (" + extenso(nf) + ") funcionários" + (marcado("c_esc_prolab") ? ", além d" + (npl ? "e " : "o ") + plTxt : "") + ". " + (ad === rs ? "As admissões e as rescisões ficam " + ad : "As admissões ficam " + ad + " e as rescisões ficam " + rs) + "."));
-      b.push(P("1.6. Serão cobrados à parte, mediante orçamento prévio: " + (fa ? fa + "; " : "") + "funcionários que excedam o limite do item 1.5, folhas adicionais e quaisquer serviços extraordinários, assim entendidos aqueles não previstos nesta cláusula."));
-    }
+    b.push(P("1.5. Serão cobrados à parte, mediante orçamento prévio e aceite da CONTRATANTE: " + (fa ? fa + "; " : "") + (nf > 0 ? "funcionários que excedam o limite do item 1.3, folhas adicionais e " : "") + "quaisquer serviços extraordinários, assim entendidos aqueles não previstos nesta cláusula."));
   }
   b.push(H("CLÁUSULA SEGUNDA - DAS OBRIGAÇÕES E PRAZOS"));
   b.push(P("2.1. A CONTRATANTE obriga-se a fornecer toda a documentação (notas, extratos, comprovantes) até o 5º dia útil do mês subsequente ao fato gerador."));
