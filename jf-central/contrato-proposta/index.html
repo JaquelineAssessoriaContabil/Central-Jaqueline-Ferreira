@@ -317,6 +317,7 @@
     <div class="campo so-geral"><label for="c_subst_data">Data do contrato anterior</label><input type="date" id="c_subst_data"></div>
     <label class="check so-geral"><input type="checkbox" id="c_esc"> Detalhar escopo trabalhista (itens 1.5 e 1.6)</label>
     <div class="campo so-geral"><label for="c_esc_func">Funcionários incluídos no valor mensal</label><input type="number" id="c_esc_func" min="0" value="0"></div>
+    <div class="campo so-geral"><label for="c_esc_prolab_n">Nº de pró-labores incluídos (opcional)</label><input type="number" id="c_esc_prolab_n" min="0" value=""></div>
     <div class="campo so-geral"><label for="c_esc_adm">Admissões</label><select id="c_esc_adm"><option value="inc">Incluídas</option><option value="ap">Cobradas à parte</option></select></div>
     <div class="campo so-geral"><label for="c_esc_resc">Rescisões</label><select id="c_esc_resc"><option value="inc">Incluídas</option><option value="ap">Cobradas à parte</option></select></div>
     <label class="check so-geral"><input type="checkbox" id="c_esc_prolab" checked> Pró-labore incluído</label>
@@ -37859,12 +37860,19 @@ function montarBlocos(){
   if(servicos.length) b.push(...servicos); else b.push(P(SEG("(nenhum serviço selecionado)")));
 
   if(marcado("c_esc")){
-    const ef = String(document.getElementById("c_esc_func").value || "").trim();
+    const nf = parseInt(document.getElementById("c_esc_func").value, 10) || 0;
+    const npl = parseInt(document.getElementById("c_esc_prolab_n").value, 10) || 0;
     const ad = document.getElementById("c_esc_adm").value === "inc" ? "incluídas no valor mensal" : "cobradas à parte";
     const rs = document.getElementById("c_esc_resc").value === "inc" ? "incluídas no valor mensal" : "cobradas à parte";
     const fa = String(document.getElementById("c_esc_fadic").value || "").trim();
-    b.push(P("1.5. Escopo trabalhista: o valor mensal contempla o processamento da folha de pagamento de até " + ef + " (" + (parseInt(ef,10) ? extenso(parseInt(ef,10)) : "") + ") funcionário(s)" + (marcado("c_esc_prolab") ? ", além do pró-labore dos sócios" : "") + ". As admissões ficam " + ad + " e as rescisões ficam " + rs + "."));
-    b.push(P("1.6. Serão cobrados à parte, mediante orçamento prévio: " + (fa ? fa + "; " : "") + "folhas adicionais ou funcionários que excedam o limite do item 1.5; e quaisquer serviços extraordinários, assim entendidos aqueles não previstos nesta cláusula."));
+    const plTxt = npl ? npl + " (" + extenso(npl) + ") " + (npl === 1 ? "pró-labore" : "pró-labores") : "pró-labore dos sócios";
+    if(nf === 0){
+      b.push(P("1.5. Escopo trabalhista: o valor mensal contempla exclusivamente o processamento d" + (npl ? "e " : "o ") + plTxt + ", não havendo funcionários incluídos."));
+      b.push(P("1.6. Serão cobrados à parte, mediante orçamento prévio: a contratação de funcionários, com as respectivas admissões, folhas de pagamento e rescisões; " + (fa ? fa + "; " : "") + "e quaisquer serviços extraordinários, assim entendidos aqueles não previstos nesta cláusula."));
+    } else {
+      b.push(P("1.5. Escopo trabalhista: o valor mensal contempla o processamento da folha de pagamento de até " + nf + " (" + extenso(nf) + ") funcionários" + (marcado("c_esc_prolab") ? ", além d" + (npl ? "e " : "o ") + plTxt : "") + ". " + (ad === rs ? "As admissões e as rescisões ficam " + ad : "As admissões ficam " + ad + " e as rescisões ficam " + rs) + "."));
+      b.push(P("1.6. Serão cobrados à parte, mediante orçamento prévio: " + (fa ? fa + "; " : "") + "funcionários que excedam o limite do item 1.5, folhas adicionais e quaisquer serviços extraordinários, assim entendidos aqueles não previstos nesta cláusula."));
+    }
   }
   b.push(H("CLÁUSULA SEGUNDA - DAS OBRIGAÇÕES E PRAZOS"));
   b.push(P("2.1. A CONTRATANTE obriga-se a fornecer toda a documentação (notas, extratos, comprovantes) até o 5º dia útil do mês subsequente ao fato gerador."));
@@ -37952,7 +37960,7 @@ function montarBlocos(){
 
   b.push(P(marcado("sem_test") ? "E, para firmeza e como prova de assim haverem contratado, firmam este instrumento particular, impresso em duas vias de igual teor e forma, a tudo presentes." : "E, para firmeza e como prova de assim haverem contratado, firmam este instrumento particular, impresso em duas vias de igual teor e forma, assinado pelas partes contratantes e pelas testemunhas abaixo, a tudo presentes."));
   b.push(P(V(val("cidade").value.toUpperCase()), SEG(", "), V(assinatura), SEG(".")));
-  for(let q = Math.max(0, b.length - 4); q < b.length; q++) b[q].keep = true;
+  for(let q = Math.max(0, b.length - 2); q < b.length; q++) b[q].keep = true;
   b.push({k:"assin", cont: cNome, contCnpj: val("c_cnpj").value.trim(), cnpjCont: ESCRITORIO.cnpj, t1: val("t1").value.trim(), t2: val("t2").value.trim(), semTest: marcado("sem_test")});
   if(marcado("c_propjunto")){
     const prop = montarProposta();
