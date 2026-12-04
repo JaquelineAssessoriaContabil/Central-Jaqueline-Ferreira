@@ -36806,9 +36806,9 @@ function propostaMEIcomp(cam){
     servicosMEI(I, "1").forEach(x => b.push(x));
   }
   b.push(H("2. HONORÁRIOS"));
-  if(cam) b.push(P(SEG("2.1. Mensalidade: "), B(comRS(val("valor").value)), SEG(", vencível todo dia "), V(val("venc").value), SEG(", a partir de "), V(val("cam_inicio").value), SEG(".")));
+  if(cam){ b.push(P(SEG("2.1. Orientação inicial e formalização: "), B(comRS(val("cam_abertura").value || "R$ 300,00")), SEG(" (valor único). A abertura do MEI é gratuita, sem cobrança de honorários pela abertura em si."))); b.push(P(SEG("2.2. Mensalidade: "), B(comRS(val("valor").value)), SEG(" pelo acompanhamento contábil contratado, vencível todo dia "), V(val("venc").value), SEG(", a partir de "), V(val("cam_inicio").value), SEG("."))); }
   else b.push(P(SEG("2.1. Mensalidade (plano " + planoMEI().nome + "): "), B(comRS(val("valor").value)), SEG(", vencível todo dia "), V(val("venc").value), SEG(".")));
-  b.push(P("2.2. Reajuste anual pelo IPCA/IBGE, a cada período mínimo de 12 meses, tendo como data-base o aniversário do início efetivo dos serviços."));
+  b.push(P((cam ? "2.3" : "2.2") + ". Reajuste anual pelo IPCA/IBGE, a cada período mínimo de 12 meses, tendo como data-base o aniversário do início efetivo dos serviços."));
   b.push(H("3. INÍCIO DOS SERVIÇOS"));
   b.push(P(SEG("Data de início da prestação dos serviços: "), V(dataCurta(val("inicio").value)), SEG(" (serviços em andamento; esta proposta consolida as condições).")));
   b.push(H("4. CONDIÇÕES GERAIS"));
@@ -37310,7 +37310,7 @@ function montarContratoCam(){
   b.push(H("CLÁUSULA PRIMEIRA - DO OBJETO"));
   b.push(P("1.1. O presente contrato tem por objeto a prestação de serviços de assessoria para abertura e acompanhamento mensal do MEI Caminhoneiro, condicionada à confirmação dos requisitos legais para o enquadramento."));
   b.push(P("1.2. Os serviços serão prestados conforme o escopo deste contrato, não abrangendo atividades não expressamente previstas. Os serviços contratados são:"));
-  b.push(I("a) ", "abertura do MEI Caminhoneiro: orientação inicial, análise das informações, solicitação de formalização e orientações sobre as obrigações do MEI;"));
+  b.push(I("a) ", "orientação inicial e formalização: suporte e orientações para o início das atividades e a formalização do MEI Caminhoneiro, com análise das informações, solicitação de formalização e orientações sobre as obrigações do MEI;"));
   b.push(I("b) ", "emissão e disponibilização mensal da guia DAS;"));
   b.push(I("c) ", "acompanhamento das obrigações periódicas abrangidas pelo regime;"));
   b.push(I("d) ", "controle mensal do faturamento informado pelo CONTRATANTE e acompanhamento do limite anual de faturamento;"));
@@ -37345,7 +37345,7 @@ function montarContratoCam(){
   b.push(P("4.5. Cumprir as exigências legais para o transporte rodoviário de cargas, incluindo registros, licenças e autorizações aplicáveis à sua operação."));
 
   b.push(H("CLÁUSULA QUINTA - DOS HONORÁRIOS"));
-  b.push(P(SEG("5.1. Pela abertura do MEI Caminhoneiro, o CONTRATANTE pagará honorários no valor de "), B(abertura), SEG(".")));
+  b.push(P(SEG("5.1. Pela orientação inicial e formalização, o CONTRATANTE pagará honorários no valor de "), B(abertura), SEG(" (valor único). A abertura do MEI em si é procedimento gratuito, sem cobrança de honorários pela abertura propriamente dita.")));
   b.push(P(SEG("5.2. Pelo acompanhamento mensal, o CONTRATANTE pagará "), B(comRS(val("valor").value)), SEG(" por mês, a partir de "), V(val("cam_inicio").value), SEG(", vencível todo dia "), V(val("venc").value), SEG(".")));
   b.push(P("5.3. Os honorários serão reajustados anualmente, a cada período mínimo de 12 (doze) meses, pela variação acumulada do IPCA/IBGE, considerando como data-base o aniversário do início efetivo da prestação dos serviços."));
   b.push(P("5.4. Mora: o não pagamento na data do vencimento sujeitará o CONTRATANTE à multa moratória de 2% (dois por cento) sobre o valor devido, acrescida de juros de mora de 1% (um por cento) ao mês, calculados pro rata die, além da atualização monetária pelo índice previsto no item 5.3."));
