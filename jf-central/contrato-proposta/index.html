@@ -297,7 +297,7 @@
     <div class="so-mei">
     <div class="campo"><label>Preço e notas por plano (ajuste aqui se mudar)</label>
       <div class="linha-plano cab"><span></span><span>Mensalidade</span><span>Notas/mês</span></div>
-      <div class="linha-plano"><span>Essencial</span><input type="text" id="pl_valor_essencial" value="R$ 127,00"><input type="number" id="pl_notas_essencial" min="0" value="5"></div>
+      <div class="linha-plano"><span>Essencial</span><input type="text" id="pl_valor_essencial" value="R$ 147,00"><input type="number" id="pl_notas_essencial" min="0" value="5"></div>
       <div class="linha-plano"><span>Profissional</span><input type="text" id="pl_valor_profissional" value="R$ 167,00"><input type="number" id="pl_notas_profissional" min="0" value="15"></div>
       <div class="linha-plano"><span>Premium</span><input type="text" id="pl_valor_premium" value="R$ 247,00"><input type="number" id="pl_notas_premium" min="0" value="30"></div>
     </div>
@@ -379,7 +379,7 @@
     <div class="grupo-titulo">Papel</div>
     <label class="check"><input type="checkbox" id="timb" checked> Mostrar o timbrado na prévia e no Word (desmarque se for imprimir em papel timbrado já impresso)</label>
     <div class="campo so-nr"><label for="inicio">Início da vigência</label><input type="date" id="inicio"></div>
-    <div class="campo so-contrato"><label for="aviso_dias">Aviso prévio para rescisão (dias) — cláusula 6.2</label><input type="number" id="aviso_dias" min="1" value="30"></div>
+    <div class="campo so-contrato"><label for="aviso_dias">Aviso prévio para rescisão (dias) — editável, cláusula de rescisão</label><input type="number" id="aviso_dias" min="1" value="30"></div>
     <div class="campo so-contrato"><label for="atraso_dias">Dias de atraso para suspensão (dias) — cláusula 6.3</label><input type="number" id="atraso_dias" min="1" value="30"></div>
     <div class="campo so-contrato"><label for="inc_dias">Prazo para avisar o cliente de incidente de segurança (dias úteis) — cláusula de sistemas de terceiros (LGPD)</label><input type="number" id="inc_dias" min="1" value="2"></div>
     <div class="campo so-proposta"><label for="validade">Validade da proposta (dias)</label><input type="number" id="validade" min="1" value="15"></div>
@@ -36720,7 +36720,7 @@ Object.entries(MASCARAS).forEach(([id, fn]) => {
 
 /* ----- textos simples para MEI ----- */
 const PLANOS_BASE = {
-  essencial:    {nome:"Essencial",    valorPadrao:"R$ 127,00",  notasPadrao:5,  desc:n=>`Conformidade básica. Inclui guia DAS mensal, DASN-SIMEI, até ${n} notas fiscais de saída por mês, até 15 notas de compra importadas por mês (envio manual pelo CLIENTE), dúvidas pontuais via WhatsApp (prazo de até 24 horas) e relatório anual de faturamento.`},
+  essencial:    {nome:"Essencial",    valorPadrao:"R$ 147,00",  notasPadrao:5,  desc:n=>`Conformidade básica. Inclui guia DAS mensal, DASN-SIMEI, até ${n} notas fiscais de saída por mês, até 15 notas de compra importadas por mês (envio manual pelo CLIENTE), dúvidas pontuais via WhatsApp (prazo de até 24 horas) e relatório anual de faturamento.`},
   profissional: {nome:"Profissional", valorPadrao:"R$ 167,00", notasPadrao:15, desc:n=>`Automação e agilidade. Inclui guia DAS mensal, DASN-SIMEI, até ${n} notas fiscais de saída por mês, busca automática de notas de compra via Certificado A1 (até 50 notas importadas por mês), suporte diário via WhatsApp (resposta no mesmo dia), alerta de limite do MEI e cálculo de lucro isento para o IRPF.`},
   premium:      {nome:"Premium",      valorPadrao:"R$ 247,00", notasPadrao:30, desc:n=>`Gestão estratégica completa. Inclui guia DAS mensal, DASN-SIMEI, até ${n} notas fiscais de saída por mês, busca automática de notas de compra via Certificado A1 (até 100 notas importadas por mês), atendimento VIP prioritário, balancete mensal (entradas x saídas) e reunião trimestral de planejamento.`}
 };
