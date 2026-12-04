@@ -36902,6 +36902,18 @@ function montarPropostaMEI(){
   return b;
 }
 
+function escTrab(comp){
+  if(!marcado("c_esc")) return null;
+  const nf = parseInt(document.getElementById("c_esc_func").value, 10) || 0;
+  const npl = parseInt(document.getElementById("c_esc_prolab_n").value, 10) || 0;
+  if(nf === 0) return comp
+    ? " Somente o processamento do pró-labore dos sócios. Empregados, admissões, folhas, rescisões e demais serviços trabalhistas: à parte, mediante orçamento e aceite."
+    : " O valor mensal contratado contempla exclusivamente o processamento da folha de pró-labore dos sócios. A contratação de empregados, admissões, processamento de folhas de pagamento de funcionários, rescisões, férias, afastamentos e demais serviços relacionados à gestão trabalhista não estão incluídos nos honorários mensais e serão executados mediante solicitação, orçamento prévio e aprovação da CONTRATANTE.";
+  const adm = document.getElementById("c_esc_adm").value === "inc", resc = document.getElementById("c_esc_resc").value === "inc";
+  const inc = (adm && resc) ? "admissões, rescisões" : adm ? "admissões" : resc ? "rescisões" : "";
+  return " Processamento da folha de pagamento de até " + nf + " (" + extenso(nf) + ") funcionários" + (npl ? " e de " + npl + " (" + extenso(npl) + ") pró-labores" : "") + ", com encargos sociais (FGTS, INSS)" + (inc ? ", " + inc : "") + " e eSocial, nos limites do item 1.5.";
+}
+
 function montarProposta(){
   const inicio = dataCurta(val("inicio").value);
   const emissao = dataLonga(val("data_ass").value);
@@ -36922,7 +36934,7 @@ function montarProposta(){
   const comp = marcado("c_propjunto");
   if(marcado("s_contabil")) servicos.push(I("1.1. ", SEG("Contábil:", true), comp ? " Escrituração, balancetes e balanço anual." : " Escrituração, balancetes e balanço anual conforme Normas Brasileiras de Contabilidade."));
   if(marcado("s_fiscal"))   servicos.push(I("1.2. ", SEG("Fiscal:", true), comp ? " Apuração de tributos (inclusive CBS e IBS, conforme o cronograma da reforma tributária), livros fiscais e obrigações acessórias." : " Apuração de tributos federais, estaduais e municipais, incluindo ICMS, IPI, ISS, PIS, COFINS e, conforme o cronograma da reforma tributária, CBS, IBS e os demais tributos que venham a substituí-los; escrituração de livros fiscais e entrega de obrigações acessórias (SPED, GIA, etc.)."));
-  if(marcado("s_trab"))     servicos.push(I("1.3. ", SEG("Trabalhista:", true), comp ? " Folha de pagamento, encargos sociais, admissões, rescisões e eSocial." : " Processamento de folha de pagamento, encargos sociais (FGTS, INSS), admissões, rescisões e eSocial."));
+  if(marcado("s_trab"))     servicos.push(I("1.3. ", SEG("Trabalhista:", true), escTrab(comp) || (comp ? " Folha de pagamento, encargos sociais, admissões, rescisões e eSocial." : " Processamento de folha de pagamento, encargos sociais (FGTS, INSS), admissões, rescisões e eSocial.")));
   if(marcado("s_trib"))     servicos.push(I("1.4. ", SEG("Tributária:", true), " Orientação sobre IRPJ/CSLL (conforme regime tributário adotado)."));
   if(servicos.length) b.push(...servicos); else b.push(P(SEG("(nenhum serviço selecionado)")));
 
@@ -37855,7 +37867,7 @@ function montarBlocos(){
   const servicos = [];
   if(marcado("s_contabil")) servicos.push(I("1.1. ", SEG("Contábil:", true), " Escrituração, balancetes e balanço anual conforme Normas Brasileiras de Contabilidade."));
   if(marcado("s_fiscal"))   servicos.push(I("1.2. ", SEG("Fiscal:", true), " Apuração de tributos federais, estaduais e municipais, incluindo ICMS, IPI, ISS, PIS, COFINS e, conforme o cronograma da reforma tributária, CBS, IBS e os demais tributos que venham a substituí-los; escrituração de livros fiscais e entrega de obrigações acessórias (SPED, GIA, etc.)."));
-  if(marcado("s_trab"))     servicos.push(I("1.3. ", SEG("Trabalhista:", true), " Processamento de folha de pagamento, encargos sociais (FGTS, INSS), admissões, rescisões e eSocial."));
+  if(marcado("s_trab"))     servicos.push(I("1.3. ", SEG("Trabalhista:", true), escTrab(false) || " Processamento de folha de pagamento, encargos sociais (FGTS, INSS), admissões, rescisões e eSocial."));
   if(marcado("s_trib"))     servicos.push(I("1.4. ", SEG("Tributária:", true), " Orientação sobre IRPJ/CSLL (conforme regime tributário adotado)."));
   if(servicos.length) b.push(...servicos); else b.push(P(SEG("(nenhum serviço selecionado)")));
 
