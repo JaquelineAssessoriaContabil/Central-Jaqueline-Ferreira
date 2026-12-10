@@ -1313,6 +1313,18 @@ async function lerRecibo(){
    ['Base INSS','fcBInss',acharValor(txt,/base\s+(?:de\s+)?c[aá]lc\w*\.?\s+(?:de\s+)?INSS|sal[aá]rio\s+contribui\w+/i)],
    ['Base FGTS','fcBFgts',acharValor(txt,/base\s+(?:de\s+)?c[aá]lc\w*\.?\s+(?:de\s+)?FGTS/i)],
    ['Base IRRF','fcBIrrf',acharValor(txt,/base\s+(?:de\s+)?c[aá]lc\w*\.?\s+(?:de\s+)?(?:IRRF|IR\b)/i)]];
+  (function(){var sv=[],vs={};(txt.match(/\d{1,3}(?:\.\d{3})*,\d{2}/g)||[]).forEach(function(x){if(!vs[x]){vs[x]=1;sv.push({v:x,c:Math.round(parseFloat(x.replace(/\./g,'').replace(',','.'))*100)})}});
+    function ex(i){return R[i][2]}function fx(i,x,m){R[i][2]={v:x.v,ctx:m}}
+    var Vi=0,Di=3,Li=5,Ii=1,Ri=2,Fi=4,bF=ex(7),k,j;
+    function cc(i){return ex(i)?Math.round(parseFloat(ex(i).v.replace(/\./g,'').replace(',','.'))*100):null}
+    var incons=!(ex(Vi)&&ex(Di)&&ex(Li))||(cc(Vi)-cc(Di)!==cc(Li));
+    if(incons){var ok=null;sv.sort(function(a,b){return b.c-a.c});for(k=0;k<sv.length&&!ok;k++)for(j=0;j<sv.length&&!ok;j++){if(k===j)continue;var A1=sv[k],B1=sv[j],q=sv.filter(function(z){return z.c===A1.c-B1.c&&z.c>0&&z!==A1&&z!==B1})[0];if(q&&A1.c>B1.c&&B1.c>0&&A1.c>=q.c)ok=[A1,B1,q]}
+      if(ok&&ok[1].c>ok[2].c){var tmp=ok[1];ok[1]=ok[2];ok[2]=tmp}
+      if(ok){fx(Vi,ok[0],'deduzido pela conta: vencimentos − descontos = líquido');fx(Di,ok[1],'deduzido pela conta: vencimentos − descontos = líquido');fx(Li,ok[2],'deduzido pela conta: vencimentos − descontos = líquido')}}
+    if(!ex(Fi)&&bF){var fc=Math.round(parseFloat(bF.v.replace(/\./g,'').replace(',','.'))*8);var q2=sv.filter(function(z){return Math.abs(z.c-fc)<=1})[0];if(q2)fx(Fi,q2,'8% da base do FGTS ('+bF.v+')')}
+    if(!ex(Ii)&&ex(Di)){var dc=Math.round(parseFloat(ex(Di).v.replace(/\./g,'').replace(',','.'))*100),zi=sv.filter(function(z){return z.c===0}).length>0,ci=sv.filter(function(z){return z.c===dc&&z.v===ex(Di).v})[0];
+      if(ci&&zi){fx(Ii,ci,'deduzido: total de descontos com IRRF 0,00 no recibo');if(!ex(Ri))fx(Ri,{v:'0,00'},'IRRF 0,00 no recibo')}}
+  })();
   var ach=0,h='<h4 style="margin-top:10px">Confira o que foi lido</h4><div class="tablewrap"><table><thead><tr><th>Item</th><th style="text-align:right">Valor lido</th><th>Trecho do PDF</th></tr></thead><tbody>';
   R.forEach(function(r){if(r[2]){ach++;$(r[1]).value=r[2].v;h+='<tr><td>'+r[0]+'</td><td style="text-align:right">R$ '+esc(r[2].v)+'</td><td class="muted">'+esc(r[2].ctx.slice(0,110))+'</td></tr>'}else h+='<tr><td>'+r[0]+'</td><td style="text-align:right">não achei</td><td class="muted">digite à mão, se precisar</td></tr>'});
   var sol=[],vistos={};(txt.match(/\d{1,3}(?:\.\d{3})*,\d{2}/g)||[]).forEach(function(x){if(!vistos[x]&&sol.length<24){vistos[x]=1;sol.push(x)}});
