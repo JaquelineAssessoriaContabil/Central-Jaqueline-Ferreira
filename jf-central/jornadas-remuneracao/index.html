@@ -1065,6 +1065,7 @@ function folhaCalc(){
   h+='<p class="muted" style="font-size:12px">Valor-hora = salário ÷ '+fmtN(div)+' (jornada semanal × 5). Base do IRRF: rendimento tributável − '+(ir.simp?'desconto simplificado de R$ 607,20':'INSS e dependentes')+(ir.red>0?'; redutor da Lei 15.270 de '+money(ir.red/100)+' aplicado':'')+'.</p>';
   if(trib>847555)av.push('Remuneração acima do teto do INSS (R$ 8.475,55). O INSS foi limitado ao teto.');
   if(L.length>0&&$('fModo').value==='m')av.push('Horas extras calculadas por minutos exatos. Muitos sistemas de folha arredondam as horas para 2 casas decimais (12h40min vira 12,67 h), o que gera diferença de centavos. Para conferir com o recibo, use o modo "Horas decimais com 2 casas".');
+  var cp=$('fComp').value;if(/^\d{4}-\d{2}$/.test(cp)){var nd=new Date(+cp.slice(0,4),+cp.slice(5,7),0).getDate();if(uteis+dom!==nd)av.push('Dias úteis ('+uteis+') + domingos e feriados ('+dom+') = '+(uteis+dom)+', mas '+cp.slice(5,7)+'/'+cp.slice(0,4)+' tem '+nd+' dias. Confira os dois campos, porque o DSR das horas extras depende deles.')}
   var inf=A.filter(function(x){return x.t==='i'});if(inf.length)av.push('Informativo, fora dos totais do recibo: '+inf.map(function(x){return (x.d||'Auxílio')+' '+money(x.v/100)}).join('; ')+'.');
   if(A.some(function(x){return x.t==='n'}))av.push('Auxílios marcados como não tributáveis ficam fora da base de INSS, IRRF e FGTS. Confira a natureza de cada um (ex.: vale-alimentação em dinheiro costuma ser tributável).');
   if(jor<44&&L.length>0)av.push('Jornada contratada de '+fmtN(jor)+' h por semana: o divisor da hora normal é '+fmtN(div)+'. Confira se o contrato prevê essa jornada (para 44 h o divisor é 220).');
@@ -1078,7 +1079,7 @@ function folhaCalc(){
   if(av.length)h+='<div class="notice warn"><b>Pontos de atenção</b><ul>'+av.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>';
   out.innerHTML=h;
 }
-(function(){var c=$('fComp');if(c&&!c.value){var d=new Date();c.value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}folhaDias()})();
+(function(){var c=$('fComp');if(c)c.addEventListener('input',folhaDias);if(c&&!c.value){var d=new Date();c.value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}folhaDias()})();
 function tabela42(){var r='<div class="tablewrap"><table><thead><tr><th>Dia</th><th>Trabalha?</th><th>Entrada</th><th>Saída</th><th>Intervalo (min)</th><th>Horas líquidas</th></tr></thead><tbody>';for(var i=0;i<7;i++){var t=$('t42_'+i).checked;r+='<tr><td>'+esc(days[i])+'</td><td>'+(t?'Sim':'Não')+'</td><td>'+esc(t?($('e42_'+i).value||'—'):'—')+'</td><td>'+esc(t?($('s42_'+i).value||'—'):'—')+'</td><td>'+esc(t?String($('i42_'+i).value||'—'):'—')+'</td><td>'+esc($('h42_'+i).textContent||'')+'</td></tr>'}return r+'</tbody></table></div>'}
 var IDS_ESTUDO={j42:['empresa42','nome42'],x36:['empresa36','nome36'],apr:['apEmpresa','apNome'],dia:['dEmpresa','dNome'],folha:['fEmpresa','fNome']};
 function imprimirEstudo(tipo){
