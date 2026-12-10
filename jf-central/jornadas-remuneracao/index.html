@@ -141,6 +141,7 @@ body:not(.imprimindo) #printArea{display:none!important}
 <label class="convOpt"><input type="radio" name="convSel" value="" onclick="convAplicar('')"> Nenhuma</label>
 <label class="convOpt"><input type="radio" name="convSel" value="videira" checked onclick="convAplicar('videira')"> Comércio de Videira <small>(SC002523/2026)</small></label>
 <label class="convOpt"><input type="radio" name="convSel" value="balneario" onclick="convAplicar('balneario')"> Comércio de Balneário Camboriú <small>(SC002391/2026)</small></label>
+<label class="convOpt"><input type="radio" name="convSel" value="avulsa" onclick="cvIr()"> Outra convenção <small>(anexar PDF, só simular)</small></label>
 </div>
 <div id="convMsg" class="muted" style="margin-top:8px"><small>Ao marcar, o simulador preenche piso, hora extra, adicional noturno e os dados da aba Convenção coletiva. Você pode alterar qualquer campo depois.</small></div>
 </div>
@@ -414,6 +415,12 @@ body:not(.imprimindo) #printArea{display:none!important}
 <div class="card">
 <h2>Busca de Convenções Coletivas</h2>
 <p class="muted">Localize instrumentos coletivos registrados no Ministério do Trabalho e Emprego. A consulta oficial é feita no Sistema Mediador; esta área organiza os dados necessários e permite registrar os pontos conferidos para levar ao relatório do cliente.</p>
+<h3>Ler uma convenção em PDF (para simular, mesmo que não seja cliente)</h3>
+<div class="notice"><span class="muted">Anexe o PDF da convenção (precisa ter texto selecionável) ou cole o texto copiado. A ferramenta procura registro, vigência, piso, horas extras, adicional noturno e sindicatos, e <b>mostra o trecho encontrado</b> para você confirmar. Nada é enviado nem salvo: tudo fica neste navegador e some ao recarregar a página. A leitura é uma ajuda; confira cada item no documento original.</span>
+<div class="grid" style="margin-top:8px"><div><label>PDF da convenção</label><input id="cvPdf" type="file" accept="application/pdf,.pdf"></div>
+<div style="grid-column:1/-1"><label>Ou cole aqui o texto da convenção</label><textarea id="cvTxt" rows="4" placeholder="Cole o texto copiado do PDF"></textarea></div></div>
+<div class="actions no-print"><button class="btn primary" type="button" onclick="cvLer()">Ler convenção</button></div>
+<div id="cvOut" aria-live="polite"></div></div>
 <h3>Campos da pesquisa no Mediador</h3>
 <div class="grid">
 <div><label>1. Categoria</label><input id="cctCategoria" placeholder="Ex.: comércio varejista, empregados em clínicas"></div>
@@ -739,6 +746,64 @@ function convAplicar(k){
   if(typeof atualizarRoteiro==='function'){try{atualizarRoteiro()}catch(e){}}
   if(msg)msg.innerHTML='<small><b>Preenchido:</b> '+c.nota+(salTrocado?'':' O salário-base não foi trocado, pois você já digitou outro valor.')+' Confira o enquadramento do cliente.</small>';
 }
+
+/* ===== Convenção avulsa: lida de PDF/texto, confirmada pela usuária, sem salvar ===== */
+function cvIr(){location.hash='#cct';var m=$('convMsg');if(m)m.innerHTML='<small>Anexe o PDF da convenção na aba "Convenção coletiva", confira os itens lidos e clique em "Usar nesta simulação".</small>'}
+function cvAcha(txt,re,g){var m=re.exec(txt);if(!m)return null;var i=Math.max(0,m.index-30),e=Math.min(txt.length,m.index+m[0].length+40);return {v:(m[g||1]||'').trim(),ctx:txt.slice(i,e).trim()}}
+function cvPct(txt,re){var r=cvAcha(txt,re);if(!r)return null;return r}
+async function cvLer(){
+  var o=$('cvOut'),txt='';
+  try{txt=await textoDoArquivo($('cvPdf'),$('cvTxt'))}catch(e){txt=''}
+  txt=txt.replace(/\s+/g,' ');
+  if(txt.length<200){o.innerHTML='<div class="notice warn"><b>Não consegui ler texto desse PDF.</b> Provavelmente é escaneado ou protegido. Abra o PDF, selecione tudo (Ctrl+A), copie (Ctrl+C) e cole na caixa de texto acima.</div>';return}
+  var meses='janeiro|fevereiro|mar[çc]o|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro';
+  var R={
+   reg:cvAcha(txt,/\b([A-Z]{2}\d{6}\/\d{4})\b/),
+   vig:cvAcha(txt,/vig[êe]ncia[^0-9]{0,80}(\d{1,2}\s*(?:\/|de)\s*\w+\s*(?:\/|de)\s*\d{4}\s*(?:a|à|até|e)\s*\d{1,2}\s*(?:\/|de)\s*\w+\s*(?:\/|de)\s*\d{4})/i),
+   base:cvAcha(txt,new RegExp('data[- ]base[^.]{0,80}?(\\d{1,2}\\s*[ºo°]?\\s*(?:de\\s+)?(?:'+meses+'))','i')),
+   piso:cvAcha(txt,/(?:piso\s+salarial|sal[aá]rio\s+normativo|piso)[^R]{0,160}R\$\s*(\d{1,3}(?:\.\d{3})*,\d{2})/i),
+   extra:cvAcha(txt,/horas?\s+extras?[^.]{0,220}?(\d{2,3})\s*%/i),
+   dom:cvAcha(txt,/(?:domingos?|feriados?)[^.]{0,160}?(\d{2,3})\s*%/i),
+   not:cvAcha(txt,/adicional\s+noturno[^.]{0,200}?(\d{2,3})\s*%/i)};
+  var sind=[],mm,rs=/Sindicato\s(?:(?!\s(?:e|com|ou)\sSindicato)[^,;.:()]){8,120}/gi;while((mm=rs.exec(txt))&&sind.length<6){var t=mm[0].trim();if(sind.indexOf(t)<0)sind.push(t)}
+  var lab=sind.filter(function(x){return /trabalhadores|empregados|profission/i.test(x)})[0]||'',pat=sind.filter(function(x){return /patronal|empresas|com[ée]rcio|ind[úu]stria|lojistas|hot[ée]is|bares|varejista|atacadista|distribuidor/i.test(x)&&x!==lab})[0]||'';
+  function ln(id,rot,v,r,ph){return '<div><label>'+rot+'</label><input id="'+id+'" value="'+esc(v||'')+'" placeholder="'+(ph||'')+'">'+(r?'<div class="muted" style="font-size:11px;margin-top:3px">Trecho: …'+esc(r.ctx)+'…</div>':'<div class="muted" style="font-size:11px;margin-top:3px">Não encontrei. Preencha à mão, se precisar.</div>')+'</div>'}
+  var vg=R.vig?R.vig.v.replace(/\s+/g,' '):'';
+  var h='<h4 style="margin-top:12px">Confira o que foi lido</h4><div class="grid">'+
+   ln('cvNome','Nome para identificar (ex.: Comércio de X)','',null,'Comércio de ...')+
+   ln('cvIdent','Registro / identificação',R.reg?R.reg.v:'',R.reg)+
+   ln('cvVig','Vigência',vg,R.vig,'dd/mm/aaaa a dd/mm/aaaa')+
+   ln('cvBase','Data-base',R.base?R.base.v:'',R.base)+
+   ln('cvPiso','Piso salarial (R$)',R.piso?R.piso.v:'',R.piso)+
+   ln('cvExtra','Hora extra em dia útil (%)',R.extra?R.extra.v:'',R.extra)+
+   ln('cvDom','Hora extra em domingo/feriado (%)',R.dom?R.dom.v:'',R.dom)+
+   ln('cvNot','Adicional noturno (%)',R.not?R.not.v:'',R.not)+
+   ln('cvLab','Sindicato dos trabalhadores',lab,lab?{ctx:lab}:null)+
+   ln('cvPat','Sindicato patronal',pat,pat?{ctx:pat}:null)+
+   ln('cvCat','Categoria / abrangência','',null,'Ex.: comércio varejista')+
+   ln('cvCid','Município','',null,'Ex.: Videira')+'</div>'+
+   '<p class="muted" style="font-size:12px">Os trechos mostram de onde cada valor foi tirado. Se um valor estiver estranho (por exemplo uma porcentagem de outro assunto), corrija. Hora extra, domingo/feriado e noturno podem ter regras por categoria ou por condição; leia a cláusula inteira no PDF.</p>'+
+   '<div class="actions no-print"><button class="btn primary" type="button" onclick="cvUsar()">Usar nesta simulação</button></div><div id="cvMsg"></div>';
+  window.__cvTrechos={reg:R.reg,vig:R.vig,base:R.base,piso:R.piso,extra:R.extra,dom:R.dom,not:R.not};
+  o.innerHTML=h}
+function cvUsar(){
+  var g=function(id){return (vv(id)||'').trim()},nome=g('cvNome')||'Convenção avulsa';
+  var ex=g('cvExtra').replace(/[^\d]/g,''),no=g('cvNot').replace(/[^\d]/g,''),dm=g('cvDom').replace(/[^\d]/g,'');
+  var piso=g('cvPiso');
+  CONV.avulsa={nome:nome,extra:ex||'50',not:no||'20',piso:piso||'',cat:g('cvCat'),cidade:g('cvCid'),uf:(CONV.avulsa&&CONV.avulsa.uf)||$('cctUf').value,ident:g('cvIdent'),lab:g('cvLab'),pat:g('cvPat'),vig:g('cvVig'),
+   nota:(piso?'Piso R$ '+piso+'. ':'')+'Hora extra '+(ex||'50')+'%'+(dm?' em dia útil e '+dm+'% em domingo/feriado':'')+'. Adicional noturno '+(no||'20')+'%. Valores lidos de PDF e confirmados por você: simulação avulsa.'};
+  var T=window.__cvTrechos||{},L=['PONTOS IMPORTANTES DA CONVENÇÃO COLETIVA — '+nome.toUpperCase()+' (SIMULAÇÃO AVULSA)'];
+  if(g('cvIdent'))L.push('Instrumento: '+g('cvIdent')+'.');if(g('cvLab'))L.push('Sindicato dos trabalhadores: '+g('cvLab')+'.');if(g('cvPat'))L.push('Sindicato patronal: '+g('cvPat')+'.');
+  if(g('cvVig'))L.push('Vigência: '+g('cvVig')+(g('cvBase')?'. Data-base: '+g('cvBase'):'')+'.');
+  if(piso)L.push('Piso salarial: R$ '+piso+'.');
+  L.push('Hora extra: '+(ex||'50')+'% em dia útil'+(dm?' e '+dm+'% em domingo/feriado':'')+'.');L.push('Adicional noturno: '+(no||'20')+'%.');
+  L.push('Observação: valores lidos de PDF/texto e confirmados pela contadora. Conferir cada cláusula no instrumento original, inclusive condições, categorias e termos aditivos.');
+  PONTOS_CCT.avulsa=L;
+  var rz=$('cctResumo');if(rz)rz.value='';
+  var pk=(document.querySelector('input[name=convSel]:checked')||{}).value||'',pv=CONV[pk],sl=$('salMensal');if(sl&&pv&&pv!==CONV.avulsa&&String(sl.value).trim()===pv.piso)sl.value='';
+  var radio=document.querySelector('input[name=convSel][value=avulsa]');if(radio)radio.checked=true;
+  convAnterior='';convAplicar('avulsa');
+  var m=$('cvMsg');if(m)m.innerHTML='<div class="notice"><b>Pronto.</b> Convenção "'+esc(nome)+'" aplicada nesta simulação (hora extra, adicional noturno'+(piso?', piso':'')+'). Ela vale só até você recarregar a página e não fica salva.</div>'}
 function convEscolher(k){
   var r=document.querySelectorAll('input[name=convSel]');
   for(var i=0;i<r.length;i++){r[i].checked=(r[i].value===k)}
