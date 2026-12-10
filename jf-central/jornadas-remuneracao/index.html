@@ -33,6 +33,7 @@ input[type=checkbox]{width:auto}small,.muted{color:var(--muted)}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
 .kpi{background:#fbf7f9;border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpis.kpis4{grid-template-columns:repeat(4,1fr)}.kpis4 .kpi{padding:10px 8px}.kpis4 .kpi strong{font-size:17px;white-space:nowrap}
 .kpi span,.kpi small{display:block;color:var(--muted);font-size:12px;margin-bottom:2px}.kpi strong{font-size:21px;color:#684455}
 .notice{border-left:4px solid var(--gold);background:#fbf7ef;padding:12px 14px;border-radius:8px;margin:12px 0}
 .notice.warn{border-color:var(--warn);background:#fff8ed}.notice.bad{border-color:var(--bad);background:#fff3f3}.notice.good{border-color:var(--ok);background:#f1faf5}
@@ -51,8 +52,8 @@ nav a{padding:9px 12px;font-size:14px}
 table{min-width:0}
 th,td{padding:6px 5px;font-size:12px}
 td input,td select{min-width:0;padding:6px 4px;font-size:13px}
-.kpis{grid-template-columns:1fr 1fr}
-.kpi strong{font-size:18px;word-break:break-word}
+.kpis,.kpis.kpis4{grid-template-columns:1fr 1fr}
+.kpi strong,.kpis4 .kpi strong{font-size:18px;word-break:break-word;white-space:normal}
 .result{font-size:21px}
 #j42 .tablewrap{overflow:visible}
 #j42 table{min-width:0;display:block}
@@ -1214,7 +1215,7 @@ function folhaCalc(){
   if(outD)rows+=lin('Outros descontos','',0,outD);
   rows+='<tr><td><b>Totais</b></td><td></td><td style="text-align:right"><b>'+money(venc/100)+'</b></td><td style="text-align:right"><b>'+money(desc/100)+'</b></td></tr><tr><td><b>Valor líquido</b></td><td></td><td colspan="2" style="text-align:right"><b>'+money(liq/100)+'</b></td></tr>';
   h+='<h3 style="margin-top:14px">Recibo simulado</h3><div class="tablewrap"><table><thead><tr><th>Descrição</th><th>Referência</th><th style="text-align:right">Vencimentos</th><th style="text-align:right">Descontos</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
-  h+='<div class="kpis"><div class="kpi"><span>Base INSS e FGTS</span><strong>'+money(trib/100)+'</strong></div><div class="kpi"><span>Base IRRF</span><strong>'+money(ir.base/100)+'</strong></div><div class="kpi"><span>FGTS do mês (8%)</span><strong>'+money(fgts/100)+'</strong></div><div class="kpi"><span>Valor-hora normal</span><strong>'+money(vhC/100)+'</strong></div></div>';
+  h+='<div class="kpis kpis4"><div class="kpi"><span>Base INSS e FGTS</span><strong>'+money(trib/100)+'</strong></div><div class="kpi"><span>Base IRRF</span><strong>'+money(ir.base/100)+'</strong></div><div class="kpi"><span>FGTS do mês (8%)</span><strong>'+money(fgts/100)+'</strong></div><div class="kpi"><span>Valor-hora normal</span><strong>'+money(vhC/100)+'</strong></div></div>';
   h+='<p class="muted" style="font-size:12px">Valor-hora = salário ÷ '+fmtN(div)+' (jornada semanal × 5). Base do IRRF: rendimento tributável − '+(ir.simp?'desconto simplificado de R$ 607,20':'INSS e dependentes')+(ir.red>0?'; redutor da Lei 15.270 de '+money(ir.red/100)+' aplicado':'')+'.</p>';
   if(trib>847555)av.push('Remuneração acima do teto do INSS (R$ 8.475,55). O INSS foi limitado ao teto.');
   if(L.length>0&&$('fModo').value==='m')av.push('Horas extras calculadas por minutos exatos. Muitos sistemas de folha arredondam as horas para 2 casas decimais (12h40min vira 12,67 h), o que gera diferença de centavos. Para conferir com o recibo, use o modo "Horas decimais com 2 casas".');
