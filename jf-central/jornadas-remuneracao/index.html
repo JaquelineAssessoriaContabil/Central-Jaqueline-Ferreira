@@ -13,6 +13,7 @@ header{background:linear-gradient(120deg,#fff,#f6e9ee);border-bottom:1px solid v
 .brand{color:var(--rose);font-weight:800;letter-spacing:.12em;font-size:12px}
 h1{font-size:clamp(24px,4vw,34px);margin:5px 0;color:#563b48}
 .sub{color:var(--muted);max-width:800px}
+.bloco{border:1px solid #ead9d9;border-radius:12px;margin:10px 0;background:#fff}.bloco>summary{cursor:pointer;padding:12px 14px;list-style:none;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;color:#3b2a2a}.bloco>summary::-webkit-details-marker{display:none}.bloco>summary::before{content:'▸';color:#8E6F6B}.bloco[open]>summary::before{content:'▾'}.bloco .dica{font-size:12px;color:#8E6F6B;font-weight:400}.bloco[open]{background:#fdfaf9}.bloco>*:not(summary){margin-left:14px;margin-right:14px}.bloco>*:last-child{margin-bottom:14px}@media print{.bloco>summary{display:none}}
 nav{display:flex;flex-direction:column;gap:10px;margin:18px 0}nav .ng{display:flex;align-items:center;gap:10px}nav .nl{flex:0 0 150px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#8E6F6B}nav .nr{display:flex;gap:8px;flex-wrap:wrap}@media(max-width:700px){nav .ng{flex-direction:column;align-items:flex-start;gap:4px}nav .nl{flex:none}}
 nav a{display:inline-flex;align-items:center;text-decoration:none;border:0;border-radius:10px;padding:11px 15px;background:#eee3e8;color:#684455;font-weight:700;cursor:pointer}
 nav a:focus,nav a:hover,nav a.active{background:var(--rose);color:white}
@@ -319,6 +320,7 @@ body:not(.imprimindo) #printArea{display:none!important}
 <div class="card">
 <h2>Simulação de folha de pagamento</h2>
 <p class="muted"><b>Dados compartilhados:</b> empresa, funcionário(a), salário, jornada e horas extras preenchidos nas outras abas já aparecem aqui. Você só altera o que for diferente. Monta o recibo mensal de colaborador (CLT) ou de empregado(a) doméstico(a) e compara com o recibo emitido pelo sistema. Apoia a conferência; não substitui o sistema de folha nem a análise do caso.</p>
+<details class="bloco" open><summary><b>1. Dados do funcionário e do mês</b><span class="dica">Preencha primeiro</span></summary>
 <div class="grid">
 <div><label>Tipo</label><select id="fTipo"><option value="clt">Colaborador (CLT)</option><option value="dom">Empregado(a) doméstico(a)</option></select></div>
 <div><label>Empresa / empregador</label><input id="fEmpresa" placeholder="Nome"></div>
@@ -328,20 +330,35 @@ body:not(.imprimindo) #printArea{display:none!important}
 <div><label>Jornada semanal contratada (decimal 28,75 ou hh:mm 28:45)</label><input id="fJor" type="text" inputmode="decimal" value="44"></div>
 <div><label>Dias úteis do mês (inclui sábados)</label><input id="fUteis" type="number" min="1" step="1"></div>
 <div><label>Domingos e feriados do mês</label><input id="fDom" type="number" min="0" step="1"></div>
+</div>
+<div class="notice" style="margin-top:12px">Dias úteis e domingos/feriados são preenchidos pela competência, com os feriados <b>nacionais</b>. Ajuste à mão se houver feriado estadual ou municipal. Férias e 13º estão na aba própria. Rescisão ainda não é simulada.</div>
+</details>
+<details class="bloco"><summary><b>2. Horas extras e auxílios</b><span class="dica">Só se houver no mês</span></summary>
+<div class="grid">
 <div><label>Tem horas extras no mês?</label><select id="fHeSim" onchange="togBox('fHeSim','fHeWrap')"><option value="n">Não</option><option value="s">Sim</option></select></div>
 <div class="he-wrap" id="fHeWrap" style="display:none"><div><label>Cálculo das horas extras</label><select id="fModo"><option value="dec">Fechar com o recibo: minutos viram horas com 2 casas (12:40 = 12,67 h)</option><option value="m">Minutos exatos, sem arredondar (12:40 = 12,6667 h)</option></select></div><label>Horas extras do mês (cada linha pode ter um percentual diferente: 50%, 60%, 100%...)</label><div id="fHeBox"></div><button type="button" class="btn ghost no-print" onclick="heAdd('fHeBox',0,100)">+ Adicionar outro percentual</button></div>
 <div><label>Tem auxílios / outros proventos?</label><select id="fAuxSim" onchange="togBox('fAuxSim','fAuxWrap')"><option value="n">Não</option><option value="s">Sim</option></select></div>
 <div class="he-wrap" id="fAuxWrap" style="display:none"><label>Auxílios e outros proventos (adicione um por linha; marque se entram na base de INSS, IRRF e FGTS)</label><div id="fAuxBox"></div><button type="button" class="btn ghost no-print" onclick="auxAdd('fAuxBox')">+ Adicionar outro auxílio</button></div>
+</div>
+</details>
+<details class="bloco"><summary><b>3. Vale-transporte, dependentes e outros descontos</b><span class="dica">Opcional</span></summary>
+<div class="grid">
 <div><label>Vale-transporte: custo no mês (R$)</label><input id="fVt" inputmode="decimal" placeholder="0,00"></div>
 <div><label>Descontar vale-transporte?</label><select id="fVtOpt"><option value="nao">Não</option><option value="sim">Sim (até 6% do salário base)</option></select></div>
 <div><label>Dependentes para o IRRF</label><input id="fDep" type="number" min="0" step="1" value="0"></div>
 <div><label>Outros descontos (R$)</label><input id="fOutD" inputmode="decimal" placeholder="0,00"></div>
+</div>
+</details>
+<details class="bloco"><summary><b>4. Faltas e atrasos</b><span class="dica">Só se houver no mês</span></summary>
+<div class="grid">
 <div><label>Faltas injustificadas (dias)</label><input id="fFalt" type="number" min="0" step="1" value="0"></div>
 <div><label>Semanas com falta (perde o DSR)</label><input id="fSemF" type="number" min="0" step="1" value="0"></div>
 <div><label>Descontar o DSR da semana da falta?</label><select id="fDsrF"><option value="s">Sim (art. 6º da Lei 605/1949)</option><option value="n">Não</option></select></div>
 <div><label>Atrasos / saídas antecipadas (hh:mm)</label><input id="fAtr" type="text" inputmode="decimal" placeholder="0:00"></div>
 <div><label>Faltas justificadas (dias, sem desconto)</label><input id="fFJust" type="number" min="0" step="1" value="0"></div>
 </div>
+</details>
+<details class="bloco"><summary><b>5. Conferir com o recibo do sistema (Domínio)</b><span class="dica">Opcional: anexe o PDF ou digite os valores</span></summary>
 <h3 style="margin-top:16px">Recibo emitido pelo sistema (opcional, para conferir)</h3>
 <div class="grid">
 <div><label>Total de vencimentos (R$)</label><input id="fcVenc" inputmode="decimal"></div>
@@ -360,7 +377,7 @@ body:not(.imprimindo) #printArea{display:none!important}
 <div style="grid-column:1/-1"><label>Ou cole aqui o texto copiado do PDF</label><textarea id="fPdfTxt" rows="4" placeholder="Cole o texto do recibo"></textarea></div></div>
 <div class="actions no-print"><button class="btn ghost" type="button" onclick="lerRecibo()">Ler recibo e preencher a conferência</button></div>
 <div id="fPdfOut"></div></div>
-<div class="notice" style="margin-top:12px">Dias úteis e domingos/feriados são preenchidos pela competência, com os feriados <b>nacionais</b>. Ajuste à mão se houver feriado estadual ou municipal. Férias, 13º, rescisão, faltas e atrasos não são simulados.</div>
+</details>
 <div class="actions no-print"><button class="btn primary" onclick="folhaCalc()">Simular folha</button><button class="btn ghost" onclick="imprimirEstudo('folha')">Imprimir / PDF</button></div>
 <div id="folhaOut" aria-live="polite"></div>
 <p class="muted" style="font-size:12px">Tabelas usadas: INSS 2026 (Portaria Interministerial MPS/MF 13/2026: 7,5%, 9%, 12% e 14%, teto de R$ 8.475,55) e IRRF 2026 (Lei 15.270/2025: desconto simplificado de R$ 607,20, dedução de R$ 189,59 por dependente e redutor de até R$ 312,89). Conferidas em fontes oficiais e de mercado em 10/12/2026. A regra do desconto de 6% do vale-transporte deve ser conferida.</p>
@@ -1089,6 +1106,8 @@ function inssProg(baseC){var F=[[162100,.075],[290284,.09],[435427,.12],[847555,
 function irrfCalc(rendC,inssC,dep){var d1=inssC+dep*18959,d2=60720,simp=d2>d1,ded=Math.max(d1,d2),base=Math.max(0,rendC-ded),T=[[242880,0,0],[282665,.075,18216],[375105,.15,39416],[466468,.225,67549],[Infinity,.275,90873]],imp=0;for(var i=0;i<T.length;i++){if(base<=T[i][0]){imp=Math.max(0,Math.round(base*T[i][1])-T[i][2]);break}}var red=0;if(rendC<=500000)red=Math.min(imp,31289);else if(rendC<=735000)red=Math.min(imp,Math.max(0,Math.round(97862-0.133145*rendC)));return{base:base,imp:imp,red:red,irrf:Math.max(0,imp-red),simp:simp}}
 function cent(id){return Math.round(numBR($(id).value)*100)}
 function folhaCalc(){
+  [['fHeSim','s'],['fAuxSim','s']].forEach(function(x){if($(x[0]).value===x[1])$(x[0]).closest('details').open=true});
+  ['fFalt','fSemF','fAtr','fFJust','fVt','fOutD','fcVenc','fcInss','fcLiq'].forEach(function(id){var e=$(id);if(e&&String(e.value).trim()!==''&&+String(e.value).replace(',','.')!==0&&e.value!=='0:00')e.closest('details').open=true});
   var out=$('folhaOut'),t=$('fTipo').value,salC=cent('fSal'),jor=hhNum($('fJor').value),uteis=Math.round(+$('fUteis').value||0),dom=Math.round(+$('fDom').value||0),L=$('fHeSim').value==='s'?heLer('fHeBox'):[],A=$('fAuxSim').value==='s'?auxLer('fAuxBox'):[],outT=A.reduce(function(a,x){return a+(x.t==='s'?x.v:0)},0),outN=A.reduce(function(a,x){return a+(x.t==='n'?x.v:0)},0),vt=cent('fVt'),dep=Math.max(0,Math.round(+$('fDep').value||0)),outD=cent('fOutD');
   var falta=[];if(salC<=0)falta.push('salário base');if(jor<=0)falta.push('jornada semanal');if(L.length>0&&uteis<=0)falta.push('dias úteis do mês');
   if(falta.length){out.innerHTML='<div class="notice warn"><b>Falta preencher:</b> '+falta.join(', ')+'.</div>';return}
