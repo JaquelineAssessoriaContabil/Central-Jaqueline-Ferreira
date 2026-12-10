@@ -282,7 +282,7 @@ body:not(.imprimindo) #printArea{display:none!important}
 <section id="folha" class="panel">
 <div class="card">
 <h2>Simulação de folha de pagamento</h2>
-<p class="muted">Monta o recibo mensal de colaborador (CLT) ou de empregado(a) doméstico(a) e compara com o recibo emitido pelo sistema. Apoia a conferência; não substitui o sistema de folha nem a análise do caso.</p>
+<p class="muted"><b>Dados compartilhados:</b> empresa, funcionário(a), salário, jornada e horas extras preenchidos nas outras abas já aparecem aqui. Você só altera o que for diferente. Monta o recibo mensal de colaborador (CLT) ou de empregado(a) doméstico(a) e compara com o recibo emitido pelo sistema. Apoia a conferência; não substitui o sistema de folha nem a análise do caso.</p>
 <div class="grid">
 <div><label>Tipo</label><select id="fTipo"><option value="clt">Colaborador (CLT)</option><option value="dom">Empregado(a) doméstico(a)</option></select></div>
 <div><label>Empresa / empregador</label><input id="fEmpresa" placeholder="Nome"></div>
@@ -1003,10 +1003,26 @@ function diaCalc(){
 function togBox(s,w){$(w).style.display=$(s).value==='s'?'':'none'}
 function heAdd(cid,q,p){var d=document.createElement('div');d.className='he-row';d.innerHTML='<div><label>Horas extras (qtd)</label><input type="number" min="0" step=".01" class="heQ" value="'+(q||0)+'"></div><div><label>Adicional (%)</label><input type="number" min="50" step="1" class="heP" value="'+(p||50)+'"></div><div><button type="button" class="btn ghost no-print" onclick="heDel(this)">Remover</button></div>';$(cid).appendChild(d)}
 function auxAdd(cid){var d=document.createElement('div');d.className='he-row';d.innerHTML='<div><label>Descrição</label><input type="text" class="auxD" maxlength="60" placeholder="Ex.: auxílio mobilidade"></div><div><label>Valor (R$)</label><input type="text" inputmode="decimal" class="auxV" placeholder="0,00"></div><div><label>Entra na base de INSS/IRRF/FGTS?</label><select class="auxT"><option value="n">Não (não tributável)</option><option value="s">Sim (tributável)</option></select></div><div><button type="button" class="btn ghost no-print" onclick="heDel(this)">Remover</button></div>';$(cid).appendChild(d)}
-function heDel(b){var r=b.closest('.he-row'),c=r.parentNode;if(c.children.length>1)r.remove();else{r.querySelectorAll('input').forEach(function(i){i.value=''});r.querySelectorAll('select').forEach(function(i){i.selectedIndex=0})}}
+function heDel(b){var r=b.closest('.he-row'),c=r.parentNode,cid=c.id;if(c.children.length>1)r.remove();else{r.querySelectorAll('input').forEach(function(i){i.value=''});r.querySelectorAll('select').forEach(function(i){i.selectedIndex=0})}if(cid==='dHeBox')heCopy('d','f');if(cid==='fHeBox')heCopy('f','d')}
 function heLer(cid){var L=[];document.querySelectorAll('#'+cid+' .he-row').forEach(function(r){var q=numBR(r.querySelector('.heQ').value)||0,p=Math.max(50,numBR(r.querySelector('.heP').value)||50);if(q>0)L.push({q:q,p:p})});return L}
 function auxLer(cid){var L=[];document.querySelectorAll('#'+cid+' .he-row').forEach(function(r){var v=Math.round(numBR(r.querySelector('.auxV').value)*100)||0;if(v>0)L.push({d:r.querySelector('.auxD').value.trim(),v:v,t:r.querySelector('.auxT').value==='s'})});return L}
 heAdd('dHeBox',0,50);heAdd('fHeBox',0,50);auxAdd('fAuxBox');
+
+/* ===== Dados compartilhados entre as abas: preencher uma vez aparece nas outras ===== */
+function heCopy(a,b){var L=heLer(a+'HeBox'),bx=$(b+'HeBox');bx.innerHTML='';if(L.length)L.forEach(function(x){heAdd(b+'HeBox',x.q,x.p)});else heAdd(b+'HeBox',0,50);$(b+'HeSim').value=$(a+'HeSim').value;togBox(b+'HeSim',b+'HeWrap')}
+(function(){
+  var G=[['empresa42','empresa36','apEmpresa','dEmpresa','fEmpresa','rEmpresa'],['nome42','nome36','apNome','dNome','fNome'],['salMensal','dSal','fSal']];
+  G.forEach(function(g){g.forEach(function(id){var el=$(id);if(!el)return;el.addEventListener('input',function(){g.forEach(function(o){if(o!==id&&$(o))$(o).value=el.value})})})});
+  function jorSync(){var d=+$('dDias').value||0,h=+$('dHoras').value||0,j=$('fJor');if(d>0&&h>0&&!j.dataset.manual)j.value=String(Math.round(d*h*100)/100)}
+  ['dDias','dHoras'].forEach(function(id){$(id).addEventListener('input',jorSync)});
+  $('fJor').addEventListener('input',function(){this.dataset.manual='1'});
+  jorSync();
+  function tipoSync(){var f=$('fTipo');if(f.dataset.manual)return;if($('dTipo').value==='dom')f.value='dom';else if($('dReg').value==='clt')f.value='clt'}
+  ['dTipo','dReg','dEmpresa','dNome','dSal','dDias','dHoras'].forEach(function(id){var e=$(id);e.addEventListener('input',tipoSync);e.addEventListener('change',tipoSync)});
+  $('fTipo').addEventListener('change',function(){this.dataset.manual='1';if(this.value==='dom'){$('dTipo').value='dom'}else if($('dTipo').value==='dom'){$('dTipo').value='emp'}diaTipoUI()});
+  document.addEventListener('change',function(e){var t=e.target;if(!t||!t.closest)return;
+    if(t.closest('#dHeBox')||t.id==='dHeSim')heCopy('d','f');else if(t.closest('#fHeBox')||t.id==='fHeSim')heCopy('f','d')});
+})();
 function pascoa(y){var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mes=Math.floor((h+l-7*m+114)/31),dia=((h+l-7*m+114)%31)+1;return new Date(y,mes-1,dia)}
 function feriadosNac(y){var L=[[0,1],[3,21],[4,1],[8,7],[9,12],[10,2],[10,15],[11,25]];if(y>=2024)L.push([10,20]);var r=L.map(function(x){return new Date(y,x[0],x[1])}),p=pascoa(y);r.push(new Date(y,p.getMonth(),p.getDate()-2));r.push(new Date(y,p.getMonth(),p.getDate()+60));return r}
 function folhaDias(){var v=$('fComp').value;if(!/^\d{4}-\d{2}$/.test(v))return;var y=+v.slice(0,4),m=+v.slice(5,7)-1,n=new Date(y,m+1,0).getDate(),dom=0,d;for(d=1;d<=n;d++){if(new Date(y,m,d).getDay()===0)dom++}feriadosNac(y).forEach(function(x){if(x.getMonth()===m&&x.getDay()!==0)dom++});$('fDom').value=dom;$('fUteis').value=n-dom}
