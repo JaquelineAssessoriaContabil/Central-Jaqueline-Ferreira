@@ -123,6 +123,7 @@ body:not(.imprimindo) #printArea{display:none!important}
 <a href="#hora">Trabalho por hora</a>
 <a href="#aprendiz">Aprendiz</a>
 <a href="#diarista">Diarista</a>
+<a href="#folha">Folha</a>
 <a href="#relatorio">Relatório PDF</a>
 <a href="#cct">Convenção coletiva</a>
 <a href="#base">Base legal</a>
@@ -252,11 +253,11 @@ body:not(.imprimindo) #printArea{display:none!important}
 <div><label>Tipo de diarista</label><select id="dTipo" onchange="diaTipoUI()"><option value="dom">Doméstica (na residência)</option><option value="emp">Diarista em empresa (pago por dia)</option></select></div>
 <div><label id="dLblEmp">Empregador (nome)</label><input id="dEmpresa" placeholder="Nome do empregador / empresa"></div>
 <div><label>Diarista</label><input id="dNome" placeholder="Nome da diarista"></div>
-<div><label>Dias por semana na mesma casa/empresa</label><input id="dDias" type="number" min="1" max="7" step="1" value="2"></div>
+<div><label>Dias por semana na mesma casa/empresa</label><input id="dDias" type="number" min="1" max="7" step="1" value="5"></div>
 <div><label>Horas por dia</label><input id="dHoras" type="number" min="0" step=".25" value="8"></div>
-<div><label>Forma de pagamento</label><select id="dPag" onchange="diaPagUI()"><option value="dia">Por diária</option><option value="mens">Salário mensal fixo (mensalista)</option></select></div>
-<div id="dBoxVal"><label>Valor da diária (R$)</label><input id="dValor" inputmode="decimal" placeholder="Ex.: 150,00 (exemplo)"></div>
-<div id="dBoxSal" style="display:none"><label>Salário mensal base (R$)</label><input id="dSal" inputmode="decimal" placeholder="Ex.: 2.000,00 (exemplo)"></div>
+<div><label>Forma de pagamento</label><select id="dPag" onchange="diaPagUI()"><option value="dia">Por diária</option><option value="mens" selected>Salário mensal fixo (mensalista)</option></select></div>
+<div id="dBoxVal" style="display:none"><label>Valor da diária (R$)</label><input id="dValor" inputmode="decimal" placeholder="Ex.: 150,00 (exemplo)"></div>
+<div id="dBoxSal"><label>Salário mensal base (R$)</label><input id="dSal" inputmode="decimal" placeholder="Ex.: 2.000,00 (exemplo)"></div>
 <div><label>Limite semanal de referência</label><select id="dLim"><option value="44">44h — CF/CLT e LC 150/2015 (regra atual)</option><option value="42">42h — EC 141/2026 (a partir de 16/12/2026; a confirmar para domésticos)</option></select></div>
 <div><label>Piso mensal para comparação (R$) — opcional</label><input id="dPiso" inputmode="decimal" placeholder="Piso da CCT ou mínimo regional"></div>
 <div><label>Horas extras no mês (quantidade)</label><input id="dExQtd" type="number" min="0" step=".25" value="0"></div>
@@ -277,6 +278,46 @@ body:not(.imprimindo) #printArea{display:none!important}
 </div>
 </section>
 
+<section id="folha" class="panel">
+<div class="card">
+<h2>Simulação de folha de pagamento</h2>
+<p class="muted">Monta o recibo mensal de colaborador (CLT) ou de empregado(a) doméstico(a) e compara com o recibo emitido pelo sistema. Apoia a conferência; não substitui o sistema de folha nem a análise do caso.</p>
+<div class="grid">
+<div><label>Tipo</label><select id="fTipo"><option value="clt">Colaborador (CLT)</option><option value="dom">Empregado(a) doméstico(a)</option></select></div>
+<div><label>Empresa / empregador</label><input id="fEmpresa" placeholder="Nome"></div>
+<div><label>Funcionário(a)</label><input id="fNome" placeholder="Nome"></div>
+<div><label>Competência</label><input id="fComp" type="month" onchange="folhaDias()"></div>
+<div><label>Salário base mensal (R$)</label><input id="fSal" inputmode="decimal" placeholder="Ex.: 2.094,00 (exemplo)"></div>
+<div><label>Jornada semanal contratada (horas)</label><input id="fJor" type="number" min="1" step=".25" value="44"></div>
+<div><label>Dias úteis do mês (inclui sábados)</label><input id="fUteis" type="number" min="1" step="1"></div>
+<div><label>Domingos e feriados do mês</label><input id="fDom" type="number" min="0" step="1"></div>
+<div><label>Horas extras em dia útil (qtd)</label><input id="fHe1" type="number" min="0" step=".01" value="0"></div>
+<div><label>Adicional em dia útil (%)</label><input id="fHe1p" type="number" min="50" step="1" value="50"></div>
+<div><label>Horas extras em domingo/feriado (qtd)</label><input id="fHe2" type="number" min="0" step=".01" value="0"></div>
+<div><label>Adicional em domingo/feriado (%)</label><input id="fHe2p" type="number" min="50" step="1" value="100"></div>
+<div><label>Outros proventos tributáveis (R$)</label><input id="fOutT" inputmode="decimal" placeholder="0,00"></div>
+<div><label>Outros proventos não tributáveis (R$)</label><input id="fOutN" inputmode="decimal" placeholder="Ex.: auxílio"></div>
+<div><label>Vale-transporte: custo no mês (R$)</label><input id="fVt" inputmode="decimal" placeholder="0,00"></div>
+<div><label>Descontar vale-transporte?</label><select id="fVtOpt"><option value="nao">Não</option><option value="sim">Sim (até 6% do salário base)</option></select></div>
+<div><label>Dependentes para o IRRF</label><input id="fDep" type="number" min="0" step="1" value="0"></div>
+<div><label>Outros descontos (R$)</label><input id="fOutD" inputmode="decimal" placeholder="0,00"></div>
+</div>
+<h3 style="margin-top:16px">Recibo emitido pelo sistema (opcional, para conferir)</h3>
+<div class="grid">
+<div><label>Total de vencimentos (R$)</label><input id="fcVenc" inputmode="decimal"></div>
+<div><label>INSS (R$)</label><input id="fcInss" inputmode="decimal"></div>
+<div><label>IRRF (R$)</label><input id="fcIrrf" inputmode="decimal"></div>
+<div><label>Total de descontos (R$)</label><input id="fcDesc" inputmode="decimal"></div>
+<div><label>FGTS do mês (R$)</label><input id="fcFgts" inputmode="decimal"></div>
+<div><label>Valor líquido (R$)</label><input id="fcLiq" inputmode="decimal"></div>
+</div>
+<div class="notice" style="margin-top:12px">Dias úteis e domingos/feriados são preenchidos pela competência, com os feriados <b>nacionais</b>. Ajuste à mão se houver feriado estadual ou municipal. Férias, 13º, rescisão, faltas e atrasos não são simulados.</div>
+<div class="actions no-print"><button class="btn primary" onclick="folhaCalc()">Simular folha</button><button class="btn ghost" onclick="imprimirEstudo('folha')">Imprimir / PDF</button></div>
+<div id="folhaOut" aria-live="polite"></div>
+<p class="muted" style="font-size:12px">Tabelas usadas: INSS 2026 (Portaria Interministerial MPS/MF 13/2026: 7,5%, 9%, 12% e 14%, teto de R$ 8.475,55) e IRRF 2026 (Lei 15.270/2025: desconto simplificado de R$ 607,20, dedução de R$ 189,59 por dependente e redutor de até R$ 312,89). Conferidas em fontes oficiais e de mercado em 10/12/2026. A regra do desconto de 6% do vale-transporte deve ser conferida.</p>
+</div>
+</section>
+
 <section id="relatorio" class="panel">
 <div class="card no-print">
 <h2>Gerador de relatório para o cliente</h2>
@@ -286,7 +327,7 @@ body:not(.imprimindo) #printArea{display:none!important}
 <div><label>CNPJ</label><input id="rCnpj" placeholder="00.000.000/0000-00"></div>
 <div><label>Nome do cliente / responsável</label><input id="rCliente" placeholder="Nome do responsável"></div>
 <div><label>Município/UF</label><input id="rCidade" placeholder="Videira/SC"></div>
-<div><label>Tipo de relatório</label><select id="rTipo"><option value="j42">Estudo de jornada semanal</option><option value="x36">Escala 12x36</option><option value="hora">Simulação de empregado horista</option><option value="inter">Simulação de contrato intermitente</option><option value="apr">Jovem aprendiz — jornada e remuneração</option><option value="dia">Diarista (doméstica ou em empresa)</option></select></div>
+<div><label>Tipo de relatório</label><select id="rTipo"><option value="j42">Estudo de jornada semanal</option><option value="x36">Escala 12x36</option><option value="hora">Simulação de empregado horista</option><option value="inter">Simulação de contrato intermitente</option><option value="apr">Jovem aprendiz — jornada e remuneração</option><option value="dia">Diarista (doméstica ou em empresa)</option><option value="folha">Simulação de folha de pagamento</option></select></div>
 <div><label>Data de emissão</label><input id="rData" type="date"></div>
 <div><label>Responsável técnico</label><input id="rResp" value="Jaqueline do Prado Ferreira"></div>
 <div><label>Registro profissional (CRCSC)</label><input id="rRegistro" placeholder="Informe o número do CRCSC"></div>
@@ -529,12 +570,14 @@ function montarRelatorio(){
   if(tipo==='risco')analisarRisco();
   if(tipo==='apr'&&typeof apCalc==='function')apCalc();
   if(tipo==='dia')diaCalc();
+  if(tipo==='folha')folhaCalc();
 
   const map={
     j42:{title:'Estudo de Jornada Semanal',source:'out42',desc:'Distribuição semanal de horários, intervalos e dias de descanso.'},
     x36:{title:'Estudo de Escala 12x36',source:'out36',desc:'Calendário mensal de plantões, descansos e horas estimadas.'},
     hora:{title:'Cálculo do Valor da Hora e Adicionais',source:'outValorHoraCompleto',desc:'Valor-hora, DSR estimado e provisões proporcionais de 13º e férias, além dos adicionais informados.'},
     inter:{title:'Simulação — Contrato de Trabalho Intermitente',source:'outInter',desc:'Estimativa das parcelas de uma convocação, sujeita à conferência.'},
+    folha:{title:'Simulação de Folha de Pagamento',source:'folhaOut',desc:'Simulação do recibo mensal com proventos, descontos, bases de cálculo e conferência com o recibo emitido.'},
     dia:{title:'Estudo de Jornada de Diarista',source:'diaOut',desc:'Enquadramento do diarista, jornada semanal, valor-hora da diária e valores de referência.'},
     apr:{title:'Estudo de Jornada e Remuneração do Jovem Aprendiz',source:'apOut',desc:'Jornada semanal do aprendiz, horas na empresa e de aula, valor-hora e remuneração estimada.'},
     risco:{title:'Análise Inicial de Modelo de Contratação',source:'outRisco',desc:'Triagem de sinais de risco na prestação de serviços.'}
@@ -906,7 +949,7 @@ monta();
 function avisoPDF(msg){var d=document.getElementById('avisoPDF');if(!d){d=document.createElement('div');d.id='avisoPDF';d.className='no-print';d.setAttribute('role','alert');d.style.cssText='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);max-width:92vw;background:#fdf1f0;border-left:4px solid #b3261e;color:#000;padding:10px 14px;border-radius:8px;box-shadow:0 4px 18px rgba(0,0,0,.2);z-index:9999;font-size:14px';document.body.appendChild(d)}d.textContent=msg;d.style.display='block';clearTimeout(d._t);d._t=setTimeout(function(){d.style.display='none'},7000)}
 function fmtN(x){return (Math.round(x*100)/100).toLocaleString('pt-BR',{maximumFractionDigits:2})}
 function diaPagUI(){var m=$('dPag').value==='mens';$('dBoxVal').style.display=m?'none':'';$('dBoxSal').style.display=m?'':'none'}
-function diaTipoUI(){var t=$('dTipo').value;var rb=$('dReqBox');if(rb)rb.style.display=($('dReg').value==='clt')?'none':'';document.querySelectorAll('.dEmp').forEach(function(e){e.style.display=t==='emp'?'':'none'});$('dLblEmp').textContent=t==='emp'?'Empresa':'Empregador (nome)'}
+function diaTipoUI(){var t=$('dTipo').value;if(window.__dTipoAnt!==undefined&&window.__dTipoAnt!==t){$('dPag').value=(t==='dom')?'mens':'dia';diaPagUI()}window.__dTipoAnt=t;var rb=$('dReqBox');if(rb)rb.style.display=($('dReg').value==='clt')?'none':'';document.querySelectorAll('.dEmp').forEach(function(e){e.style.display=t==='emp'?'':'none'});$('dLblEmp').textContent=t==='emp'?'Empresa':'Empregador (nome)'}
 function diaCalc(){
   var t=$('dTipo').value,dias=Math.round(+$('dDias').value||0),horas=+$('dHoras').value||0,vc=Math.round(numBR($('dValor').value)*100),lim=+$('dLim').value||44,pisoC=Math.round(numBR($('dPiso').value)*100),exQ=+$('dExQtd').value||0,exP=Math.max(50,numBR($('dExPct').value)||50),out=$('diaOut');
   var falta=[];if(dias<1||dias>7)falta.push('dias por semana (de 1 a 7)');if(horas<=0)falta.push('horas por dia');
@@ -958,8 +1001,51 @@ function diaCalc(){
   if(mens)h+='<p class="muted" style="font-size:12px">Mensalista: o repouso semanal remunerado já está incluído no salário mensal; não some DSR sobre o salário-base. O DSR sobre horas extras habituais deve ser considerado à parte.</p>';
   out.innerHTML=h;
 }
+function pascoa(y){var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mes=Math.floor((h+l-7*m+114)/31),dia=((h+l-7*m+114)%31)+1;return new Date(y,mes-1,dia)}
+function feriadosNac(y){var L=[[0,1],[3,21],[4,1],[8,7],[9,12],[10,2],[10,15],[11,25]];if(y>=2024)L.push([10,20]);var r=L.map(function(x){return new Date(y,x[0],x[1])}),p=pascoa(y);r.push(new Date(y,p.getMonth(),p.getDate()-2));r.push(new Date(y,p.getMonth(),p.getDate()+60));return r}
+function folhaDias(){var v=$('fComp').value;if(!/^\d{4}-\d{2}$/.test(v))return;var y=+v.slice(0,4),m=+v.slice(5,7)-1,n=new Date(y,m+1,0).getDate(),dom=0,d;for(d=1;d<=n;d++){if(new Date(y,m,d).getDay()===0)dom++}feriadosNac(y).forEach(function(x){if(x.getMonth()===m&&x.getDay()!==0)dom++});$('fDom').value=dom;$('fUteis').value=n-dom}
+function inssProg(baseC){var F=[[162100,.075],[290284,.09],[435427,.12],[847555,.14]],prev=0,tot=0;for(var i=0;i<F.length;i++){if(baseC>prev)tot+=(Math.min(baseC,F[i][0])-prev)*F[i][1];prev=F[i][0]}return Math.round(tot)}
+function irrfCalc(rendC,inssC,dep){var d1=inssC+dep*18959,d2=60720,simp=d2>d1,ded=Math.max(d1,d2),base=Math.max(0,rendC-ded),T=[[242880,0,0],[282665,.075,18216],[375105,.15,39416],[466468,.225,67549],[Infinity,.275,90873]],imp=0;for(var i=0;i<T.length;i++){if(base<=T[i][0]){imp=Math.max(0,Math.round(base*T[i][1])-T[i][2]);break}}var red=0;if(rendC<=500000)red=Math.min(imp,31289);else if(rendC<=735000)red=Math.min(imp,Math.max(0,Math.round(97862-0.133145*rendC)));return{base:base,imp:imp,red:red,irrf:Math.max(0,imp-red),simp:simp}}
+function cent(id){return Math.round(numBR($(id).value)*100)}
+function folhaCalc(){
+  var out=$('folhaOut'),t=$('fTipo').value,salC=cent('fSal'),jor=+$('fJor').value||0,uteis=Math.round(+$('fUteis').value||0),dom=Math.round(+$('fDom').value||0),q1=+$('fHe1').value||0,p1=Math.max(50,+$('fHe1p').value||50),q2=+$('fHe2').value||0,p2=Math.max(50,+$('fHe2p').value||100),outT=cent('fOutT'),outN=cent('fOutN'),vt=cent('fVt'),dep=Math.max(0,Math.round(+$('fDep').value||0)),outD=cent('fOutD');
+  var falta=[];if(salC<=0)falta.push('salário base');if(jor<=0)falta.push('jornada semanal');if((q1>0||q2>0)&&uteis<=0)falta.push('dias úteis do mês');
+  if(falta.length){out.innerHTML='<div class="notice warn"><b>Falta preencher:</b> '+falta.join(', ')+'.</div>';return}
+  var div=Math.max(1,Math.min(jor,44)*5),vhC=salC/div,he1=Math.round(q1*vhC*(1+p1/100)),he2=Math.round(q2*vhC*(1+p2/100)),dsr=uteis>0?Math.round((he1+he2)/uteis*dom):0,
+  trib=salC+he1+he2+dsr+outT,venc=trib+outN,inss=inssProg(Math.min(trib,847555)),ir=irrfCalc(trib,inss,dep),
+  vtd=0;if($('fVtOpt').value==='sim'){var lim=Math.round(salC*0.06);vtd=vt>0?Math.min(lim,vt):lim}
+  var desc=inss+ir.irrf+vtd+outD,liq=venc-desc,fgts=Math.round(trib*0.08),av=[];
+  var cab=[];if(vv('fEmpresa').trim())cab.push((t==='dom'?'Empregador: ':'Empresa: ')+esc(vv('fEmpresa').trim()));if(vv('fNome').trim())cab.push('Funcionário(a): '+esc(vv('fNome').trim()));if(vv('fComp'))cab.push('Competência: '+esc(vv('fComp').slice(5,7)+'/'+vv('fComp').slice(0,4)));
+  var h=cab.length?'<p style="margin-top:14px"><b>'+cab.join(' • ')+'</b></p>':'';
+  function lin(d,r,v,dc){return '<tr><td>'+d+'</td><td>'+r+'</td><td style="text-align:right">'+(v?money(v/100):'')+'</td><td style="text-align:right">'+(dc?money(dc/100):'')+'</td></tr>'}
+  var rows=lin('Salário base (dias normais)','30 dias',salC,0);
+  if(he1)rows+=lin('Horas extras '+p1+'%',fmtN(q1)+' h',he1,0);
+  if(he2)rows+=lin('Horas extras '+p2+'%',fmtN(q2)+' h',he2,0);
+  if(dsr)rows+=lin('Reflexo das horas extras no DSR',uteis+' úteis / '+dom+' dom. e fer.',dsr,0);
+  if(outT)rows+=lin('Outros proventos tributáveis','',outT,0);
+  if(outN)rows+=lin('Outros proventos não tributáveis','',outN,0);
+  rows+=lin('INSS',fmtN(trib>0?inss/trib*100:0)+'%',0,inss);
+  rows+=lin('IRRF',ir.irrf===0?'isento':'',0,ir.irrf);
+  if(vtd)rows+=lin('Vale-transporte (desconto)','até 6% do salário base',0,vtd);
+  if(outD)rows+=lin('Outros descontos','',0,outD);
+  rows+='<tr><td><b>Totais</b></td><td></td><td style="text-align:right"><b>'+money(venc/100)+'</b></td><td style="text-align:right"><b>'+money(desc/100)+'</b></td></tr><tr><td><b>Valor líquido</b></td><td></td><td colspan="2" style="text-align:right"><b>'+money(liq/100)+'</b></td></tr>';
+  h+='<h3 style="margin-top:14px">Recibo simulado</h3><div class="tablewrap"><table><thead><tr><th>Descrição</th><th>Referência</th><th style="text-align:right">Vencimentos</th><th style="text-align:right">Descontos</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+  h+='<div class="kpis"><div class="kpi"><span>Base INSS e FGTS</span><strong>'+money(trib/100)+'</strong></div><div class="kpi"><span>Base IRRF</span><strong>'+money(ir.base/100)+'</strong></div><div class="kpi"><span>FGTS do mês (8%)</span><strong>'+money(fgts/100)+'</strong></div><div class="kpi"><span>Valor-hora normal</span><strong>'+money(vhC/100)+'</strong></div></div>';
+  h+='<p class="muted" style="font-size:12px">Valor-hora = salário ÷ '+fmtN(div)+' (jornada semanal × 5). Base do IRRF: rendimento tributável − '+(ir.simp?'desconto simplificado de R$ 607,20':'INSS e dependentes')+(ir.red>0?'; redutor da Lei 15.270 de '+money(ir.red/100)+' aplicado':'')+'.</p>';
+  if(trib>847555)av.push('Remuneração acima do teto do INSS (R$ 8.475,55). O INSS foi limitado ao teto.');
+  if(jor<44&&(q1>0||q2>0))av.push('Jornada contratada de '+fmtN(jor)+' h por semana: o divisor da hora normal é '+fmtN(div)+'. Confira se o contrato prevê essa jornada (para 44 h o divisor é 220).');
+  if(t==='dom'){var ip=Math.round(trib*0.08),ind=Math.round(trib*0.032);h+='<h3 style="margin-top:14px">Encargos do empregador doméstico (estimativa)</h3><div class="tablewrap"><table><tbody><tr><td>INSS patronal (8%)</td><td style="text-align:right">'+money(ip/100)+'</td></tr><tr><td>FGTS (8%)</td><td style="text-align:right">'+money(fgts/100)+'</td></tr><tr><td>FGTS antecipação da indenização (3,2%)</td><td style="text-align:right">'+money(ind/100)+'</td></tr></tbody></table></div><p class="muted" style="font-size:12px">Não inclui outros itens do DAE do eSocial (como o seguro contra acidentes). Confira a guia gerada no eSocial.</p>'}
+  else h+='<p class="muted" style="font-size:12px">INSS patronal, RAT e terceiros dependem do regime tributário da empresa e não foram calculados.</p>';
+  // conferência com recibo
+  var C=[['Total de vencimentos','fcVenc',venc],['INSS','fcInss',inss],['IRRF','fcIrrf',ir.irrf],['Total de descontos','fcDesc',desc],['FGTS do mês','fcFgts',fgts],['Valor líquido','fcLiq',liq]],cr='',nconf=0;
+  C.forEach(function(c){if(String($(c[1]).value).trim()==='')return;nconf++;var inf=cent(c[1]),df=c[2]-inf,ok=Math.abs(df)<=5;cr+='<tr><td>'+c[0]+'</td><td style="text-align:right">'+money(c[2]/100)+'</td><td style="text-align:right">'+money(inf/100)+'</td><td style="text-align:right">'+money(df/100)+'</td><td>'+(ok?'confere (até R$ 0,05)':'<b>diferença: conferir</b>')+'</td></tr>'});
+  if(nconf)h+='<h3 style="margin-top:14px">Conferência com o recibo emitido</h3><div class="tablewrap"><table><thead><tr><th>Item</th><th style="text-align:right">Simulado</th><th style="text-align:right">Recibo</th><th style="text-align:right">Diferença</th><th>Situação</th></tr></thead><tbody>'+cr+'</tbody></table></div>';
+  if(av.length)h+='<div class="notice warn"><b>Pontos de atenção</b><ul>'+av.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>';
+  out.innerHTML=h;
+}
+(function(){var c=$('fComp');if(c&&!c.value){var d=new Date();c.value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}folhaDias()})();
 function tabela42(){var r='<div class="tablewrap"><table><thead><tr><th>Dia</th><th>Trabalha?</th><th>Entrada</th><th>Saída</th><th>Intervalo (min)</th><th>Horas líquidas</th></tr></thead><tbody>';for(var i=0;i<7;i++){var t=$('t42_'+i).checked;r+='<tr><td>'+esc(days[i])+'</td><td>'+(t?'Sim':'Não')+'</td><td>'+esc(t?($('e42_'+i).value||'—'):'—')+'</td><td>'+esc(t?($('s42_'+i).value||'—'):'—')+'</td><td>'+esc(t?String($('i42_'+i).value||'—'):'—')+'</td><td>'+esc($('h42_'+i).textContent||'')+'</td></tr>'}return r+'</tbody></table></div>'}
-var IDS_ESTUDO={j42:['empresa42','nome42'],x36:['empresa36','nome36'],apr:['apEmpresa','apNome'],dia:['dEmpresa','dNome']};
+var IDS_ESTUDO={j42:['empresa42','nome42'],x36:['empresa36','nome36'],apr:['apEmpresa','apNome'],dia:['dEmpresa','dNome'],folha:['fEmpresa','fNome']};
 function imprimirEstudo(tipo){
   if(tipo)$('rTipo').value=tipo;
   tipo=$('rTipo').value;
