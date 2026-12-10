@@ -349,6 +349,8 @@ body:not(.imprimindo) #printArea{display:none!important}
 <div><label>Descontar vale-transporte?</label><select id="fVtOpt"><option value="nao">Não</option><option value="sim">Sim (até 6% do salário base)</option></select></div>
 <div><label>Dependentes para o IRRF</label><input id="fDep" type="number" min="0" step="1" value="0"></div>
 <div><label>Outros descontos (R$)</label><input id="fOutD" inputmode="decimal" placeholder="0,00"></div>
+<div><label>Contribuição assistencial (convenção)</label><select id="fCA"><option value="n">Não descontar</option><option value="s">Descontar sobre o total de vencimentos</option></select></div>
+<div><label>Percentual da contribuição assistencial (%)</label><input id="fCAp" inputmode="decimal" value="2" placeholder="2"></div>
 </div>
 </details>
 <details class="bloco"><summary><b>4. Faltas e atrasos</b><span class="dica">Só se houver no mês</span></summary>
@@ -1184,6 +1186,7 @@ function inssProg(baseC){var F=[[162100,.075],[290284,.09],[435427,.12],[847555,
 function irrfCalc(rendC,inssC,dep){var d1=inssC+dep*18959,d2=60720,simp=d2>d1,ded=Math.max(d1,d2),base=Math.max(0,rendC-ded),T=[[242880,0,0],[282665,.075,18216],[375105,.15,39416],[466468,.225,67549],[Infinity,.275,90873]],imp=0;for(var i=0;i<T.length;i++){if(base<=T[i][0]){imp=Math.max(0,Math.round(base*T[i][1])-T[i][2]);break}}var red=0;if(rendC<=500000)red=Math.min(imp,31289);else if(rendC<=735000)red=Math.min(imp,Math.max(0,Math.round(97862-0.133145*rendC)));return{base:base,imp:imp,red:red,irrf:Math.max(0,imp-red),simp:simp}}
 function cent(id){return Math.round(numBR($(id).value)*100)}
 function folhaCalc(){
+  if($('fCA').value==='s')$('fCA').closest('details').open=true;
   [['fHeSim','s'],['fAuxSim','s']].forEach(function(x){if($(x[0]).value===x[1])$(x[0]).closest('details').open=true});
   ['fFalt','fSemF','fAtr','fFJust','fVt','fOutD','fcVenc','fcInss','fcLiq'].forEach(function(id){var e=$(id);if(e&&String(e.value).trim()!==''&&+String(e.value).replace(',','.')!==0&&e.value!=='0:00')e.closest('details').open=true});
   var out=$('folhaOut'),t=$('fTipo').value,salC=cent('fSal'),jor=hhNum($('fJor').value),uteis=Math.round(+$('fUteis').value||0),dom=Math.round(+$('fDom').value||0),L=$('fHeSim').value==='s'?heLer('fHeBox'):[],A=$('fAuxSim').value==='s'?auxLer('fAuxBox'):[],outT=A.reduce(function(a,x){return a+(x.t==='s'?x.v:0)},0),outN=A.reduce(function(a,x){return a+(x.t==='n'?x.v:0)},0),vt=cent('fVt'),dep=Math.max(0,Math.round(+$('fDep').value||0)),outD=cent('fOutD');
@@ -1193,7 +1196,7 @@ function folhaCalc(){
   nF=Math.max(0,+$('fFalt').value||0),semF=Math.max(0,Math.round(+$('fSemF').value||0)),descF=Math.round(nF*salC/30),descA=Math.round(hhNum($('fAtr').value)*vhC),descD=($('fDsrF').value==='s')?Math.round(semF*salC/30):0,
   trib=salC+heT+dsr+outT-descF-descA-descD,venc=salC+heT+dsr+outT+outN,inss=inssProg(Math.min(trib,847555)),ir=irrfCalc(trib,inss,dep),
   vtd=0;if($('fVtOpt').value==='sim'){var lim=Math.round(salC*0.06);vtd=vt>0?Math.min(lim,vt):lim}
-  var desc=inss+ir.irrf+vtd+outD+descF+descA+descD,liq=venc-desc,fgts=Math.round(trib*0.08),av=[];
+  var caP=Math.max(0,parseFloat(String($('fCAp').value).replace(',','.'))||0),ca=$('fCA').value==='s'?Math.round(venc*caP/100):0,desc=inss+ir.irrf+vtd+outD+ca+descF+descA+descD,liq=venc-desc,fgts=Math.round(trib*0.08),av=[];
   var cab=[];if(vv('fEmpresa').trim())cab.push((t==='dom'?'Empregador: ':'Empresa: ')+esc(vv('fEmpresa').trim()));if(vv('fNome').trim())cab.push('Funcionário(a): '+esc(vv('fNome').trim()));if(vv('fComp'))cab.push('Competência: '+esc(vv('fComp').slice(5,7)+'/'+vv('fComp').slice(0,4)));
   var h=cab.length?'<p style="margin-top:14px"><b>'+cab.join(' • ')+'</b></p>':'';
   function lin(d,r,v,dc){return '<tr><td>'+d+'</td><td>'+r+'</td><td style="text-align:right">'+(v?money(v/100):'')+'</td><td style="text-align:right">'+(dc?money(dc/100):'')+'</td></tr>'}
@@ -1207,6 +1210,7 @@ function folhaCalc(){
   rows+=lin('INSS',fmtN(trib>0?inss/trib*100:0)+'%',0,inss);
   rows+=lin('IRRF',ir.irrf===0?'isento':'',0,ir.irrf);
   if(vtd)rows+=lin('Vale-transporte (desconto)','até 6% do salário base',0,vtd);
+  if(ca)rows+=lin('Contribuição assistencial (convenção)',fmtN(caP)+'% dos vencimentos',0,ca);
   if(outD)rows+=lin('Outros descontos','',0,outD);
   rows+='<tr><td><b>Totais</b></td><td></td><td style="text-align:right"><b>'+money(venc/100)+'</b></td><td style="text-align:right"><b>'+money(desc/100)+'</b></td></tr><tr><td><b>Valor líquido</b></td><td></td><td colspan="2" style="text-align:right"><b>'+money(liq/100)+'</b></td></tr>';
   h+='<h3 style="margin-top:14px">Recibo simulado</h3><div class="tablewrap"><table><thead><tr><th>Descrição</th><th>Referência</th><th style="text-align:right">Vencimentos</th><th style="text-align:right">Descontos</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
@@ -1221,6 +1225,7 @@ function folhaCalc(){
   if(+$('fFJust').value>0)av.push('Faltas justificadas ('+(+$('fFJust').value)+' dia/s) não geram desconto de salário nem de DSR. Confira se o motivo está no art. 473 da CLT, é atestado médico ou foi abonado.');
   if(nF>5)av.push('Mais de 5 faltas injustificadas no período aquisitivo reduzem os dias de férias (art. 130 da CLT). Use a aba "Férias e 13º".');
   if(descF||descD)av.push('Desconto de falta = salário ÷ 30 por dia. DSR perdido = 1 dia de salário por semana com falta. Se a convenção ou o contrato trouxer regra diferente, vale a regra mais favorável prevista; confira.');
+  if(ca)av.push('Contribuição assistencial: desconto simulado de '+fmtN(caP)+'% sobre o total de vencimentos. Na convenção de Campos Novos (SC000216/2026) é de 2% em janeiro e 2% em setembro, recolhida até o dia 10 do mês seguinte, e a cláusula prevê o direito de oposição. Só desconte se a convenção do cliente prevê, no mês certo, e se o empregado não se opôs. Não entra na base de INSS, IRRF nem FGTS.');
   if(jor<44&&L.length>0)av.push('Jornada contratada de '+fmtN(jor)+' h por semana: o divisor da hora normal é '+fmtN(div)+'. Confira se o contrato prevê essa jornada (para 44 h o divisor é 220).');
   if(t==='dom'){var ip=Math.round(trib*0.08),ind=Math.round(trib*0.032);h+='<h3 style="margin-top:14px">Encargos do empregador doméstico (estimativa)</h3><div class="tablewrap"><table><tbody><tr><td>INSS patronal (8%)</td><td style="text-align:right">'+money(ip/100)+'</td></tr><tr><td>FGTS (8%)</td><td style="text-align:right">'+money(fgts/100)+'</td></tr><tr><td>FGTS antecipação da indenização (3,2%)</td><td style="text-align:right">'+money(ind/100)+'</td></tr></tbody></table></div><p class="muted" style="font-size:12px">Não inclui outros itens do DAE do eSocial (como o seguro contra acidentes). Confira a guia gerada no eSocial.</p>'}
   else h+='<p class="muted" style="font-size:12px">INSS patronal, RAT e terceiros dependem do regime tributário da empresa e não foram calculados.</p>';
