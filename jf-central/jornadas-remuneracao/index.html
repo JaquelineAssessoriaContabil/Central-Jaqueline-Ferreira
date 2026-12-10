@@ -13,7 +13,7 @@ header{background:linear-gradient(120deg,#fff,#f6e9ee);border-bottom:1px solid v
 .brand{color:var(--rose);font-weight:800;letter-spacing:.12em;font-size:12px}
 h1{font-size:clamp(24px,4vw,34px);margin:5px 0;color:#563b48}
 .sub{color:var(--muted);max-width:800px}
-nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+nav{display:flex;flex-direction:column;gap:10px;margin:18px 0}nav .ng{display:flex;align-items:center;gap:10px}nav .nl{flex:0 0 150px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#8E6F6B}nav .nr{display:flex;gap:8px;flex-wrap:wrap}@media(max-width:700px){nav .ng{flex-direction:column;align-items:flex-start;gap:4px}nav .nl{flex:none}}
 nav a{display:inline-flex;align-items:center;text-decoration:none;border:0;border-radius:10px;padding:11px 15px;background:#eee3e8;color:#684455;font-weight:700;cursor:pointer}
 nav a:focus,nav a:hover,nav a.active{background:var(--rose);color:white}
 .panel{scroll-margin-top:14px}
@@ -44,7 +44,7 @@ footer{padding:22px 16px;color:var(--muted);font-size:12px;text-align:center}
 @media(max-width:640px){
 header{padding:18px 8px}
 h1{font-size:23px}
-nav{gap:6px;margin:14px 0}
+nav{gap:8px;margin:14px 0}nav .nr{gap:6px}
 nav a{padding:9px 12px;font-size:14px}
 .card{padding:14px;border-radius:14px}
 table{min-width:0}
@@ -118,16 +118,20 @@ body:not(.imprimindo) #printArea{display:none!important}
 </div></header>
 <div class="wrap no-print"><div class="notice" id="avisoUso"><b>Uso exclusivo.</b> Esta ferramenta foi cedida para uso pessoal de quem a recebeu, de forma gratuita. É proibido vender, alugar, licenciar, sublicenciar ou de qualquer forma comercializá-la, e também repassá-la a terceiros sem autorização de Jaqueline Ferreira Assessoria Contábil. Todos os direitos reservados.</div></div>
 <main class="wrap">
-<nav class="no-print">
+<nav class="no-print" aria-label="Ferramentas">
+<div class="ng"><span class="nl">Jornada e escalas</span><div class="nr">
 <a class="active" href="#j42">Jornada semanal</a>
 <a href="#x36">Escala 12x36</a>
 <a href="#hora">Trabalho por hora</a>
 <a href="#aprendiz">Aprendiz</a>
-<a href="#diarista">Diarista</a>
-<a href="#folha">Folha</a><a href="#ferias13">Férias e 13º</a>
+<a href="#diarista">Diarista</a></div></div>
+<div class="ng"><span class="nl">Folha de pagamento</span><div class="nr">
+<a href="#folha">Folha mensal</a>
+<a href="#ferias13">Férias e 13º</a></div></div>
+<div class="ng"><span class="nl">Apoio</span><div class="nr">
 <a href="#relatorio">Relatório PDF</a>
 <a href="#cct">Convenção coletiva</a>
-<a href="#base">Base legal</a>
+<a href="#base">Base legal</a></div></div>
 </nav>
 
 <div class="card no-print" id="convBar" style="margin-top:0">
