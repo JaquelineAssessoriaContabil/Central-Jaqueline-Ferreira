@@ -124,7 +124,7 @@ body:not(.imprimindo) #printArea{display:none!important}
 <a href="#hora">Trabalho por hora</a>
 <a href="#aprendiz">Aprendiz</a>
 <a href="#diarista">Diarista</a>
-<a href="#folha">Folha</a>
+<a href="#folha">Folha</a><a href="#ferias13">Férias e 13º</a>
 <a href="#relatorio">Relatório PDF</a>
 <a href="#cct">Convenção coletiva</a>
 <a href="#base">Base legal</a>
@@ -279,6 +279,38 @@ body:not(.imprimindo) #printArea{display:none!important}
 </div>
 </section>
 
+<section id="ferias13" class="panel">
+<div class="card">
+<h2>Férias e 13º salário</h2>
+<p class="muted">Simulação avulsa para conferência. O salário e os dados do funcionário vêm das outras abas. INSS e IRRF seguem as tabelas de 2026 já usadas na Folha. <b>Rescisão ainda não está nesta ferramenta.</b></p>
+<div class="grid">
+<div><label>Tipo</label><select id="xTipo"><option value="clt">Colaborador (CLT)</option><option value="dom">Empregado(a) doméstico(a)</option></select></div>
+<div><label>Empresa / empregador</label><input id="xEmpresa" placeholder="Nome"></div>
+<div><label>Funcionário(a)</label><input id="xNome" placeholder="Nome"></div>
+<div><label>Salário base mensal (R$)</label><input id="xSal" inputmode="decimal" placeholder="Ex.: 2.094,00 (exemplo)"></div>
+<div><label>Média de horas extras e variáveis (R$/mês)</label><input id="xMed" inputmode="decimal" placeholder="0,00"></div>
+<div><label>Dependentes para o IRRF</label><input id="xDep" type="number" min="0" step="1" value="0"></div>
+</div>
+<h3 style="margin-top:16px">13º salário</h3>
+<div class="grid">
+<div><label>Meses trabalhados no ano (avos, 1 a 12)</label><input id="xAvos" type="number" min="0" max="12" step="1" value="12"></div>
+<div><label>Qual parcela simular?</label><select id="xParc"><option value="2">2ª parcela (com INSS e IRRF)</option><option value="1">1ª parcela (50%, sem descontos)</option><option value="u">Parcela única</option></select></div>
+<div><label>Valor já pago na 1ª parcela (R$), se não for 50%</label><input id="xP1" inputmode="decimal" placeholder="Deixe vazio para 50%"></div>
+</div>
+<div class="actions no-print"><button class="btn primary" onclick="calc13()">Simular 13º</button></div>
+<div id="out13"></div>
+<h3 style="margin-top:16px">Férias</h3>
+<div class="grid">
+<div><label>Faltas injustificadas no período aquisitivo</label><input id="xFal" type="number" min="0" step="1" value="0"></div>
+<div><label>Dias de férias que vai gozar</label><input id="xGozo" type="number" min="0" max="30" step="1" value="30"></div>
+<div><label>Vender 1/3 das férias (abono pecuniário)?</label><select id="xAbono"><option value="n">Não</option><option value="s">Sim</option></select></div>
+<div><label>Férias proporcionais? (meses de 1 a 11)</label><input id="xFavos" type="number" min="0" max="12" step="1" placeholder="Vazio = período completo"></div>
+</div>
+<div class="actions no-print"><button class="btn primary" onclick="calcFerias()">Simular férias</button><button class="btn ghost" onclick="imprimirEstudo('fer')">Imprimir / PDF</button></div>
+<div id="outFer"></div>
+</div>
+</section>
+
 <section id="folha" class="panel">
 <div class="card">
 <h2>Simulação de folha de pagamento</h2>
@@ -300,6 +332,11 @@ body:not(.imprimindo) #printArea{display:none!important}
 <div><label>Descontar vale-transporte?</label><select id="fVtOpt"><option value="nao">Não</option><option value="sim">Sim (até 6% do salário base)</option></select></div>
 <div><label>Dependentes para o IRRF</label><input id="fDep" type="number" min="0" step="1" value="0"></div>
 <div><label>Outros descontos (R$)</label><input id="fOutD" inputmode="decimal" placeholder="0,00"></div>
+<div><label>Faltas injustificadas (dias)</label><input id="fFalt" type="number" min="0" step="1" value="0"></div>
+<div><label>Semanas com falta (perde o DSR)</label><input id="fSemF" type="number" min="0" step="1" value="0"></div>
+<div><label>Descontar o DSR da semana da falta?</label><select id="fDsrF"><option value="s">Sim (art. 6º da Lei 605/1949)</option><option value="n">Não</option></select></div>
+<div><label>Atrasos / saídas antecipadas (hh:mm)</label><input id="fAtr" type="text" inputmode="decimal" placeholder="0:00"></div>
+<div><label>Faltas justificadas (dias, sem desconto)</label><input id="fFJust" type="number" min="0" step="1" value="0"></div>
 </div>
 <h3 style="margin-top:16px">Recibo emitido pelo sistema (opcional, para conferir)</h3>
 <div class="grid">
@@ -313,6 +350,12 @@ body:not(.imprimindo) #printArea{display:none!important}
 <div><label>FGTS do mês (R$)</label><input id="fcFgts" inputmode="decimal"></div>
 <div><label>Valor líquido (R$)</label><input id="fcLiq" inputmode="decimal"></div>
 </div>
+<div class="notice" style="margin-top:12px"><b>Anexar o PDF da folha / recibo para conferir</b><br>
+<span class="muted">Funciona com PDF que tem texto selecionável (não vale foto ou PDF escaneado). O arquivo é lido só neste navegador, nada é enviado. Se não abrir, abra o PDF, copie o texto e cole na caixa abaixo.</span>
+<div class="grid" style="margin-top:8px"><div><label>PDF do recibo</label><input id="fPdf" type="file" accept="application/pdf,.pdf"></div>
+<div style="grid-column:1/-1"><label>Ou cole aqui o texto copiado do PDF</label><textarea id="fPdfTxt" rows="4" placeholder="Cole o texto do recibo"></textarea></div></div>
+<div class="actions no-print"><button class="btn ghost" type="button" onclick="lerRecibo()">Ler recibo e preencher a conferência</button></div>
+<div id="fPdfOut"></div></div>
 <div class="notice" style="margin-top:12px">Dias úteis e domingos/feriados são preenchidos pela competência, com os feriados <b>nacionais</b>. Ajuste à mão se houver feriado estadual ou municipal. Férias, 13º, rescisão, faltas e atrasos não são simulados.</div>
 <div class="actions no-print"><button class="btn primary" onclick="folhaCalc()">Simular folha</button><button class="btn ghost" onclick="imprimirEstudo('folha')">Imprimir / PDF</button></div>
 <div id="folhaOut" aria-live="polite"></div>
@@ -329,7 +372,7 @@ body:not(.imprimindo) #printArea{display:none!important}
 <div><label>CNPJ</label><input id="rCnpj" placeholder="00.000.000/0000-00"></div>
 <div><label>Nome do cliente / responsável</label><input id="rCliente" placeholder="Nome do responsável"></div>
 <div><label>Município/UF</label><input id="rCidade" placeholder="Videira/SC"></div>
-<div><label>Tipo de relatório</label><select id="rTipo"><option value="j42">Estudo de jornada semanal</option><option value="x36">Escala 12x36</option><option value="hora">Simulação de empregado horista</option><option value="inter">Simulação de contrato intermitente</option><option value="apr">Jovem aprendiz — jornada e remuneração</option><option value="dia">Diarista (doméstica ou em empresa)</option><option value="folha">Simulação de folha de pagamento</option></select></div>
+<div><label>Tipo de relatório</label><select id="rTipo"><option value="j42">Estudo de jornada semanal</option><option value="x36">Escala 12x36</option><option value="hora">Simulação de empregado horista</option><option value="inter">Simulação de contrato intermitente</option><option value="apr">Jovem aprendiz — jornada e remuneração</option><option value="dia">Diarista (doméstica ou em empresa)</option><option value="fer">Férias e 13º salário</option><option value="folha">Simulação de folha de pagamento</option></select></div>
 <div><label>Data de emissão</label><input id="rData" type="date"></div>
 <div><label>Responsável técnico</label><input id="rResp" value="Jaqueline do Prado Ferreira"></div>
 <div><label>Registro profissional (CRCSC)</label><input id="rRegistro" placeholder="Informe o número do CRCSC"></div>
@@ -580,6 +623,7 @@ function montarRelatorio(){
     hora:{title:'Cálculo do Valor da Hora e Adicionais',source:'outValorHoraCompleto',desc:'Valor-hora, DSR estimado e provisões proporcionais de 13º e férias, além dos adicionais informados.'},
     inter:{title:'Simulação — Contrato de Trabalho Intermitente',source:'outInter',desc:'Estimativa das parcelas de uma convocação, sujeita à conferência.'},
     folha:{title:'Simulação de Folha de Pagamento',source:'folhaOut',desc:'Simulação do recibo mensal com proventos, descontos, bases de cálculo e conferência com o recibo emitido.'},
+    fer:{title:'Simulação de Férias e 13º Salário',source:'outFer',desc:'Simulação de férias (com 1/3 e abono) e de parcelas do 13º salário, com INSS e IRRF.'},
     dia:{title:'Estudo de Jornada de Diarista',source:'diaOut',desc:'Enquadramento do diarista, jornada semanal, valor-hora da diária e valores de referência.'},
     apr:{title:'Estudo de Jornada e Remuneração do Jovem Aprendiz',source:'apOut',desc:'Jornada semanal do aprendiz, horas na empresa e de aula, valor-hora e remuneração estimada.'},
     risco:{title:'Análise Inicial de Modelo de Contratação',source:'outRisco',desc:'Triagem de sinais de risco na prestação de serviços.'}
@@ -1022,7 +1066,7 @@ heAdd('dHeBox',0,50);heAdd('fHeBox',0,50);auxAdd('fAuxBox');
 /* ===== Dados compartilhados entre as abas: preencher uma vez aparece nas outras ===== */
 function heCopy(a,b){var L=heLer(a+'HeBox'),bx=$(b+'HeBox');bx.innerHTML='';if(L.length)L.forEach(function(x){heAdd(b+'HeBox',x.raw,x.p)});else heAdd(b+'HeBox',0,50);$(b+'HeSim').value=$(a+'HeSim').value;$(b+'Modo').value=$(a+'Modo').value;togBox(b+'HeSim',b+'HeWrap')}
 (function(){
-  var G=[['empresa42','empresa36','apEmpresa','dEmpresa','fEmpresa','rEmpresa'],['nome42','nome36','apNome','dNome','fNome'],['salMensal','dSal','fSal'],['dModo','fModo']];
+  var G=[['empresa42','empresa36','apEmpresa','dEmpresa','fEmpresa','xEmpresa','rEmpresa'],['nome42','nome36','apNome','dNome','fNome','xNome'],['salMensal','dSal','fSal','xSal'],['dModo','fModo']];
   G.forEach(function(g){g.forEach(function(id){var el=$(id);if(!el)return;el.addEventListener('input',function(){g.forEach(function(o){if(o!==id&&$(o))$(o).value=el.value})})})});
   function jorSync(){var d=+$('dDias').value||0,h=hhNum($('dHoras').value),j=$('fJor');if(d>0&&h>0&&!j.dataset.manual)j.value=String(Math.round(d*h*100)/100).replace('.',',')}
   ['dDias','dHoras'].forEach(function(id){$(id).addEventListener('input',jorSync)});
@@ -1045,9 +1089,10 @@ function folhaCalc(){
   var falta=[];if(salC<=0)falta.push('salário base');if(jor<=0)falta.push('jornada semanal');if(L.length>0&&uteis<=0)falta.push('dias úteis do mês');
   if(falta.length){out.innerHTML='<div class="notice warn"><b>Falta preencher:</b> '+falta.join(', ')+'.</div>';return}
   var div=Math.max(1,Math.min(jor,44)*5),vhC=salC/div,hel=L.map(function(x){return heValor(x.q,vhC,x.p,$('fModo').value)}),heT=hel.reduce(function(a,b){return a+b},0),dsr=uteis>0?Math.round(heT/uteis*dom):0,
-  trib=salC+heT+dsr+outT,venc=trib+outN,inss=inssProg(Math.min(trib,847555)),ir=irrfCalc(trib,inss,dep),
+  nF=Math.max(0,+$('fFalt').value||0),semF=Math.max(0,Math.round(+$('fSemF').value||0)),descF=Math.round(nF*salC/30),descA=Math.round(hhNum($('fAtr').value)*vhC),descD=($('fDsrF').value==='s')?Math.round(semF*salC/30):0,
+  trib=salC+heT+dsr+outT-descF-descA-descD,venc=salC+heT+dsr+outT+outN,inss=inssProg(Math.min(trib,847555)),ir=irrfCalc(trib,inss,dep),
   vtd=0;if($('fVtOpt').value==='sim'){var lim=Math.round(salC*0.06);vtd=vt>0?Math.min(lim,vt):lim}
-  var desc=inss+ir.irrf+vtd+outD,liq=venc-desc,fgts=Math.round(trib*0.08),av=[];
+  var desc=inss+ir.irrf+vtd+outD+descF+descA+descD,liq=venc-desc,fgts=Math.round(trib*0.08),av=[];
   var cab=[];if(vv('fEmpresa').trim())cab.push((t==='dom'?'Empregador: ':'Empresa: ')+esc(vv('fEmpresa').trim()));if(vv('fNome').trim())cab.push('Funcionário(a): '+esc(vv('fNome').trim()));if(vv('fComp'))cab.push('Competência: '+esc(vv('fComp').slice(5,7)+'/'+vv('fComp').slice(0,4)));
   var h=cab.length?'<p style="margin-top:14px"><b>'+cab.join(' • ')+'</b></p>':'';
   function lin(d,r,v,dc){return '<tr><td>'+d+'</td><td>'+r+'</td><td style="text-align:right">'+(v?money(v/100):'')+'</td><td style="text-align:right">'+(dc?money(dc/100):'')+'</td></tr>'}
@@ -1055,6 +1100,9 @@ function folhaCalc(){
   L.forEach(function(x,i){rows+=lin('Horas extras '+x.p+'%',heTxt(x.q,$('fModo').value),hel[i],0)});
   if(dsr)rows+=lin('Reflexo das horas extras no DSR',uteis+' úteis / '+dom+' dom. e fer.',dsr,0);
   A.forEach(function(x){if(x.t!=='i')rows+=lin(esc(x.d||'Auxílio')+(x.t==='s'?' (tributável)':' (não tributável)'),'',x.v,0)});
+  if(descF)rows+=lin('Faltas injustificadas',fmtN(nF)+' dia(s)',0,descF);
+  if(descA)rows+=lin('Atrasos / saídas antecipadas',fmtHM(hhNum($('fAtr').value)),0,descA);
+  if(descD)rows+=lin('DSR perdido por falta',semF+' semana(s)',0,descD);
   rows+=lin('INSS',fmtN(trib>0?inss/trib*100:0)+'%',0,inss);
   rows+=lin('IRRF',ir.irrf===0?'isento':'',0,ir.irrf);
   if(vtd)rows+=lin('Vale-transporte (desconto)','até 6% do salário base',0,vtd);
@@ -1068,6 +1116,10 @@ function folhaCalc(){
   var cp=$('fComp').value;if(/^\d{4}-\d{2}$/.test(cp)){var nd=new Date(+cp.slice(0,4),+cp.slice(5,7),0).getDate();if(uteis+dom!==nd)av.push('Dias úteis ('+uteis+') + domingos e feriados ('+dom+') = '+(uteis+dom)+', mas '+cp.slice(5,7)+'/'+cp.slice(0,4)+' tem '+nd+' dias. Confira os dois campos, porque o DSR das horas extras depende deles.')}
   var inf=A.filter(function(x){return x.t==='i'});if(inf.length)av.push('Informativo, fora dos totais do recibo: '+inf.map(function(x){return (x.d||'Auxílio')+' '+money(x.v/100)}).join('; ')+'.');
   if(A.some(function(x){return x.t==='n'}))av.push('Auxílios marcados como não tributáveis ficam fora da base de INSS, IRRF e FGTS. Confira a natureza de cada um (ex.: vale-alimentação em dinheiro costuma ser tributável).');
+  if(nF>0&&semF===0&&$('fDsrF').value==='s')av.push('Há faltas, mas "Semanas com falta" está 0: o DSR não foi descontado. Informe em quantas semanas diferentes houve falta (a falta perde o DSR da semana, art. 6º da Lei 605/1949).');
+  if(+$('fFJust').value>0)av.push('Faltas justificadas ('+(+$('fFJust').value)+' dia/s) não geram desconto de salário nem de DSR. Confira se o motivo está no art. 473 da CLT, é atestado médico ou foi abonado.');
+  if(nF>5)av.push('Mais de 5 faltas injustificadas no período aquisitivo reduzem os dias de férias (art. 130 da CLT). Use a aba "Férias e 13º".');
+  if(descF||descD)av.push('Desconto de falta = salário ÷ 30 por dia. DSR perdido = 1 dia de salário por semana com falta. Se a convenção ou o contrato trouxer regra diferente, vale a regra mais favorável prevista; confira.');
   if(jor<44&&L.length>0)av.push('Jornada contratada de '+fmtN(jor)+' h por semana: o divisor da hora normal é '+fmtN(div)+'. Confira se o contrato prevê essa jornada (para 44 h o divisor é 220).');
   if(t==='dom'){var ip=Math.round(trib*0.08),ind=Math.round(trib*0.032);h+='<h3 style="margin-top:14px">Encargos do empregador doméstico (estimativa)</h3><div class="tablewrap"><table><tbody><tr><td>INSS patronal (8%)</td><td style="text-align:right">'+money(ip/100)+'</td></tr><tr><td>FGTS (8%)</td><td style="text-align:right">'+money(fgts/100)+'</td></tr><tr><td>FGTS antecipação da indenização (3,2%)</td><td style="text-align:right">'+money(ind/100)+'</td></tr></tbody></table></div><p class="muted" style="font-size:12px">Não inclui outros itens do DAE do eSocial (como o seguro contra acidentes). Confira a guia gerada no eSocial.</p>'}
   else h+='<p class="muted" style="font-size:12px">INSS patronal, RAT e terceiros dependem do regime tributário da empresa e não foram calculados.</p>';
@@ -1080,8 +1132,117 @@ function folhaCalc(){
   out.innerHTML=h;
 }
 (function(){var c=$('fComp');if(c)c.addEventListener('input',folhaDias);if(c&&!c.value){var d=new Date();c.value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}folhaDias()})();
+
+
+/* ===== Leitura de PDF (texto selecionável) — tudo no navegador ===== */
+function a85(d){var s='',i;for(i=0;i<d.length;i++)s+=String.fromCharCode(d[i]);s=s.replace(/\s/g,'');var e=s.indexOf('~>');if(e>=0)s=s.slice(0,e);if(s.slice(0,2)==='<~')s=s.slice(2);var o=[],n=0,g=[];for(i=0;i<s.length;i++){var c=s[i];if(c==='z'&&!g.length){o.push(0,0,0,0);continue}g.push(s.charCodeAt(i)-33);if(g.length===5){var v=0,k;for(k=0;k<5;k++)v=v*85+g[k];o.push((v>>>24)&255,(v>>>16)&255,(v>>>8)&255,v&255);g=[]}}if(g.length>1){var m=g.length,k2;while(g.length<5)g.push(84);var v2=0;for(k2=0;k2<5;k2++)v2=v2*85+g[k2];var by=[(v2>>>24)&255,(v2>>>16)&255,(v2>>>8)&255,v2&255];for(k2=0;k2<m-1;k2++)o.push(by[k2])}return new Uint8Array(o)}
+async function pdfTexto(buf){
+  var b=new Uint8Array(buf),lat='',i;for(i=0;i<b.length;i+=8192)lat+=String.fromCharCode.apply(null,b.subarray(i,i+8192));
+  var cm={},blocos=[],re=/(<<(?:(?!>>\s*stream)[\s\S])*?>>)\s*stream\r?\n/g,m;
+  while((m=re.exec(lat))){var ini=re.lastIndex,fim=lat.indexOf('endstream',ini);if(fim<0)break;var dic=m[1],dados=b.subarray(ini,fim);
+    if(/ASCII85Decode/.test(dic)){dados=a85(dados)}
+    if(/FlateDecode/.test(dic)){try{var ds=new DecompressionStream('deflate'),w=ds.writable.getWriter();w.write(dados);w.close();dados=new Uint8Array(await new Response(ds.readable).arrayBuffer())}catch(e){re.lastIndex=fim;continue}}
+    var tx='';for(i=0;i<dados.length;i+=8192)tx+=String.fromCharCode.apply(null,dados.subarray(i,i+8192));
+    if(/beginbfchar|beginbfrange/.test(tx)){
+      tx.replace(/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/g,function(_,a,c){if(a.length<=4)cm[parseInt(a,16)]=String.fromCharCode(parseInt(c.slice(0,4),16));return ''});
+      tx.replace(/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/g,function(_,a,z,c){var x=parseInt(a,16),y=parseInt(z,16),u=parseInt(c.slice(0,4),16);if(y-x<300)for(var k=x;k<=y;k++)cm[k]=String.fromCharCode(u+k-x);return ''})}
+    else if(/\bBT\b/.test(tx))blocos.push(tx);
+    re.lastIndex=fim}
+  function hex(h){var o='',n=h.length>=4&&Object.keys(cm).length?4:2,k;for(k=0;k+n<=h.length;k+=n){var c=parseInt(h.substr(k,n),16);o+=cm[c]!==undefined?cm[c]:(n===2?String.fromCharCode(c):'')}return o}
+  function lit(t){return t.replace(/\\([nrtbf()\\])/g,function(_,c){return {n:'\n',r:'',t:' ',b:'',f:''}[c]!==undefined?{n:'\n',r:'',t:' ',b:'',f:''}[c]:c}).replace(/\\(\d{1,3})/g,function(_,o){return String.fromCharCode(parseInt(o,8))})}
+  var out='';
+  blocos.forEach(function(tx){
+    var tk=/\((?:\\.|[^\\)])*\)|<[0-9A-Fa-f\s]+>|\[|\]|-?\d*\.?\d+|\/?[A-Za-z'"*]+/g,t,pend=[],ultY=null;
+    while((t=tk.exec(tx))){var x=t[0];
+      if(x[0]==='('||(x[0]==='<'&&x.length>2&&x[1]!=='<')){pend.push(x[0]==='('?lit(x.slice(1,-1)):hex(x.replace(/[<>\s]/g,'')));}
+      else if(/^-?\d*\.?\d+$/.test(x)){pend.push(+x);if(pend.length>8)pend.shift()}
+      else if(x==='Tj'||x==='TJ'||x==="'"||x==='"'){var j,sp='';for(j=0;j<pend.length;j++)if(typeof pend[j]==='string')sp+=pend[j];out+=sp;pend=[]}
+      else if(x==='Td'||x==='TD'||x==='Tm'||x==='T*'){var n=pend.filter(function(v){return typeof v==='number'}),y=x==='Tm'?n[n.length-1]:n[n.length-1];
+        if(x==='T*'||(x!=='Tm'&&Math.abs(y||0)>0.5)||(x==='Tm'&&(ultY===null||Math.abs(y-ultY)>0.5)))out+='\n';else out+=' ';
+        if(x==='Tm')ultY=y;pend=[]}
+      else if(x==='ET'){out+='\n';pend=[]}
+      else if(x==='BT'||/^[A-Za-z]+$/.test(x)){pend=[]}}
+  });
+  return out.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim()}
+var MONEY=/\d{1,3}(?:\.\d{3})*,\d{2}/;
+function acharValor(txt,re,janela){var m=re.exec(txt);if(!m)return null;var seg=txt.slice(m.index+m[0].length,m.index+m[0].length+(janela||90)),v=MONEY.exec(seg);return v?{v:v[0],ctx:(m[0]+' '+seg.slice(0,v.index+v[0].length)).replace(/\s+/g,' ').trim()}:null}
+function acharLinha(txt,re){var L=txt.split('\n'),i,r=null;for(i=0;i<L.length;i++){var l=L[i].trim();if(re.test(l)&&!/base|patronal|empresa|c[aá]lc/i.test(l)){var all=(l+' '+(L[i+1]||'')).match(/\d{1,3}(?:\.\d{3})*,\d{2}/g);if(all&&all.length){r={v:all[all.length-1],ctx:(l+' '+(L[i+1]||'')).replace(/\s+/g,' ').trim()};}}}return r}
+async function textoDoArquivo(inp,tx){
+  var t=tx.value.trim();if(t)return t;
+  if(!inp.files||!inp.files[0])return '';
+  var buf=await inp.files[0].arrayBuffer();return await pdfTexto(buf)}
+async function lerRecibo(){
+  var o=$('fPdfOut'),txt='';
+  try{txt=await textoDoArquivo($('fPdf'),$('fPdfTxt'))}catch(e){txt=''}
+  if(!txt||txt.length<20){o.innerHTML='<div class="notice warn"><b>Não consegui ler texto desse PDF.</b> Provavelmente é escaneado ou usa fonte protegida. Abra o PDF, selecione tudo (Ctrl+A), copie (Ctrl+C) e cole na caixa de texto acima.</div>';return}
+  var R=[['Total de vencimentos','fcVenc',acharValor(txt,/total\s+(?:de\s+)?(?:vencimentos|proventos)/i)],
+   ['INSS descontado','fcInss',acharLinha(txt,/^(?:\d+\s+)?(?:desc\w*\.?\s+)?INSS\b/i)],
+   ['IRRF descontado','fcIrrf',acharLinha(txt,/^(?:\d+\s+)?(?:desc\w*\.?\s+)?(?:IRRF|IR\s*RF|imposto\s+de\s+renda)\b/i)],
+   ['Total de descontos','fcDesc',acharValor(txt,/total\s+(?:de\s+)?descontos/i)],
+   ['FGTS do mês','fcFgts',acharValor(txt,/(?:valor\s+)?FGTS\s+(?:do\s+m[eê]s|dep[oó]sito)|dep[oó]sito\s+FGTS/i)],
+   ['Valor líquido','fcLiq',acharValor(txt,/l[ií]quido(?:\s+a\s+receber)?(?:\s*\(?\s*r\$\s*\)?)?/i,60)],
+   ['Base INSS','fcBInss',acharValor(txt,/base\s+(?:de\s+)?c[aá]lc\w*\.?\s+(?:de\s+)?INSS|sal[aá]rio\s+contribui\w+/i)],
+   ['Base FGTS','fcBFgts',acharValor(txt,/base\s+(?:de\s+)?c[aá]lc\w*\.?\s+(?:de\s+)?FGTS/i)],
+   ['Base IRRF','fcBIrrf',acharValor(txt,/base\s+(?:de\s+)?c[aá]lc\w*\.?\s+(?:de\s+)?(?:IRRF|IR\b)/i)]];
+  var ach=0,h='<h4 style="margin-top:10px">Confira o que foi lido</h4><div class="tablewrap"><table><thead><tr><th>Item</th><th style="text-align:right">Valor lido</th><th>Trecho do PDF</th></tr></thead><tbody>';
+  R.forEach(function(r){if(r[2]){ach++;$(r[1]).value=r[2].v;h+='<tr><td>'+r[0]+'</td><td style="text-align:right">R$ '+esc(r[2].v)+'</td><td class="muted">'+esc(r[2].ctx.slice(0,110))+'</td></tr>'}else h+='<tr><td>'+r[0]+'</td><td style="text-align:right">não achei</td><td class="muted">digite à mão, se precisar</td></tr>'});
+  h+='</tbody></table></div><p class="muted" style="font-size:12px">A leitura procura os nomes dos campos no texto. Compare cada valor com o recibo antes de confiar: layouts diferentes podem trocar um valor de lugar. Os valores já foram colocados nos campos de conferência acima; ajuste se algum estiver errado e clique em "Simular folha".</p>';
+  o.innerHTML=ach?h:'<div class="notice warn"><b>Li o texto, mas não achei os totais do recibo.</b> Pode ser outro layout. Cole o texto na caixa ou digite os valores nos campos de conferência.</div>'+'';
+}
+function diasFerias(f){return f<=5?30:f<=14?24:f<=23?18:f<=32?12:0}
+function xCab(){var t=$('xTipo').value,c=[];if(vv('xEmpresa').trim())c.push((t==='dom'?'Empregador: ':'Empresa: ')+esc(vv('xEmpresa').trim()));if(vv('xNome').trim())c.push('Funcionário(a): '+esc(vv('xNome').trim()));return c.length?'<p style="margin-top:14px"><b>'+c.join(' • ')+'</b></p>':''}
+function calc13(){
+  var out=$('out13'),sal=cent('xSal'),med=cent('xMed'),dep=Math.max(0,+$('xDep').value||0),av=Math.max(0,Math.min(12,Math.round(+$('xAvos').value||0)));
+  if(sal<=0){out.innerHTML='<div class="notice warn"><b>Falta preencher:</b> salário base.</div>';return}
+  var rem=sal+med,bruto=Math.round(rem*av/12),mod=$('xParc').value,p1in=cent('xP1'),p1=p1in>0?p1in:Math.round(bruto/2),h=xCab(),rows='',liq=0,av2=[];
+  var inss=inssProg(Math.min(bruto,847555)),ir=irrfCalc(bruto,inss,dep);
+  rows+='<tr><td>13º salário bruto</td><td>'+av+'/12 de '+money(rem/100)+'</td><td style="text-align:right">'+money(bruto/100)+'</td><td></td></tr>';
+  if(mod==='1'){liq=Math.round(bruto/2);rows='<tr><td>1ª parcela do 13º (50%, sem descontos)</td><td>'+av+'/12</td><td style="text-align:right">'+money(liq/100)+'</td><td></td></tr>';av2.push('A 1ª parcela sai sem INSS e sem IRRF; todo o desconto vai na 2ª (Lei 4.749/1965). Prazo: de 1º/fev a 30/nov.')}
+  else{
+    if(mod==='2')rows+='<tr><td>(−) 1ª parcela já paga</td><td></td><td></td><td style="text-align:right">'+money(p1/100)+'</td></tr>';
+    rows+='<tr><td>INSS sobre o 13º</td><td>base separada do salário</td><td></td><td style="text-align:right">'+money(inss/100)+'</td></tr><tr><td>IRRF sobre o 13º</td><td>'+(ir.irrf===0?'isento':'')+'</td><td></td><td style="text-align:right">'+money(ir.irrf/100)+'</td></tr>';
+    liq=bruto-inss-ir.irrf-(mod==='2'?p1:0);
+    rows+='<tr><td><b>Valor líquido a pagar</b></td><td></td><td colspan="2" style="text-align:right"><b>'+money(liq/100)+'</b></td></tr>';
+    av2.push('Prazo da 2ª parcela: até 20/12 (em 2026 cai no domingo, então pague até sexta, 18/12).');
+  }
+  h+='<h3 style="margin-top:14px">Simulação do 13º</h3><div class="tablewrap"><table><thead><tr><th>Descrição</th><th>Referência</th><th style="text-align:right">Vencimentos</th><th style="text-align:right">Descontos</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+  h+='<div class="kpis"><div class="kpi"><span>FGTS sobre o 13º (8%)</span><strong>'+money(Math.round(bruto*0.08)/100)+'</strong></div><div class="kpi"><span>Base IRRF</span><strong>'+money(ir.base/100)+'</strong></div></div>';
+  av2.push('Cada mês com 15 dias ou mais trabalhados conta 1/12 (Lei 4.090/1962). Mês com menos de 15 dias não conta. Confira os avos.');
+  av2.push('O IRRF do 13º usa a tabela e o redutor mensais de 2026 sobre a base própria do 13º. Esse ponto não foi conferido em fonte oficial nesta simulação; confirme no sistema (Domínio) antes de usar o valor.');
+  if(+$('xFal').value>0||0)av2.push('Mais de 15 faltas injustificadas no mês podem fazer perder o avo daquele mês. Confira antes de fechar os avos.');
+  if(med>0)av2.push('Média de variáveis: o 13º é pago sobre a remuneração de dezembro, com média das horas extras e variáveis do ano. Confira o critério da média no seu sistema.');
+  if($('xTipo').value==='dom')av2.push('Doméstico: o empregador também recolhe INSS patronal (8%) e FGTS (8% + 3,2% de indenização) sobre o 13º, na guia do eSocial.');
+  h+='<div class="notice warn"><b>Pontos de atenção</b><ul>'+av2.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>';
+  out.innerHTML=h;
+}
+function calcFerias(){
+  var out=$('outFer'),sal=cent('xSal'),med=cent('xMed'),dep=Math.max(0,+$('xDep').value||0),fal=Math.max(0,Math.round(+$('xFal').value||0)),gozo=Math.max(0,Math.round(+$('xGozo').value||0)),prop=String($('xFavos').value).trim()!==''?Math.max(0,Math.min(12,Math.round(+$('xFavos').value||0))):null,ab=$('xAbono').value==='s';
+  if(sal<=0){out.innerHTML='<div class="notice warn"><b>Falta preencher:</b> salário base.</div>';return}
+  var direito=diasFerias(fal),av=[],h=xCab();
+  if(prop!==null)direito=Math.round(30*prop/12*100)/100;
+  if(direito<=0){out.innerHTML=h+'<div class="notice warn"><b>Sem direito a férias:</b> mais de 32 faltas injustificadas no período aquisitivo (art. 130 da CLT).</div>';return}
+  var abDias=ab?Math.floor(direito/3):0,maxGozo=direito-abDias;
+  if(gozo>maxGozo||prop!==null&&gozo===30)gozo=maxGozo;
+  var vd=(sal+med)/30,vG=Math.round(vd*gozo),vAb=Math.round(vd*abDias),t1=Math.round(vG/3),t1Ab=Math.round(vAb/3);
+  var base=vG+t1,inss=inssProg(Math.min(base,847555)),ir=irrfCalc(base,inss,dep),fgts=Math.round(base*0.08);
+  var rows='<tr><td>Férias gozadas</td><td>'+fmtN(gozo)+' dia(s)</td><td style="text-align:right">'+money(vG/100)+'</td><td></td></tr><tr><td>1/3 constitucional</td><td></td><td style="text-align:right">'+money(t1/100)+'</td><td></td></tr>';
+  if(abDias)rows+='<tr><td>Abono pecuniário (venda de dias)</td><td>'+abDias+' dia(s)</td><td style="text-align:right">'+money(vAb/100)+'</td><td></td></tr><tr><td>1/3 sobre o abono</td><td></td><td style="text-align:right">'+money(t1Ab/100)+'</td><td></td></tr>';
+  rows+='<tr><td>INSS</td><td>sobre férias + 1/3</td><td></td><td style="text-align:right">'+money(inss/100)+'</td></tr><tr><td>IRRF</td><td>'+(ir.irrf===0?'isento':'')+'</td><td></td><td style="text-align:right">'+money(ir.irrf/100)+'</td></tr>';
+  var venc=vG+t1+vAb+t1Ab,liq=venc-inss-ir.irrf;
+  rows+='<tr><td><b>Líquido das férias</b></td><td></td><td colspan="2" style="text-align:right"><b>'+money(liq/100)+'</b></td></tr>';
+  h+='<h3 style="margin-top:14px">Simulação de férias</h3><div class="tablewrap"><table><thead><tr><th>Descrição</th><th>Referência</th><th style="text-align:right">Vencimentos</th><th style="text-align:right">Descontos</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+  h+='<div class="kpis"><div class="kpi"><span>Dias de direito</span><strong>'+fmtN(direito)+'</strong></div><div class="kpi"><span>Base INSS/IRRF</span><strong>'+money(base/100)+'</strong></div><div class="kpi"><span>FGTS (8%)</span><strong>'+money(fgts/100)+'</strong></div></div>';
+  if(prop===null&&fal>5)av.push(fal+' faltas injustificadas: o direito cai para '+direito+' dias (art. 130 da CLT: até 5 = 30 dias; 6 a 14 = 24; 15 a 23 = 18; 24 a 32 = 12; acima de 32 perde). O pagamento acompanha os dias de direito.');
+  av.push('Faltas justificadas não reduzem as férias. Só contam as injustificadas.');
+  if(ab)av.push('Abono pecuniário: até 1/3 dos dias de direito. O abono e o 1/3 dele não pagam INSS nem IRRF (confirme pela convenção/legislação). A venda depende de pedido do empregado e vale só para férias gozadas, não para proporcionais pagas na rescisão.');
+  av.push('Férias pagas até 2 dias antes do início (art. 145 da CLT). Se as férias começarem em um mês e terminarem em outro, o sistema divide a competência; aqui o INSS e o IRRF foram calculados juntos, sobre as férias isoladas.');
+  av.push('Se o salário do mesmo mês for pago junto, o INSS soma as duas bases (limite do teto) e o IRRF também. Esta simulação não soma; confira no Domínio.');
+  av.push('As regras de férias do doméstico (LC 150/2015, art. 17) seguem 30 dias, com 1/3 e a mesma tabela de faltas; confirme se a convenção traz diferença.');
+  h+='<div class="notice warn"><b>Pontos de atenção</b><ul>'+av.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>';
+  out.innerHTML=h;
+}
 function tabela42(){var r='<div class="tablewrap"><table><thead><tr><th>Dia</th><th>Trabalha?</th><th>Entrada</th><th>Saída</th><th>Intervalo (min)</th><th>Horas líquidas</th></tr></thead><tbody>';for(var i=0;i<7;i++){var t=$('t42_'+i).checked;r+='<tr><td>'+esc(days[i])+'</td><td>'+(t?'Sim':'Não')+'</td><td>'+esc(t?($('e42_'+i).value||'—'):'—')+'</td><td>'+esc(t?($('s42_'+i).value||'—'):'—')+'</td><td>'+esc(t?String($('i42_'+i).value||'—'):'—')+'</td><td>'+esc($('h42_'+i).textContent||'')+'</td></tr>'}return r+'</tbody></table></div>'}
-var IDS_ESTUDO={j42:['empresa42','nome42'],x36:['empresa36','nome36'],apr:['apEmpresa','apNome'],dia:['dEmpresa','dNome'],folha:['fEmpresa','fNome']};
+var IDS_ESTUDO={j42:['empresa42','nome42'],x36:['empresa36','nome36'],apr:['apEmpresa','apNome'],dia:['dEmpresa','dNome'],folha:['fEmpresa','fNome'],fer:['xEmpresa','xNome']};
 function imprimirEstudo(tipo){
   if(tipo)$('rTipo').value=tipo;
   tipo=$('rTipo').value;
