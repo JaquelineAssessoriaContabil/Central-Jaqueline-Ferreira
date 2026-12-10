@@ -759,12 +759,20 @@ async function cvLer(){
   var meses='janeiro|fevereiro|mar[çc]o|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro';
   var R={
    reg:cvAcha(txt,/\b([A-Z]{2}\d{6}\/\d{4})\b/),
-   vig:cvAcha(txt,/vig[êe]ncia[^0-9]{0,80}(\d{1,2}\s*(?:\/|de)\s*\w+\s*(?:\/|de)\s*\d{4}\s*(?:a|à|até|e)\s*\d{1,2}\s*(?:\/|de)\s*\w+\s*(?:\/|de)\s*\d{4})/i),
+   vig:cvAcha(txt,/vig[êe]ncia[^]{0,220}?(\d{1,2}\s*[ºo°]?\s*(?:\/|de)\s*\w+\s*(?:\/|de)\s*\d{4}\s*(?:a|à|até)\s*\d{1,2}\s*[ºo°]?\s*(?:\/|de)\s*\w+\s*(?:\/|de)\s*\d{4})/i),
    base:cvAcha(txt,new RegExp('data[- ]base[^.]{0,80}?(\\d{1,2}\\s*[ºo°]?\\s*(?:de\\s+)?(?:'+meses+'))','i')),
-   piso:cvAcha(txt,/(?:piso\s+salarial|sal[aá]rio\s+normativo|piso)[^R]{0,160}R\$\s*(\d{1,3}(?:\.\d{3})*,\d{2})/i),
-   extra:cvAcha(txt,/horas?\s+extras?[^.]{0,220}?(\d{2,3})\s*%/i),
-   dom:cvAcha(txt,/(?:domingos?|feriados?)[^.]{0,160}?(\d{2,3})\s*%/i),
-   not:cvAcha(txt,/adicional\s+noturno[^.]{0,200}?(\d{2,3})\s*%/i)};
+   piso:cvAcha(txt,/(?:piso\s+salarial|sal[aá]rio\s+normativo)[^]{0,650}?R\$\s*(\d{1,3}(?:\.\d{3})*,\d{2})/i),
+   extra:cvAcha(txt,/horas?\s+(?:extras?|extraordin[aá]rias?)[^.]{0,260}?(?:adicional\s+de\s+)?(\d{2,3})\s*%/i),
+   dom:cvAcha(txt,/(?:domingos?|feriados?)[^]{0,420}?(?:acr[ée]scimo|adicional)\s+de\s+(\d{2,3})\s*%/i),
+   not:cvAcha(txt,/adicional\s+noturno[^]{0,200}?(\d{2,3})\s*%/i),
+   cat:cvAcha(txt,/categoria\(s\)\s+(.{5,120}?)\s*,\s*com\s+abrang/i),
+   cid:cvAcha(txt,/abrang[êe]ncia\s+territorial\s+em\s+([^.]{5,320})\./i)};
+  if(R.piso){var pi=txt.indexOf(R.piso.v),ou=[],rm,rx=/R\$\s*(\d{1,3}(?:\.\d{3})*,\d{2})/g,seg=txt.slice(pi-400,pi+900);while((rm=rx.exec(seg))){if(ou.indexOf(rm[1])<0)ou.push(rm[1])}if(ou.length>1)R.piso.ctx='Valores em R$ nesse trecho: '+ou.join(' • ')+'. Pode haver pisos diferentes por função; confira a cláusula.'}
+  var extras=[];function ex(rot,re){var r=cvAcha(txt,re);if(r)extras.push(rot+': '+r.v+' (trecho: …'+r.ctx.slice(0,150)+'…)')}
+  ex('Reajuste salarial (%)',/pelo\s+percentual\s+de\s+(\d{1,2}[,.]\d{1,2})\s*%/i);
+  ex('Quebra de caixa (%)',/quebra\s+de\s+caixa[^]{0,300}?(\d{1,2})\s*%/i);
+  ex('Contribuição assistencial (%)',/contribui[çc][ãa]o\s+assistencial[^]{0,600}?(\d{1,2})\s*%/i);
+  ex('Bonificação em feriado (R$)',/bonifica[çc][ãa]o[^]{0,220}?R\$\s*(\d{1,3}(?:\.\d{3})*,\d{2})/i);
   var sind=[],mm,rs=/Sindicato\s(?:(?!\s(?:e|com|ou)\sSindicato)[^,;.:()]){8,120}/gi;while((mm=rs.exec(txt))&&sind.length<6){var t=mm[0].trim();if(sind.indexOf(t)<0)sind.push(t)}
   var lab=sind.filter(function(x){return /trabalhadores|empregados|profission/i.test(x)})[0]||'',pat=sind.filter(function(x){return /patronal|empresas|com[ée]rcio|ind[úu]stria|lojistas|hot[ée]is|bares|varejista|atacadista|distribuidor/i.test(x)&&x!==lab})[0]||'';
   function ln(id,rot,v,r,ph){return '<div><label>'+rot+'</label><input id="'+id+'" value="'+esc(v||'')+'" placeholder="'+(ph||'')+'">'+(r?'<div class="muted" style="font-size:11px;margin-top:3px">Trecho: …'+esc(r.ctx)+'…</div>':'<div class="muted" style="font-size:11px;margin-top:3px">Não encontrei. Preencha à mão, se precisar.</div>')+'</div>'}
@@ -780,8 +788,8 @@ async function cvLer(){
    ln('cvNot','Adicional noturno (%)',R.not?R.not.v:'',R.not)+
    ln('cvLab','Sindicato dos trabalhadores',lab,lab?{ctx:lab}:null)+
    ln('cvPat','Sindicato patronal',pat,pat?{ctx:pat}:null)+
-   ln('cvCat','Categoria / abrangência','',null,'Ex.: comércio varejista')+
-   ln('cvCid','Município','',null,'Ex.: Videira')+'</div>'+
+   ln('cvCat','Categoria / abrangência',R.cat?R.cat.v:'',R.cat,'Ex.: comércio varejista')+
+   ln('cvCid','Municípios da abrangência',R.cid?R.cid.v:'',R.cid,'Ex.: Videira')+'</div>'+'<div><label>Outros pontos encontrados (opcional, vão para o relatório)</label><textarea id="cvOutros" rows="5">'+esc(extras.join('\n'))+'</textarea></div>'+
    '<p class="muted" style="font-size:12px">Os trechos mostram de onde cada valor foi tirado. Se um valor estiver estranho (por exemplo uma porcentagem de outro assunto), corrija. Hora extra, domingo/feriado e noturno podem ter regras por categoria ou por condição; leia a cláusula inteira no PDF.</p>'+
    '<div class="actions no-print"><button class="btn primary" type="button" onclick="cvUsar()">Usar nesta simulação</button></div><div id="cvMsg"></div>';
   window.__cvTrechos={reg:R.reg,vig:R.vig,base:R.base,piso:R.piso,extra:R.extra,dom:R.dom,not:R.not};
@@ -797,6 +805,8 @@ function cvUsar(){
   if(g('cvVig'))L.push('Vigência: '+g('cvVig')+(g('cvBase')?'. Data-base: '+g('cvBase'):'')+'.');
   if(piso)L.push('Piso salarial: R$ '+piso+'.');
   L.push('Hora extra: '+(ex||'50')+'% em dia útil'+(dm?' e '+dm+'% em domingo/feriado':'')+'.');L.push('Adicional noturno: '+(no||'20')+'%.');
+  if(g('cvCat'))L.push('Categoria: '+g('cvCat')+'.');if(g('cvCid'))L.push('Abrangência territorial: '+g('cvCid')+'.');
+  g('cvOutros').split('\n').forEach(function(l){if(l.trim())L.push(l.trim())});
   L.push('Observação: valores lidos de PDF/texto e confirmados pela contadora. Conferir cada cláusula no instrumento original, inclusive condições, categorias e termos aditivos.');
   PONTOS_CCT.avulsa=L;
   var rz=$('cctResumo');if(rz)rz.value='';
@@ -1227,31 +1237,53 @@ function folhaCalc(){
 function a85(d){var s='',i;for(i=0;i<d.length;i++)s+=String.fromCharCode(d[i]);s=s.replace(/\s/g,'');var e=s.indexOf('~>');if(e>=0)s=s.slice(0,e);if(s.slice(0,2)==='<~')s=s.slice(2);var o=[],n=0,g=[];for(i=0;i<s.length;i++){var c=s[i];if(c==='z'&&!g.length){o.push(0,0,0,0);continue}g.push(s.charCodeAt(i)-33);if(g.length===5){var v=0,k;for(k=0;k<5;k++)v=v*85+g[k];o.push((v>>>24)&255,(v>>>16)&255,(v>>>8)&255,v&255);g=[]}}if(g.length>1){var m=g.length,k2;while(g.length<5)g.push(84);var v2=0;for(k2=0;k2<5;k2++)v2=v2*85+g[k2];var by=[(v2>>>24)&255,(v2>>>16)&255,(v2>>>8)&255,v2&255];for(k2=0;k2<m-1;k2++)o.push(by[k2])}return new Uint8Array(o)}
 async function pdfTexto(buf){
   var b=new Uint8Array(buf),lat='',i;for(i=0;i<b.length;i+=8192)lat+=String.fromCharCode.apply(null,b.subarray(i,i+8192));
-  var cm={},blocos=[],re=/(<<(?:(?!>>\s*stream)[\s\S])*?>>)\s*stream\r?\n/g,m;
-  while((m=re.exec(lat))){var ini=re.lastIndex,fim=lat.indexOf('endstream',ini);if(fim<0)break;var dic=m[1],dados=b.subarray(ini,fim);
-    if(/ASCII85Decode/.test(dic)){dados=a85(dados)}
-    if(/FlateDecode/.test(dic)){try{var ds=new DecompressionStream('deflate'),w=ds.writable.getWriter();w.write(dados);w.close();dados=new Uint8Array(await new Response(ds.readable).arrayBuffer())}catch(e){re.lastIndex=fim;continue}}
-    var tx='';for(i=0;i<dados.length;i+=8192)tx+=String.fromCharCode.apply(null,dados.subarray(i,i+8192));
-    if(/beginbfchar|beginbfrange/.test(tx)){
-      tx.replace(/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/g,function(_,a,c){if(a.length<=4)cm[parseInt(a,16)]=String.fromCharCode(parseInt(c.slice(0,4),16));return ''});
-      tx.replace(/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/g,function(_,a,z,c){var x=parseInt(a,16),y=parseInt(z,16),u=parseInt(c.slice(0,4),16);if(y-x<300)for(var k=x;k<=y;k++)cm[k]=String.fromCharCode(u+k-x);return ''})}
-    else if(/\bBT\b/.test(tx))blocos.push(tx);
-    re.lastIndex=fim}
-  function hex(h){var o='',n=h.length>=4&&Object.keys(cm).length?4:2,k;for(k=0;k+n<=h.length;k+=n){var c=parseInt(h.substr(k,n),16);o+=cm[c]!==undefined?cm[c]:(n===2?String.fromCharCode(c):'')}return o}
-  function lit(t){return t.replace(/\\([nrtbf()\\])/g,function(_,c){return {n:'\n',r:'',t:' ',b:'',f:''}[c]!==undefined?{n:'\n',r:'',t:' ',b:'',f:''}[c]:c}).replace(/\\(\d{1,3})/g,function(_,o){return String.fromCharCode(parseInt(o,8))})}
-  var out='';
-  blocos.forEach(function(tx){
-    var tk=/\((?:\\.|[^\\)])*\)|<[0-9A-Fa-f\s]+>|\[|\]|-?\d*\.?\d+|\/?[A-Za-z'"*]+/g,t,pend=[],ultY=null;
+  var objs=[],p=0;
+  while((p=lat.indexOf('stream',p))>=0){
+    if(lat.substr(p-3,3)==='end'){p+=6;continue}
+    var ini=p+6;if(lat[ini]==='\r')ini++;if(lat[ini]==='\n')ini++;
+    var os=lat.lastIndexOf(' obj',p),num=0;if(os>0){var mm=/(\d+)\s+\d+$/.exec(lat.slice(Math.max(0,os-24),os));if(mm)num=+mm[1]}
+    var dic=os>=0?lat.slice(os+4,p):'',fim=lat.indexOf('endstream',ini);if(fim<0)break;
+    objs.push({n:num,dic:dic,ini:ini,fim:fim});p=fim+9}
+  async function dados(o){
+    var d=b.subarray(o.ini,o.fim);
+    if(/ASCII85Decode/.test(o.dic))d=a85(d);
+    if(/FlateDecode/.test(o.dic)){var ln=/\/Length\s+(\d+)(?!\s+\d+\s+R)/.exec(o.dic),cand=[],ok=null,z;if(ln&&+ln[1]<=d.length)cand.push(d.subarray(0,+ln[1]));cand.push(d,d.subarray(0,d.length-1),d.subarray(0,d.length-2));
+      for(z=0;z<cand.length&&!ok;z++){try{var ds=new DecompressionStream('deflate'),w=ds.writable.getWriter(),r=new Response(ds.readable);w.write(cand[z]).catch(function(){});w.close().catch(function(){});ok=new Uint8Array(await r.arrayBuffer())}catch(e){ok=null}}
+      if(!ok)return '';d=ok}
+    var t='',k;for(k=0;k<d.length;k+=8192)t+=String.fromCharCode.apply(null,d.subarray(k,k+8192));return t}
+  var cmaps={},conts=[],k;
+  for(k=0;k<objs.length;k++){var o=objs[k];
+    if(/\/Subtype\s*\/Image|\/FontFile|\/Type\s*\/XObject/.test(o.dic))continue;
+    var tx=await dados(o);if(!tx)continue;
+    if(/beginbfchar|beginbfrange/.test(tx)){var cm={};
+      tx.replace(/beginbfchar([\s\S]*?)endbfchar/g,function(_,blk){blk.replace(/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/g,function(_,a,c){cm[parseInt(a,16)]=u16(c);return ''});return ''});
+      tx.replace(/beginbfrange([\s\S]*?)endbfrange/g,function(_,blk){blk.replace(/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*(?:<([0-9A-Fa-f]+)>|\[([^\]]*)\])/g,function(_,a,z,c,arr){var x=parseInt(a,16),y=parseInt(z,16);if(y-x>5000)return '';if(c){var u=parseInt(c.slice(0,4),16),rest=c.length>4?u16(c.slice(4)):'';for(var q=x;q<=y;q++)cm[q]=String.fromCharCode(u+q-x)+rest}else if(arr){var L=arr.match(/<[0-9A-Fa-f]+>/g)||[];for(var q2=0;q2<L.length;q2++)cm[x+q2]=u16(L[q2].slice(1,-1))}return ''});return ''});
+      cmaps[o.n]=cm}
+    else if(/\bBT\b/.test(tx))conts.push(tx)}
+  function u16(h){var o='',q;for(q=0;q+4<=h.length;q+=4)o+=String.fromCharCode(parseInt(h.substr(q,4),16));return o}
+  var fontCm={},re=/(\d+)\s+0\s+obj\s*(<<[^]*?>>)\s*(?:endobj|stream)/g,m;
+  while((m=re.exec(lat))){if(/\/Type\s*\/Font\b/.test(m[2])&&!/FontDescriptor\b[^]*\/FontFile/.test(m[2].slice(0,0))){var tu=/\/ToUnicode\s+(\d+)\s+0\s+R/.exec(m[2]);if(tu&&cmaps[+tu[1]])fontCm[+m[1]]=cmaps[+tu[1]]}}
+  var nome={},rn=/\/([A-Za-z][A-Za-z0-9_.-]*)\s+(\d+)\s+0\s+R/g,mn;
+  while((mn=rn.exec(lat))){if(fontCm[+mn[2]]&&!nome[mn[1]])nome[mn[1]]=fontCm[+mn[2]]}
+  function lit(t){return t.replace(/\\([nrtbf()\\])/g,function(_,c){return c==='n'?'\n':c==='t'?' ':(c==='r'||c==='b'||c==='f')?'':c}).replace(/\\(\d{1,3})/g,function(_,o){return String.fromCharCode(parseInt(o,8))})}
+  function hexo(h,cm){var o='',q;if(cm){for(q=0;q+4<=h.length;q+=4){var c=parseInt(h.substr(q,4),16);o+=cm[c]!==undefined?cm[c]:''}return o}for(q=0;q+2<=h.length;q+=2)o+=String.fromCharCode(parseInt(h.substr(q,2),16));return o}
+  function montar(jn){var out='';
+  conts.forEach(function(tx){
+    var tk=/\((?:\\[^]|[^\\)])*\)|<[0-9A-Fa-f\s]+>|\[|\]|-?\d*\.?\d+|\/[^\s\/<>\[\]()]+|[A-Za-z'"*]+/g,t,pend=[],ultY=null,cur=null;
     while((t=tk.exec(tx))){var x=t[0];
-      if(x[0]==='('||(x[0]==='<'&&x.length>2&&x[1]!=='<')){pend.push(x[0]==='('?lit(x.slice(1,-1)):hex(x.replace(/[<>\s]/g,'')));}
-      else if(/^-?\d*\.?\d+$/.test(x)){pend.push(+x);if(pend.length>8)pend.shift()}
-      else if(x==='Tj'||x==='TJ'||x==="'"||x==='"'){var j,sp='';for(j=0;j<pend.length;j++)if(typeof pend[j]==='string')sp+=pend[j];out+=sp;pend=[]}
-      else if(x==='Td'||x==='TD'||x==='Tm'||x==='T*'){var n=pend.filter(function(v){return typeof v==='number'}),y=x==='Tm'?n[n.length-1]:n[n.length-1];
-        if(x==='T*'||(x!=='Tm'&&Math.abs(y||0)>0.5)||(x==='Tm'&&(ultY===null||Math.abs(y-ultY)>0.5)))out+='\n';else out+=' ';
+      if(x[0]==='('){pend.push(lit(x.slice(1,-1)))}
+      else if(x[0]==='<'){pend.push(hexo(x.replace(/[<>\s]/g,''),cur))}
+      else if(x[0]==='/'){pend.push({nm:x.slice(1)})}
+      else if(/^-?\d*\.?\d+$/.test(x)){pend.push(+x);if(pend.length>10)pend.shift()}
+      else if(x==='Tf'){var nm=pend.filter(function(v){return v&&v.nm})[0];cur=nm?(nome[nm.nm]||null):null;pend=[]}
+      else if(x==='Tj'||x==='TJ'||x==="'"||x==='"'){var j2,sp='';for(j2=0;j2<pend.length;j2++)if(typeof pend[j2]==='string')sp+=pend[j2];out+=sp;pend=[]}
+      else if(x==='Td'||x==='TD'||x==='Tm'||x==='T*'){var n=pend.filter(function(v){return typeof v==='number'}),y=n[n.length-1];
+        if(x==='T*'||(x!=='Tm'&&Math.abs(y||0)>0.5)||(x==='Tm'&&(ultY===null||Math.abs(y-ultY)>0.5)))out+='\n';else out+=jn;
         if(x==='Tm')ultY=y;pend=[]}
       else if(x==='ET'){out+='\n';pend=[]}
-      else if(x==='BT'||/^[A-Za-z]+$/.test(x)){pend=[]}}
-  });
+      else if(/^[A-Za-z]+$/.test(x)){pend=[]}}
+    out+='\n\n'});return out}
+  var o1=montar(''),sp=(o1.match(/ /g)||[]).length,out=(o1.length>200&&sp/o1.length>0.08)?o1:montar(' ');
   return out.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim()}
 var MONEY=/\d{1,3}(?:\.\d{3})*,\d{2}/;
 function acharValor(txt,re,janela){var m=re.exec(txt);if(!m)return null;var seg=txt.slice(m.index+m[0].length,m.index+m[0].length+(janela||90)),v=MONEY.exec(seg);if(v&&/(total|valor|base|l[ií]quido|desconto|vencimento|proventos|FGTS|INSS|IRRF|c[aá]lc|assinatura)/i.test(seg.slice(0,v.index)))return null;return v?{v:v[0],ctx:(m[0]+' '+seg.slice(0,v.index+v[0].length)).replace(/\s+/g,' ').trim()}:null}
