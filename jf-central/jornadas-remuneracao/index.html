@@ -868,6 +868,8 @@ function seta(c,v,dispara){var el=c.el,t=(el.type||"").toLowerCase();
   if(el.value!==v){el.value=v;if(dispara){ev(el,"input");ev(el,"change")}}}
 function recarga(){try{var n=performance.getEntriesByType("navigation")[0];if(n&&n.type==="reload")return true}catch(e){}return /[?&]novo=1(&|$)/.test(location.search)}
 function restaura(){coleta();
+  /* Esta ferramenta sempre abre vazia: nada é restaurado nem guardado no navegador. */
+  try{localStorage.removeItem(KEY);localStorage.removeItem("jf_cnpj_box_"+location.pathname)}catch(e){}pronto=false;bt.style.display="none";st.textContent="Nada fica salvo neste navegador";return;
   if(recarga()){try{localStorage.removeItem(KEY);localStorage.removeItem("jf_cnpj_box_"+location.pathname)}catch(e){}pronto=true;st.textContent="Página zerada. Salvamento automático ativo";return}
   var d=ler(),o=d.v||{};
   var estr=[],txt=[];campos.forEach(function(c){if(!(c.k in o))return;var t=(c.el.type||"").toLowerCase();(c.el.tagName==="SELECT"||t==="checkbox"||t==="radio"?estr:txt).push(c)});
