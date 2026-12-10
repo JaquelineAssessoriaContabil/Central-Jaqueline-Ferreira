@@ -1188,7 +1188,7 @@ async function pdfTexto(buf){
   });
   return out.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim()}
 var MONEY=/\d{1,3}(?:\.\d{3})*,\d{2}/;
-function acharValor(txt,re,janela){var m=re.exec(txt);if(!m)return null;var seg=txt.slice(m.index+m[0].length,m.index+m[0].length+(janela||90)),v=MONEY.exec(seg);return v?{v:v[0],ctx:(m[0]+' '+seg.slice(0,v.index+v[0].length)).replace(/\s+/g,' ').trim()}:null}
+function acharValor(txt,re,janela){var m=re.exec(txt);if(!m)return null;var seg=txt.slice(m.index+m[0].length,m.index+m[0].length+(janela||90)),v=MONEY.exec(seg);if(v&&/(total|valor|base|l[ií]quido|desconto|vencimento|proventos|FGTS|INSS|IRRF|c[aá]lc|assinatura)/i.test(seg.slice(0,v.index)))return null;return v?{v:v[0],ctx:(m[0]+' '+seg.slice(0,v.index+v[0].length)).replace(/\s+/g,' ').trim()}:null}
 function acharLinha(txt,re){var L=txt.split('\n'),i,r=null;for(i=0;i<L.length;i++){var l=L[i].trim();if(re.test(l)&&!/base|patronal|empresa|c[aá]lc/i.test(l)){var all=(l+' '+(L[i+1]||'')).match(/\d{1,3}(?:\.\d{3})*,\d{2}/g);if(all&&all.length){r={v:all[all.length-1],ctx:(l+' '+(L[i+1]||'')).replace(/\s+/g,' ').trim()};}}}return r}
 async function textoDoArquivo(inp,tx){
   var t=tx.value.trim();if(t)return t;
@@ -1209,7 +1209,10 @@ async function lerRecibo(){
    ['Base IRRF','fcBIrrf',acharValor(txt,/base\s+(?:de\s+)?c[aá]lc\w*\.?\s+(?:de\s+)?(?:IRRF|IR\b)/i)]];
   var ach=0,h='<h4 style="margin-top:10px">Confira o que foi lido</h4><div class="tablewrap"><table><thead><tr><th>Item</th><th style="text-align:right">Valor lido</th><th>Trecho do PDF</th></tr></thead><tbody>';
   R.forEach(function(r){if(r[2]){ach++;$(r[1]).value=r[2].v;h+='<tr><td>'+r[0]+'</td><td style="text-align:right">R$ '+esc(r[2].v)+'</td><td class="muted">'+esc(r[2].ctx.slice(0,110))+'</td></tr>'}else h+='<tr><td>'+r[0]+'</td><td style="text-align:right">não achei</td><td class="muted">digite à mão, se precisar</td></tr>'});
-  h+='</tbody></table></div><p class="muted" style="font-size:12px">A leitura procura os nomes dos campos no texto. Compare cada valor com o recibo antes de confiar: layouts diferentes podem trocar um valor de lugar. Os valores já foram colocados nos campos de conferência acima; ajuste se algum estiver errado e clique em "Simular folha".</p>';
+  var sol=[],vistos={};(txt.match(/\d{1,3}(?:\.\d{3})*,\d{2}/g)||[]).forEach(function(x){if(!vistos[x]&&sol.length<24){vistos[x]=1;sol.push(x)}});
+  h+='</tbody></table></div>';
+  if(ach<R.length&&sol.length)h+='<p class="muted" style="font-size:12px"><b>Valores soltos encontrados no texto:</b> '+esc(sol.join(' • '))+'. Os itens com "não achei" estão em outra posição ou ficaram ambíguos neste layout; digite à mão nos campos de conferência.</p>';
+  h+='<p class="muted" style="font-size:12px">A leitura procura os nomes dos campos no texto. Compare cada valor com o recibo antes de confiar: layouts diferentes podem trocar um valor de lugar. Os valores já foram colocados nos campos de conferência acima; ajuste se algum estiver errado e clique em "Simular folha".</p>';
   o.innerHTML=ach?h:'<div class="notice warn"><b>Li o texto, mas não achei os totais do recibo.</b> Pode ser outro layout. Cole o texto na caixa ou digite os valores nos campos de conferência.</div>'+'';
 }
 function diasFerias(f){return f<=5?30:f<=14?24:f<=23?18:f<=32?12:0}
