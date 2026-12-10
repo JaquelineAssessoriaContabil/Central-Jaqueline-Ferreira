@@ -304,8 +304,11 @@ body:not(.imprimindo) #printArea{display:none!important}
 <h3 style="margin-top:16px">Recibo emitido pelo sistema (opcional, para conferir)</h3>
 <div class="grid">
 <div><label>Total de vencimentos (R$)</label><input id="fcVenc" inputmode="decimal"></div>
-<div><label>INSS (R$)</label><input id="fcInss" inputmode="decimal"></div>
-<div><label>IRRF (R$)</label><input id="fcIrrf" inputmode="decimal"></div>
+<div><label>INSS descontado (R$)</label><input id="fcInss" inputmode="decimal"></div>
+<div><label>IRRF descontado (R$)</label><input id="fcIrrf" inputmode="decimal"></div>
+<div><label>Base INSS (Sal. Contr. INSS)</label><input id="fcBInss" inputmode="decimal"></div>
+<div><label>Base FGTS (Base Calc. FGTS)</label><input id="fcBFgts" inputmode="decimal"></div>
+<div><label>Base IRRF (Base Calc. IRRF)</label><input id="fcBIrrf" inputmode="decimal"></div>
 <div><label>Total de descontos (R$)</label><input id="fcDesc" inputmode="decimal"></div>
 <div><label>FGTS do mês (R$)</label><input id="fcFgts" inputmode="decimal"></div>
 <div><label>Valor líquido (R$)</label><input id="fcLiq" inputmode="decimal"></div>
@@ -594,6 +597,7 @@ function montarRelatorio(){
   const resp=$('rResp').value.trim()||'Responsável técnico';
   const reg=$('rRegistro').value.trim();
   const obs=$('rObs').value.trim();
+  const domest=(tipo==='folha'&&$('fTipo').value==='dom')||(tipo==='dia'&&$('dTipo').value==='dom'),pessoa=(tipo==='folha'||tipo==='dia');
   const content=(tipo==='j42'?tabela42():'')+src.innerHTML;
   $('relatorioPronto').style.display='block';
   $('relatorioPronto').innerHTML=`
@@ -605,7 +609,7 @@ function montarRelatorio(){
     </div>
     <div class="report-section">
       <h3 style="color:#9b5e78">IDENTIFICAÇÃO</h3>
-      <p><b>Empresa:</b> ${esc(empresa)}<br><b>CNPJ:</b> ${esc(cnpj)}<br><b>Responsável / contato:</b> ${esc(cliente)}<br><b>Município:</b> ${esc(cidade||'Não informado')}</p>
+      <p><b>${domest?'Empregador':'Empresa'}:</b> ${esc(empresa)}<br><b>${domest?'CPF/CNPJ':'CNPJ'}:</b> ${esc(cnpj)}<br><b>${pessoa?'Funcionário(a)':'Responsável / contato'}:</b> ${esc(cliente)}<br><b>Município:</b> ${esc(cidade||'Não informado')}</p>
     </div>
     <div class="report-section">
       <h3 style="color:#9b5e78">OBJETIVO DO ESTUDO</h3>
@@ -616,9 +620,10 @@ function montarRelatorio(){
       ${content}
     </div>
     <div class="report-section">
-      <h3 style="color:#9b5e78">CONVENÇÃO / ACORDO COLETIVO CONFERIDO</h3>
+      ${domest?'<h3 style="color:#9b5e78">NORMA APLICÁVEL</h3><p>Empregado(a) doméstico(a): regido(a) pela Lei Complementar 150/2015. A convenção coletiva do comércio não se aplica. Confira se existe convenção coletiva específica da categoria de domésticos na região.</p>':`      <h3 style="color:#9b5e78">CONVENÇÃO / ACORDO COLETIVO CONFERIDO</h3>
       <p><b>Instrumento:</b> ${esc((vv('cctIdent')||'').trim()||'Não informado')}<br><b>Categoria:</b> ${esc((vv('cctCategoria')||'').trim()||'Não informada')}<br><b>Base territorial:</b> ${esc(((vv('cctCidade')||'').trim())+'/'+(vv('cctUf')||''))}</p>
       <p style="white-space:pre-wrap">${esc(((vv('cctResumo')||'').trim()&&obs.indexOf((vv('cctResumo')||'').trim().slice(0,60))>=0)?'Os pontos importantes da convenção/acordo estão em "Observações e orientações", abaixo.':((vv('cctResumo')||'').trim()||'Nenhuma cláusula foi registrada nesta área.'))}</p>
+      `}
       <h3 style="color:#9b5e78">OBSERVAÇÕES E ORIENTAÇÕES</h3>
       <p style="white-space:pre-wrap">${esc(obs||'Não foram incluídas observações adicionais.')}</p>
     </div>
@@ -644,7 +649,7 @@ function carregarPontosCCT(k){
 }
 function trazerPontosParaObs(){
   var r=(vv('cctResumo')||'').trim(),o=document.getElementById('rObs');
-  if(!r){window.alert('Preencha os pontos importantes na aba Convenção coletiva primeiro.');return}
+  if(!r){avisoPDF('Preencha os pontos importantes na aba Convenção coletiva primeiro.');return}
   if(o.value.indexOf(r.slice(0,60))>=0)return;
   o.value=(o.value.trim()?o.value.trim()+'\n\n':'')+r;
 }
@@ -1006,10 +1011,10 @@ function heValor(q,vh,p,modo){var h=(modo==='dec')?Math.round(q*100)/100:Math.ro
 function heTxt(q,modo){var h=(modo==='dec')?Math.round(q*100)/100:Math.round(q*60)/60;return fmtHM(h)+' ('+fmtN(h)+' h)'}
 function togBox(s,w){$(w).style.display=$(s).value==='s'?'':'none'}
 function heAdd(cid,q,p){var d=document.createElement('div');d.className='he-row';d.innerHTML='<div><label>Horas extras (decimal 12,67 ou hh:mm 12:40)</label><input type="text" inputmode="decimal" class="heQ"></div><div><label>Adicional (%)</label><input type="number" min="50" step="1" class="heP" value="'+(p||50)+'"></div><div><button type="button" class="btn ghost no-print" onclick="heDel(this)">Remover</button></div>';d.querySelector('.heQ').value=(q?String(q).replace('.',','):'0');$(cid).appendChild(d)}
-function auxAdd(cid){var d=document.createElement('div');d.className='he-row';d.innerHTML='<div><label>Descrição</label><input type="text" class="auxD" maxlength="60" placeholder="Ex.: auxílio mobilidade"></div><div><label>Valor (R$)</label><input type="text" inputmode="decimal" class="auxV" placeholder="0,00"></div><div><label>Entra na base de INSS/IRRF/FGTS?</label><select class="auxT"><option value="n">Não (não tributável)</option><option value="s">Sim (tributável)</option></select></div><div><button type="button" class="btn ghost no-print" onclick="heDel(this)">Remover</button></div>';$(cid).appendChild(d)}
+function auxAdd(cid){var d=document.createElement('div');d.className='he-row';d.innerHTML='<div><label>Descrição</label><input type="text" class="auxD" maxlength="60" placeholder="Ex.: auxílio mobilidade"></div><div><label>Valor (R$)</label><input type="text" inputmode="decimal" class="auxV" placeholder="0,00"></div><div><label>Entra na base de INSS/IRRF/FGTS?</label><select class="auxT"><option value="n">Não (não tributável)</option><option value="s">Sim (tributável)</option><option value="i">Informativo (fora do recibo e dos totais)</option></select></div><div><button type="button" class="btn ghost no-print" onclick="heDel(this)">Remover</button></div>';$(cid).appendChild(d)}
 function heDel(b){var r=b.closest('.he-row'),c=r.parentNode,cid=c.id;if(c.children.length>1)r.remove();else{r.querySelectorAll('input').forEach(function(i){i.value=''});r.querySelectorAll('select').forEach(function(i){i.selectedIndex=0})}if(cid==='dHeBox')heCopy('d','f');if(cid==='fHeBox')heCopy('f','d')}
 function heLer(cid){var L=[];document.querySelectorAll('#'+cid+' .he-row').forEach(function(r){var q=hhNum(r.querySelector('.heQ').value),p=Math.max(50,numBR(r.querySelector('.heP').value)||50);if(q>0)L.push({q:q,p:p,raw:r.querySelector('.heQ').value})});return L}
-function auxLer(cid){var L=[];document.querySelectorAll('#'+cid+' .he-row').forEach(function(r){var v=Math.round(numBR(r.querySelector('.auxV').value)*100)||0;if(v>0)L.push({d:r.querySelector('.auxD').value.trim(),v:v,t:r.querySelector('.auxT').value==='s'})});return L}
+function auxLer(cid){var L=[];document.querySelectorAll('#'+cid+' .he-row').forEach(function(r){var v=Math.round(numBR(r.querySelector('.auxV').value)*100)||0;if(v>0)L.push({d:r.querySelector('.auxD').value.trim(),v:v,t:r.querySelector('.auxT').value})});return L}
 heAdd('dHeBox',0,50);heAdd('fHeBox',0,50);auxAdd('fAuxBox');
 
 /* ===== Dados compartilhados entre as abas: preencher uma vez aparece nas outras ===== */
@@ -1034,7 +1039,7 @@ function inssProg(baseC){var F=[[162100,.075],[290284,.09],[435427,.12],[847555,
 function irrfCalc(rendC,inssC,dep){var d1=inssC+dep*18959,d2=60720,simp=d2>d1,ded=Math.max(d1,d2),base=Math.max(0,rendC-ded),T=[[242880,0,0],[282665,.075,18216],[375105,.15,39416],[466468,.225,67549],[Infinity,.275,90873]],imp=0;for(var i=0;i<T.length;i++){if(base<=T[i][0]){imp=Math.max(0,Math.round(base*T[i][1])-T[i][2]);break}}var red=0;if(rendC<=500000)red=Math.min(imp,31289);else if(rendC<=735000)red=Math.min(imp,Math.max(0,Math.round(97862-0.133145*rendC)));return{base:base,imp:imp,red:red,irrf:Math.max(0,imp-red),simp:simp}}
 function cent(id){return Math.round(numBR($(id).value)*100)}
 function folhaCalc(){
-  var out=$('folhaOut'),t=$('fTipo').value,salC=cent('fSal'),jor=hhNum($('fJor').value),uteis=Math.round(+$('fUteis').value||0),dom=Math.round(+$('fDom').value||0),L=$('fHeSim').value==='s'?heLer('fHeBox'):[],A=$('fAuxSim').value==='s'?auxLer('fAuxBox'):[],outT=A.reduce(function(a,x){return a+(x.t?x.v:0)},0),outN=A.reduce(function(a,x){return a+(x.t?0:x.v)},0),vt=cent('fVt'),dep=Math.max(0,Math.round(+$('fDep').value||0)),outD=cent('fOutD');
+  var out=$('folhaOut'),t=$('fTipo').value,salC=cent('fSal'),jor=hhNum($('fJor').value),uteis=Math.round(+$('fUteis').value||0),dom=Math.round(+$('fDom').value||0),L=$('fHeSim').value==='s'?heLer('fHeBox'):[],A=$('fAuxSim').value==='s'?auxLer('fAuxBox'):[],outT=A.reduce(function(a,x){return a+(x.t==='s'?x.v:0)},0),outN=A.reduce(function(a,x){return a+(x.t==='n'?x.v:0)},0),vt=cent('fVt'),dep=Math.max(0,Math.round(+$('fDep').value||0)),outD=cent('fOutD');
   var falta=[];if(salC<=0)falta.push('salário base');if(jor<=0)falta.push('jornada semanal');if(L.length>0&&uteis<=0)falta.push('dias úteis do mês');
   if(falta.length){out.innerHTML='<div class="notice warn"><b>Falta preencher:</b> '+falta.join(', ')+'.</div>';return}
   var div=Math.max(1,Math.min(jor,44)*5),vhC=salC/div,hel=L.map(function(x){return heValor(x.q,vhC,x.p,$('fModo').value)}),heT=hel.reduce(function(a,b){return a+b},0),dsr=uteis>0?Math.round(heT/uteis*dom):0,
@@ -1047,7 +1052,7 @@ function folhaCalc(){
   var rows=lin('Salário base (dias normais)','30 dias',salC,0);
   L.forEach(function(x,i){rows+=lin('Horas extras '+x.p+'%',heTxt(x.q,$('fModo').value),hel[i],0)});
   if(dsr)rows+=lin('Reflexo das horas extras no DSR',uteis+' úteis / '+dom+' dom. e fer.',dsr,0);
-  A.forEach(function(x){rows+=lin(esc(x.d||'Auxílio')+(x.t?' (tributável)':' (não tributável)'),'',x.v,0)});
+  A.forEach(function(x){if(x.t!=='i')rows+=lin(esc(x.d||'Auxílio')+(x.t==='s'?' (tributável)':' (não tributável)'),'',x.v,0)});
   rows+=lin('INSS',fmtN(trib>0?inss/trib*100:0)+'%',0,inss);
   rows+=lin('IRRF',ir.irrf===0?'isento':'',0,ir.irrf);
   if(vtd)rows+=lin('Vale-transporte (desconto)','até 6% do salário base',0,vtd);
@@ -1058,12 +1063,14 @@ function folhaCalc(){
   h+='<p class="muted" style="font-size:12px">Valor-hora = salário ÷ '+fmtN(div)+' (jornada semanal × 5). Base do IRRF: rendimento tributável − '+(ir.simp?'desconto simplificado de R$ 607,20':'INSS e dependentes')+(ir.red>0?'; redutor da Lei 15.270 de '+money(ir.red/100)+' aplicado':'')+'.</p>';
   if(trib>847555)av.push('Remuneração acima do teto do INSS (R$ 8.475,55). O INSS foi limitado ao teto.');
   if(L.length>0&&$('fModo').value==='m')av.push('Horas extras calculadas por minutos exatos. Muitos sistemas de folha arredondam as horas para 2 casas decimais (12h40min vira 12,67 h), o que gera diferença de centavos. Para conferir com o recibo, use o modo "Horas decimais com 2 casas".');
-  if(A.some(function(x){return !x.t}))av.push('Auxílios marcados como não tributáveis ficam fora da base de INSS, IRRF e FGTS. Confira a natureza de cada um (ex.: vale-alimentação em dinheiro costuma ser tributável).');
+  var inf=A.filter(function(x){return x.t==='i'});if(inf.length)av.push('Informativo, fora dos totais do recibo: '+inf.map(function(x){return (x.d||'Auxílio')+' '+money(x.v/100)}).join('; ')+'.');
+  if(A.some(function(x){return x.t==='n'}))av.push('Auxílios marcados como não tributáveis ficam fora da base de INSS, IRRF e FGTS. Confira a natureza de cada um (ex.: vale-alimentação em dinheiro costuma ser tributável).');
   if(jor<44&&L.length>0)av.push('Jornada contratada de '+fmtN(jor)+' h por semana: o divisor da hora normal é '+fmtN(div)+'. Confira se o contrato prevê essa jornada (para 44 h o divisor é 220).');
   if(t==='dom'){var ip=Math.round(trib*0.08),ind=Math.round(trib*0.032);h+='<h3 style="margin-top:14px">Encargos do empregador doméstico (estimativa)</h3><div class="tablewrap"><table><tbody><tr><td>INSS patronal (8%)</td><td style="text-align:right">'+money(ip/100)+'</td></tr><tr><td>FGTS (8%)</td><td style="text-align:right">'+money(fgts/100)+'</td></tr><tr><td>FGTS antecipação da indenização (3,2%)</td><td style="text-align:right">'+money(ind/100)+'</td></tr></tbody></table></div><p class="muted" style="font-size:12px">Não inclui outros itens do DAE do eSocial (como o seguro contra acidentes). Confira a guia gerada no eSocial.</p>'}
   else h+='<p class="muted" style="font-size:12px">INSS patronal, RAT e terceiros dependem do regime tributário da empresa e não foram calculados.</p>';
   // conferência com recibo
-  var C=[['Total de vencimentos','fcVenc',venc],['INSS','fcInss',inss],['IRRF','fcIrrf',ir.irrf],['Total de descontos','fcDesc',desc],['FGTS do mês','fcFgts',fgts],['Valor líquido','fcLiq',liq]],cr='',nconf=0;
+  var C=[['Total de vencimentos','fcVenc',venc],['INSS','fcInss',inss],['IRRF','fcIrrf',ir.irrf],['Total de descontos','fcDesc',desc],['FGTS do mês','fcFgts',fgts],['Valor líquido','fcLiq',liq],['Base INSS','fcBInss',trib],['Base FGTS','fcBFgts',trib],['Base IRRF','fcBIrrf',ir.base]],cr='',nconf=0;
+  var iI=cent('fcInss'),iR=cent('fcIrrf');if((iI>0&&iI>trib*0.2)||(iR>0&&iR>trib*0.3))av.push('O valor digitado em INSS ou IRRF parece ser uma base de cálculo. Para o desconto use "INSS descontado" e "IRRF descontado"; as bases têm campos próprios.');
   C.forEach(function(c){if(String($(c[1]).value).trim()==='')return;nconf++;var inf=cent(c[1]),df=c[2]-inf,ok=Math.abs(df)<=5;cr+='<tr><td>'+c[0]+'</td><td style="text-align:right">'+money(c[2]/100)+'</td><td style="text-align:right">'+money(inf/100)+'</td><td style="text-align:right">'+money(df/100)+'</td><td>'+(ok?'confere (até R$ 0,05)':'<b>diferença: conferir</b>')+'</td></tr>'});
   if(nconf)h+='<h3 style="margin-top:14px">Conferência com o recibo emitido</h3><div class="tablewrap"><table><thead><tr><th>Item</th><th style="text-align:right">Simulado</th><th style="text-align:right">Recibo</th><th style="text-align:right">Diferença</th><th>Situação</th></tr></thead><tbody>'+cr+'</tbody></table></div>';
   if(av.length)h+='<div class="notice warn"><b>Pontos de atenção</b><ul>'+av.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>';
