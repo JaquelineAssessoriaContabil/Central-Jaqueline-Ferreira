@@ -106,9 +106,22 @@ table.pg td.c{padding:0 11.5% 0 8.6%}
 .folha table.t th,.folha table.t td{padding:5px 7px}
 .rv{background:#8E6F6B;color:#fff;border-radius:10px;padding:14px 18px;margin:14px 0 16px;border-bottom:4px solid #C9A15E}.rv small{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}.rv b.n{font-size:19px;display:block;margin:2px 0}.rv .e{font-size:13.5px}.rv .e b{font-size:16px;color:#FFF1C7}.rcs{display:flex;gap:8px;margin:10px 0}.rc{flex:1;border:2px solid #E3CFCB;border-radius:10px;padding:9px 10px;background:#fff}.rc.w{border-color:#8E6F6B;box-shadow:0 0 0 2px #C9A15E inset}.rc .l{font-size:11.5px;font-weight:700}.rc .v{font-size:19px;font-weight:800;line-height:1.2}.rc .a{font-size:11px;color:#3F3A3B}.rc.na{background:#F1EDED}table.t th.w{background:#C9A15E;color:#000}table.t td.w{background:#FBF3E1}table.t tr.tot td.w{background:#F3E2B8}.bs{margin:8px 0 2px}.br{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center;margin:7px 0;font-size:13px;font-weight:700;color:#000}.br .tr{background:#F6EFED;border-radius:6px;height:30px;position:relative}.br .fl{background:#8E6F6B;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;color:#fff;font-weight:800;font-size:13px;min-width:90px}.br.w .fl{background:#C9A15E;color:#000}.cab{border-bottom:3px solid #C9A15E;padding-bottom:8px;margin-bottom:10px}.cab .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8E6F6B;font-weight:800}.cab h1{font-size:23px;margin:2px 0 0}.cab .s{font-size:13px;color:#333}.info{display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:#F6EFED;border-radius:8px;margin:10px 0}.info div{padding:7px 10px;border-right:1px solid #E3CFCB}.info div:last-child{border:0}.info small{display:block;font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;color:#8E6F6B;font-weight:800}.info b{font-size:12px}.rf{font-size:10.5px;color:#3F3A3B;margin-top:10px}
 /* visual do relatório */
+.hero{background:#8E6F6B;color:#fff;border-radius:14px;padding:18px 20px 16px;margin:0 0 14px;border-bottom:5px solid #C9A15E}
+.hero small{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.hero .nome{font-family:Georgia,"Times New Roman",serif;font-size:30px;font-weight:700;line-height:1.1;margin:4px 0 6px}
+.hero .eco{font-size:13px;margin-bottom:12px}.hero .eco b{color:#FFF1C7;font-size:15px}
+.hcs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.hc{display:flex;flex-direction:column;justify-content:flex-end;background:rgba(255,255,255,.13);border:2px solid transparent;border-radius:10px;padding:10px 12px;min-height:92px}
+.hc.w{border-color:#C9A15E;background:rgba(201,161,94,.2)}
+.hc em{display:block;font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#FFE7A8;margin-bottom:3px}
+.hc .hn{display:block;font-size:11.5px;font-weight:600}
+.hc .hv{display:block;font-family:Georgia,"Times New Roman",serif;font-size:24px;margin:2px 0}
+.hc .hs{display:block;font-size:10.5px;opacity:.9}
+.hc.na{opacity:.8}
+.folha h3.dm{font-family:Georgia,"Times New Roman",serif;font-size:17px;margin:4px 0 6px;color:#000}
 .folha .cab h1{font-size:26px;line-height:1.15}
 .folha .info{margin:12px 0 14px}
-.folha .rv{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px 20px;margin:0 0 16px}
+.folha .rvX{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px 20px;margin:0 0 16px}
 .folha .rv .n{font-size:22px}
 .folha .rv .eco2{text-align:right;line-height:1.25}
 .folha .rv .eco2 span{display:block;font-size:12px}
@@ -366,10 +379,16 @@ function renderGraf(o){$("a-graf").innerHTML='<h2>Quanto o cliente paga por mês
 function renderRel(o){var v=o.v,b=o.best,hoje=new Date().toLocaleDateString("pt-BR");
   function rc(nome,x,key,na){var w=b[2]===key&&!na;return '<div class="rc'+(w?" w":"")+(na?" na":"")+'"><div class="l">'+nome+'</div>'+(na?'<div class="a" style="margin-top:6px">Não se aplica nessa faixa</div>':'<div class="v">'+brl(x)+'</div><div class="a">por mês · '+brl(x*12)+' por ano</div>')+'</div>'}
   var h=cabInfo(v,hoje)
-  +'<div class="rv"><div><small>Compensa mais</small><b class="n">'+esc(b[0])+'</b></div>'+(o.second?'<div class="eco2"><span>Economia de</span><b>'+brl(o.eco)+'</b><span>por mês · '+brl(o.eco*12)+' por ano</span></div>':'')+'</div>'
+  +hero(o)
+  +'<h3 class="dm">Detalhamento mensal</h3>'
   +tabela(o,false,true)
   +'<p class="rf">Custo mensal de impostos, INSS e contabilidade. Estimativa com os dados informados; não inclui distribuição de lucros nem regime híbrido de CBS/IBS. Valores de 2027 sujeitos a confirmação.</p>';
   mostrar(h,"cheio")}
+function hero(o){var b=o.best,w=b[2],n=o.n;
+  function hc(k,nome,val,na){var ww=w===k&&!na;return '<div class="hc'+(ww?" w":"")+(na?" na":"")+'">'+(ww?'<em>Mais em conta</em>':(na?'<em>Não se aplica nessa faixa</em>':''))+'<span class="hn">'+nome+'</span>'+(na?'':'<b class="hv">'+brl(val)+'</b><span class="hs">por mês, com contabilidade</span>')+'</div>'}
+  return '<div class="hero"><small>O que compensa mais</small><div class="nome">'+esc(b[0])+'</div>'
+  +(o.second?'<div class="eco">Economia de <b>'+brl(o.eco)+'</b> por mês (<b>'+brl(o.eco*12)+'</b> por ano) em relação a '+esc(o.second[0])+'.</div>':'')
+  +'<div class="hcs">'+hc("a","Autônomo + CNPJ técnico",o.a.total)+hc("f","Simples com Fator R",o.f?o.f.total:0)+hc("n","Simples sem Fator R",n?n.total:0,n&&n.na)+'</div></div>'}
 function cabInfo(v,hoje){return '<div class="cab"><div class="k">Comparativo tributário · 2027</div><h1>Vale a pena abrir CNPJ no Simples?</h1></div>'
   +'<div class="info"><div><small>Cliente</small><b>'+esc(v.nome||"-")+'</b></div><div><small>Atividade</small><b>'+esc(ATIV[v.ativ].n)+'</b></div><div><small>Faturamento mensal</small><b>'+(v.rev>0?brl(v.rev):"—")+'</b></div><div><small>Data · local</small><b>'+hoje+' · '+esc(v.mun||"-")+'</b></div></div>'}
 function renderVazio(v){var hoje=new Date().toLocaleDateString("pt-BR");
@@ -381,8 +400,8 @@ function mostrar(h,estado){
   var P=$("prev");P.innerHTML="";var cl=$("rel").cloneNode(true);cl.id="relprev";cl.style.display="block";
   Array.prototype.forEach.call(cl.querySelectorAll("[id]"),function(x){x.removeAttribute("id")});P.appendChild(cl);
   var folha=cl.querySelector(".folha"),c=folha.querySelector("td.c");
-  if(entrando){var k=0;Array.prototype.forEach.call(c.querySelectorAll(".cab,.info,.rv,.esq,table.t thead,table.t tbody tr,.rf"),function(e){e.classList.add("entra");e.style.animationDelay=(k*0.12)+"s";k++});PREVT=null}
-  var els=c.querySelectorAll(".info b,.rv .n,.rv .eco2 b,table.t td,table.t th"),cur=[];
+  if(entrando){var k=0;Array.prototype.forEach.call(c.querySelectorAll(".cab,.info,.hero,.dm,.esq,table.t thead,table.t tbody tr,.rf"),function(e){e.classList.add("entra");e.style.animationDelay=(k*0.12)+"s";k++});PREVT=null}
+  var els=c.querySelectorAll(".info b,.hero .nome,.hero .eco b,.hero .hv,table.t td,table.t th"),cur=[];
   Array.prototype.forEach.call(els,function(e,i){cur.push(e.textContent);if(!entrando&&PREVT&&PREVT.length===els.length&&PREVT[i]!==e.textContent)e.classList.add("mudou")});
   PREVT=cur;ESTADO=estado;ajustar()}
 function ajustar(){
