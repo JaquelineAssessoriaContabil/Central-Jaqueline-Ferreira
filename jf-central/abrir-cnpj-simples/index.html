@@ -217,7 +217,7 @@ function calc(v){
   /* Autônomo */
   var a={};
   a.inss=v.plano==="11"?mul(v.min,1100):mul(Math.min(Math.max(v.base,v.min),v.teto),2000);
-  a.baseIR=Math.max(0,v.rev-v.liv-a.inss);
+  a.ded=Math.max(v.liv+a.inss,60720);a.baseIR=Math.max(0,v.rev-a.ded);
   var ir=irFinal(a.baseIR,v.rev);a.ir=ir.ir;a.irD=ir;
   var aliqCheia=v.cbs+v.ibs; /* centésimos de ponto: 1040+10 = 1050 = 10,50% */
   a.contrib=v.rev*12>=v.nano;
@@ -233,7 +233,7 @@ function calc(v){
     var s={nome:nome};s.pl=pl;s.d=das(v.rev,anexoTab);if(!s.d)return null;
     s.fr=v.rev>0?pl/v.rev:0;
     s.inss=mul(Math.min(pl,v.teto),1100);
-    s.irD=irFinal(Math.max(0,pl-s.inss),pl);s.ir=s.irD.ir;
+    s.irD=irFinal(Math.max(0,pl-Math.max(s.inss,60720)),pl);s.ir=s.irD.ir;
     s.hon=v.honS;s.total=s.d.das+s.inss+s.ir+s.hon;return s}
   var frPct=v.fr; /* centésimos? v.fr vem em centavos de "28" => 2800 */
   var alvo=Math.ceil(v.rev*frPct/10000);
@@ -294,15 +294,15 @@ function renderDet(o){$("a-det").innerHTML='<h2>Detalhamento mensal</h2>'+tabela
 function renderLeao(o){var a=o.a,v=o.v,d=a.irD;
   var h='<h2>Carnê-Leão do autônomo (por mês)</h2><table class="t"><tbody>'
   +'<tr><td>Faturamento recebido</td><td>'+brl(v.rev)+'</td></tr>'
-  +'<tr><td>(-) Despesas de livro-caixa</td><td>'+brl(v.liv)+'</td></tr>'
-  +'<tr><td>(-) INSS do autônomo</td><td>'+brl(a.inss)+'</td></tr>'
+  +'<tr><td>Livro-caixa + INSS do autônomo</td><td>'+brl(v.liv+a.inss)+'</td></tr>'
+  +'<tr><td>(-) Dedução usada: o maior entre o valor acima e o desconto simplificado de R$ 607,20</td><td>'+brl(a.ded)+'</td></tr>'
   +'<tr class="tot"><td>= Base de cálculo</td><td>'+brl(a.baseIR)+'</td></tr>'
   +'<tr><td>Alíquota da tabela / parcela a deduzir</td><td>'+pct(d.aliq)+' / '+brl(d.ded)+'</td></tr>'
   +'<tr><td>Imposto pela tabela</td><td>'+brl(d.tab)+'</td></tr>'
   +'<tr><td>(-) Redutor da Lei 15.270/2025</td><td>'+brl(d.red)+'</td></tr>'
   +'<tr class="tot"><td>= Imposto a pagar (DARF, código 0190)</td><td>'+brl(d.ir)+'</td></tr></tbody></table>'
   +'<div class="passos" style="margin-top:12px"><b>Como o cliente faz no CNPJ técnico</b><ol><li>Faz a inscrição no aplicativo "CNPJ Pessoa Física com Atividade Econômica" (Receita Federal).</li><li>Emite nota fiscal de cada serviço, com CBS e IBS.</li><li>Todo mês lança os recebimentos e as despesas no Carnê-Leão Web e paga o DARF até o último dia útil do mês seguinte.</li><li>Paga o INSS pelo plano escolhido (GPS).</li></ol></div>'
-  +'<p class="nota">Redutor calculado sobre o faturamento bruto do mês, como no exemplo da Receita. Se o livro-caixa entra nesse cálculo: não confirmado.</p>';
+  +'<p class="nota">Redutor calculado sobre o faturamento bruto do mês, como no exemplo da Receita. Se o livro-caixa entra nesse cálculo e se o desconto simplificado vale igual no carnê-leão: não confirmado.</p>';
   $("a-leao").innerHTML=h}
 
 var CORES={ir:"#1A1A1A",inss:"#E39AB0",cbs:"#C9A15E",iss:"#F3D3DA",das:"#A5546B",hon:"#8C8C8C"};
