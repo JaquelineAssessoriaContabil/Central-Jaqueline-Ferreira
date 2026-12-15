@@ -28,6 +28,12 @@
   .folha .tit{ text-align:center; font-weight:bold; font-size:12.5pt; margin:0 0 16px; }
   .folha h3{ font-size:10.5pt; font-weight:bold; margin:14px 0 4px; break-after:avoid; }
   .folha p{ margin:0 0 8px; }
+  .esc-d{display:grid;grid-template-columns:78px 24px 1fr 1fr 58px;gap:4px;align-items:center;margin-bottom:4px;font-size:12px}
+  .esc-d input[type=time],.esc-d input[type=number]{width:100%;min-width:0;padding:4px 3px;font-size:12px}
+  .esc-d .dn{font-weight:600}
+  .esc-h{display:grid;grid-template-columns:78px 24px 1fr 1fr 58px;gap:4px;font-size:10px;color:#777;margin:2px 0 3px}
+  .esc-av{font-size:12px;margin-top:6px;line-height:1.35}
+  .esc-av .tt{font-weight:700}.esc-av .ww{background:#FFF4D6;border-left:3px solid #C9A15E;padding:5px 8px;margin-top:4px}
   .assin{ display:grid; grid-template-columns:1fr 1fr; gap:40px; margin-top:44px; text-align:center; break-inside:avoid; }
   .assin .linha{ border-bottom:1px solid #111; height:36px; margin-bottom:4px; }
   .assin p{ margin:0; }
@@ -58,7 +64,7 @@
 
     <div class="grupo primeiro">Documento</div>
     <div class="campo"><label for="modelo">O que você quer gerar</label>
-      <select id="modelo" class="sel"><option value="cancelamento_experiencia">Termo de cancelamento de término de contrato de experiência</option><option value="orientacao_demissao_empregador">Orientação padrão – demissão sem justa causa (empregador)</option><option value="termo_prolabore">Termo de ciência e responsabilidade – não retirada de pró-labore</option><option value="autorizacao_responsavel">Autorização do responsável legal – menor aprendiz</option><option value="comunicado_diferencas">Comunicado – diferenças salariais da convenção coletiva (retroativo do piso)</option></select>
+      <select id="modelo" class="sel"><option value="cancelamento_experiencia">Termo de cancelamento de término de contrato de experiência</option><option value="orientacao_demissao_empregador">Orientação padrão – demissão sem justa causa (empregador)</option><option value="termo_prolabore">Termo de ciência e responsabilidade – não retirada de pró-labore</option><option value="autorizacao_responsavel">Autorização do responsável legal – menor aprendiz</option><option value="escala_5x2">Termo de escala de trabalho 5x2 (para assinatura)</option><option value="comunicado_diferencas">Comunicado – diferenças salariais da convenção coletiva (retroativo do piso)</option></select>
     </div>
 
     <div id="jfimpAqui"></div>
@@ -66,17 +72,17 @@
     <div class="campo"><label for="e_razao">Nome ou razão social</label><input type="text" id="e_razao"></div>
     <div class="campo"><label for="e_cnpj">CNPJ</label><input type="text" id="e_cnpj" placeholder="00.000.000/0000-00" inputmode="numeric"></div>
 
-    <div class="grupo m-canc m-dem m-pro m-aut" id="g_pessoa">Empregada</div>
-    <div class="campo m-canc m-dem m-pro m-aut"><label for="f_nome">Nome completo</label><input type="text" id="f_nome"></div>
-    <div class="campo m-canc m-pro m-aut"><label for="f_cpf">CPF</label><input type="text" id="f_cpf" placeholder="000.000.000-00" inputmode="numeric"></div>
+    <div class="grupo m-canc m-dem m-pro m-aut m-esc" id="g_pessoa">Empregada</div>
+    <div class="campo m-canc m-dem m-pro m-aut m-esc"><label for="f_nome">Nome completo</label><input type="text" id="f_nome"></div>
+    <div class="campo m-canc m-pro m-aut m-esc"><label for="f_cpf">CPF</label><input type="text" id="f_cpf" placeholder="000.000.000-00" inputmode="numeric"></div>
 
     <div class="grupo m-canc">Datas do contrato</div>
     <div class="campo m-canc"><label for="d_fim">Data em que terminaria o contrato de experiência</label><input type="text" id="d_fim" placeholder="dd/mm/aaaa" inputmode="numeric"></div>
     <div class="campo m-canc"><label for="d_ind">Data em que o contrato passa a vigorar por prazo indeterminado</label><input type="text" id="d_ind" placeholder="dd/mm/aaaa" inputmode="numeric"></div>
 
-    <div class="grupo m-canc m-pro m-dif m-aut">Assinatura</div>
-    <div class="campo m-canc m-pro m-dif m-aut"><label for="cidade">Cidade - UF</label><input type="text" id="cidade" placeholder="ex.: Videira - SC"></div>
-    <div class="campo m-canc m-pro m-dif m-aut"><label for="data_ass">Data da assinatura</label><input type="date" id="data_ass"></div>
+    <div class="grupo m-canc m-pro m-dif m-aut m-esc">Assinatura</div>
+    <div class="campo m-canc m-pro m-dif m-aut m-esc"><label for="cidade">Cidade - UF</label><input type="text" id="cidade" placeholder="ex.: Videira - SC"></div>
+    <div class="campo m-canc m-pro m-dif m-aut m-esc"><label for="data_ass">Data da assinatura</label><input type="date" id="data_ass"></div>
 
     <div class="grupo m-dem">Aviso prévio</div>
     <div class="campo m-dem"><label for="tipo_aviso">Tipo de aviso prévio</label>
@@ -99,6 +105,12 @@
     <div class="campo m-pro"><label for="p_fim">Até (deixe em branco se for até nova comunicação por escrito)</label><input type="text" id="p_fim" placeholder="dd/mm/aaaa" inputmode="numeric"></div>
     <div class="campo m-pro"><label for="p_motivo">Motivo informado pelo sócio (opcional)</label><textarea id="p_motivo" placeholder="ex.: a empresa está em início de atividade e sem faturamento"></textarea></div>
     <label class="check m-pro"><input type="checkbox" id="p_fatorr"> Empresa do Simples Nacional com atividade sujeita ao Fator R (inclui o aviso sobre Anexo III/V)</label>
+
+    <div class="grupo m-esc">Escala 5x2</div>
+    <div class="campo m-esc"><label for="esc_cargo">Cargo / função</label><input type="text" id="esc_cargo" placeholder="ex.: auxiliar administrativo"></div>
+    <div class="campo m-esc"><label for="esc_vig">A escala vale a partir de</label><input type="text" id="esc_vig" placeholder="dd/mm/aaaa" inputmode="numeric"></div>
+    <div class="campo m-esc"><label for="esc_norma">Convenção ou acordo coletivo aplicável (opcional)</label><input type="text" id="esc_norma" placeholder="ex.: CCT SC000000/2026, comércio de Videira"></div>
+    <div class="campo m-esc"><label>Dias e horários (marque os dias de trabalho)</label><div id="esc_dias"></div><div id="esc_av" class="esc-av"></div></div>
 
     <div class="grupo m-aut">Responsável legal</div>
     <div class="campo m-aut"><label for="a_resp">Nome completo do responsável</label><input type="text" id="a_resp"></div>
@@ -213,7 +225,7 @@ function cabecalhoTimbrado(){
 
 /* ----- Máscaras ----- */
 const MASCARAS = {
-  e_cnpj: mascaraCNPJ, f_cpf: mascaraCPF, d_fim: mascaraData, d_ind: mascaraData,
+  esc_vig: mascaraData, e_cnpj: mascaraCNPJ, f_cpf: mascaraCPF, d_fim: mascaraData, d_ind: mascaraData,
   d_desl: mascaraData, p_ini: mascaraData, p_fim: mascaraData, d_pag: mascaraData, d_guia: mascaraData, d_aviso: mascaraData, v_liq: mascaraDinheiro, v_fgts: mascaraDinheiro, x_pnov: mascaraDinheiro, a_cpf: mascaraCPF, a_ini: mascaraData, a_fim: mascaraData, x_hv: mascaraDinheiro, x_pant: mascaraDinheiro, x_vig: mascaraData, x_prot: mascaraData, x_reg: mascaraData, x_ciente: mascaraData, x_com: mascaraData
 };
 Object.entries(MASCARAS).forEach(([id, fn]) => $(id).addEventListener("input", e => { e.target.value = fn(e.target.value); }));
@@ -332,6 +344,59 @@ function blocosAutorizacao(){
   b.forEach(x => { x.c = true; });
   return b;
 }
+
+/* ----- Termo de escala de trabalho 5x2 ----- */
+const ESC_DIAS = ["Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado","Domingo"];
+function escMin(s){ if(!s) return null; const p = s.split(":").map(Number); return p[0]*60 + p[1]; }
+function escHm(m){ m = Math.max(0, Math.round(m)); return String(Math.floor(m/60)).padStart(2,"0") + "h" + String(m%60).padStart(2,"0"); }
+function escDados(){
+  const r = []; let total = 0, trab = 0;
+  ESC_DIAS.forEach((nome,i) => {
+    const on = $("esc_t"+i).checked, e = $("esc_e"+i).value, sa = $("esc_s"+i).value, it = parseInt($("esc_i"+i).value||"0",10) || 0;
+    if(!on){ r.push({nome, on:false}); return; }
+    trab++;
+    const a = escMin(e), b = escMin(sa);
+    const liq = (a !== null && b !== null && b > a) ? Math.max(0, b - a - it) : 0;
+    total += liq;
+    r.push({nome, on:true, e, sa, it, liq, ok: a !== null && b !== null && b > a});
+  });
+  return {r, total, trab};
+}
+function escAvisos(){
+  const d = escDados(), av = [];
+  if(d.trab !== 5) av.push(d.trab + " dia(s) de trabalho marcado(s). A escala 5x2 tem 5 dias de trabalho e 2 de descanso.");
+  d.r.forEach(x => { if(x.on && !x.ok) av.push(x.nome + ": falta entrada ou saída (ou a saída é antes da entrada)."); else if(x.on && x.liq > 480) av.push(x.nome + ": " + escHm(x.liq) + " líquidas, acima de 8h por dia. Conferir se há acordo ou convenção que permita."); });
+  if(d.total > 42*60) av.push("Total semanal de " + escHm(d.total) + ", acima de 42h (limite desde 16/12/2026, Emenda Constitucional 141/2026).");
+  const el = $("esc_av"); if(!el) return;
+  el.innerHTML = '<div class="tt">Total na semana: ' + escHm(d.total) + '</div>' + av.map(t => '<div class="ww">' + esc(t) + '</div>').join("");
+}
+function blocosEscala(){
+  const razao = c("e_razao"), nome = c("f_nome"), d = escDados();
+  const b = [];
+  b.push({t:"tit", x:"TERMO DE ESCALA DE TRABALHO 5X2"});
+  b.push({t:"p", x:`EMPREGADOR: ${razao} – CNPJ: ${c("e_cnpj")}`, negrito:true});
+  b.push({t:"p", x:`EMPREGADO(A): ${nome} – CPF: ${c("f_cpf")}` + (v("esc_cargo") ? ` – CARGO: ${v("esc_cargo")}` : ""), negrito:true});
+  b.push({t:"p", x:`As partes acima qualificadas ajustam que a jornada de trabalho do(a) empregado(a) será cumprida na escala 5x2, com cinco dias de trabalho e dois dias de descanso semanal remunerado, ${v("esc_vig") ? "a partir de " + v("esc_vig") : "a partir da data de assinatura deste termo"}, conforme o quadro abaixo.`});
+  const rows = d.r.map(x => x.on ? [x.nome, (x.e && x.sa) ? `${x.e} às ${x.sa}` : "—", x.it ? `${x.it} min` : "—", x.ok ? escHm(x.liq) : "—"] : [x.nome, "Descanso semanal remunerado", "—", "—"]);
+  rows.push(["Total na semana", "", "", escHm(d.total)]);
+  b.push({t:"tab", cab:["Dia","Horário de trabalho","Intervalo","Horas líquidas"], rows, right:[2,3], W:[2000,3304,1600,1600]});
+  b.push({t:"p", x:"1. Intervalo: o tempo de intervalo para repouso e alimentação indicado no quadro não é computado na jornada de trabalho."});
+  b.push({t:"p", x:"2. Descanso semanal: o(a) empregado(a) tem direito a dois dias de descanso semanal remunerado, nos dias indicados no quadro, sendo um deles, preferencialmente, o domingo."});
+  b.push({t:"p", x:"3. Controle e horas extras: a jornada será registrada conforme o controle de ponto adotado pela empresa. O trabalho além do horário ajustado será tratado conforme a lei e, quando houver, a convenção ou o acordo coletivo."});
+  b.push({t:"p", x:"4. Alteração: qualquer mudança de dias ou horários será combinada por escrito, respeitados os limites legais e as normas coletivas aplicáveis."});
+  if(v("esc_norma")) b.push({t:"p", x:`5. Norma coletiva considerada: ${v("esc_norma")}.`});
+  b.push({t:"p", x:"O(a) empregado(a) declara que recebeu uma via deste termo e que está ciente da escala acima."});
+  b.push({t:"p", x:`${v("cidade") ? v("cidade") : "__________ - __"}, ${dataLonga($("data_ass").value)}.`});
+  b.push({t:"sigEmp", emp: razao, nome: nome});
+  return b;
+}
+function escMontar(){
+  const box = $("esc_dias"); if(!box || box.children.length) return;
+  let h = '<div class="esc-h"><span>Dia</span><span></span><span>Entrada</span><span>Saída</span><span>Interv. min</span></div>';
+  ESC_DIAS.forEach((n,i) => { h += `<div class="esc-d"><span class="dn">${n.replace("-feira","")}</span><input type="checkbox" id="esc_t${i}"${i<5?" checked":""}><input type="time" id="esc_e${i}"><input type="time" id="esc_s${i}"><input type="number" id="esc_i${i}" min="0" step="5" placeholder="60"></div>`; });
+  box.innerHTML = h;
+}
+escMontar();
 function ehCalibri(){ const m = modeloAtual(); return m === "comunicado_diferencas" || m === "autorizacao_responsavel"; }
 /* ----- Comunicado: diferenças salariais da convenção coletiva ----- */
 function numBR(x){ const n = parseFloat(String(x).replace(/[^\d,.-]/g,"").replace(/\./g,"").replace(",",".")); return isNaN(n) ? 0 : n; }
@@ -416,6 +481,7 @@ function blocos(){
   const m = modeloAtual();
   if(m === "comunicado_diferencas") return blocosDiferencas();
   if(m === "autorizacao_responsavel") return blocosAutorizacao();
+  if(m === "escala_5x2") return blocosEscala();
   return m === "orientacao_demissao_empregador" ? blocosDemissao() : (m === "termo_prolabore" ? blocosProlabore() : blocosCancelamento());
 }
 
@@ -433,6 +499,7 @@ function blocoHTML(b){
   if(b.t === "tit") return '<div class="tit">' + esc(b.x) + '</div>';
   if(b.t === "sig1") return '<div class="assin1"><div class="linha"></div><p><b>' + esc(b.nome) + '</b></p></div>';
   if(b.t === "sig2") return '<div class="assin"><div><div class="linha"></div><p><b>' + esc(b.nome) + '</b></p><p>' + esc(b.papel) + '</p></div><div><div class="linha"></div><p><b>Jaqueline do Prado Ferreira</b></p><p>Contadora – CRC SC-048028/O-0</p></div></div>';
+  if(b.t === "sigEmp") return '<div class="assin"><div><div class="linha"></div><p><b>' + esc(b.emp) + '</b></p><p>Empregador</p></div><div><div class="linha"></div><p><b>' + esc(b.nome) + '</b></p><p>Empregado(a)</p></div></div>';
   if(b.t === "sigc") return '<div class="assin1"><div class="linha"></div><p><b>Jaqueline do Prado Ferreira</b></p><p>Contadora – CRC SC-048028/O-0</p></div>';
   if(b.t === "tab"){
     const th = 'style="border:1px solid #bbb;padding:3px 4px;background:#efe9e7;font-size:8.5pt;text-align:left"';
@@ -447,6 +514,7 @@ function blocoHTML(b){
   return b.c ? '<p style="margin:0 0 5px;line-height:1.35">' + esc(b.x) + '</p>' : '<p>' + esc(b.x) + '</p>';
 }
 function renderizar(){
+  escAvisos();
   const blks = blocos();
   const strs = blks.map(blocoHTML);
   const med = $("medida");
@@ -468,15 +536,15 @@ function renderizar(){
 }
 function ajustarModelo(){
   const m = modeloAtual();
-  const modo = m === "orientacao_demissao_empregador" ? "dem" : (m === "termo_prolabore" ? "pro" : (m === "comunicado_diferencas" ? "dif" : (m === "autorizacao_responsavel" ? "aut" : "canc")));
-  ["canc","dem","pro","dif","aut"].forEach(k => {
+  const modo = m === "orientacao_demissao_empregador" ? "dem" : (m === "termo_prolabore" ? "pro" : (m === "comunicado_diferencas" ? "dif" : (m === "autorizacao_responsavel" ? "aut" : (m === "escala_5x2" ? "esc" : "canc"))));
+  ["canc","dem","pro","dif","aut","esc"].forEach(k => {
     document.querySelectorAll(".m-" + k).forEach(el => {
-      const ok = ["canc","dem","pro","dif","aut"].some(x => modo === x && el.classList.contains("m-" + x));
+      const ok = ["canc","dem","pro","dif","aut","esc"].some(x => modo === x && el.classList.contains("m-" + x));
       el.style.display = ok ? "" : "none";
     });
   });
   // elementos sem a classe do modo atual mas com classe de outro modo ficam ocultos acima; os que têm m-canc + m-pro aparecem em ambos
-  $("g_pessoa").textContent = modo === "pro" ? "Sócio(a)" : (modo === "aut" ? "Menor aprendiz" : "Empregada");
+  $("g_pessoa").textContent = modo === "pro" ? "Sócio(a)" : (modo === "aut" ? "Menor aprendiz" : (modo === "esc" ? "Empregado(a)" : "Empregada"));
   const trab = modo === "dem" && v("tipo_aviso") === "trabalhado";
   document.querySelectorAll(".m-trab").forEach(el => el.style.display = trab ? "" : "none");
 }
@@ -525,6 +593,14 @@ async function baixarWord(){
       filhos.push(new docx.Paragraph({children:[new docx.TextRun({text:"Jaqueline do Prado Ferreira", bold:true})]}));
       filhos.push(new docx.Paragraph({children:[new docx.TextRun({text:"Contadora – CRC SC-048028/O-0"})]}));
     }
+    else if(b.t === "sigEmp"){
+      filhos.push(new docx.Paragraph({spacing:{before:900}, children:[new docx.TextRun({text:"________________________________________________"})]}));
+      filhos.push(new docx.Paragraph({children:[new docx.TextRun({text: b.emp, bold:true})]}));
+      filhos.push(new docx.Paragraph({children:[new docx.TextRun({text:"Empregador"})]}));
+      filhos.push(new docx.Paragraph({spacing:{before:900}, children:[new docx.TextRun({text:"________________________________________________"})]}));
+      filhos.push(new docx.Paragraph({children:[new docx.TextRun({text: b.nome, bold:true})]}));
+      filhos.push(new docx.Paragraph({children:[new docx.TextRun({text:"Empregado(a)"})]}));
+    }
     else if(b.t === "sig1"){
       filhos.push(new docx.Paragraph({spacing:{before: b.c ? 400 : 900}, children:[new docx.TextRun({text:"________________________________________________"})]}));
       filhos.push(new docx.Paragraph({children:[new docx.TextRun({text: b.nome, bold:true})]}));
@@ -542,7 +618,7 @@ async function baixarWord(){
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   const nomeArq = (modeloAtual() === "comunicado_diferencas" ? (v("e_razao") || "empresa") : (v("f_nome") || "empregada")).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\w\- ]+/g,"").replace(/\s+/g,"_");
-  const prefixo = modeloAtual() === "autorizacao_responsavel" ? "Autorizacao_Responsavel_Menor_Aprendiz" : modeloAtual() === "comunicado_diferencas" ? "Comunicado_Diferencas_CCT" : (modeloAtual() === "orientacao_demissao_empregador" ? "Orientacao_Demissao" : (modeloAtual() === "termo_prolabore" ? "Termo_Nao_Retirada_Prolabore" : "Termo_Cancelamento_Experiencia"));
+  const prefixo = modeloAtual() === "escala_5x2" ? "Termo_Escala_5x2" : modeloAtual() === "autorizacao_responsavel" ? "Autorizacao_Responsavel_Menor_Aprendiz" : modeloAtual() === "comunicado_diferencas" ? "Comunicado_Diferencas_CCT" : (modeloAtual() === "orientacao_demissao_empregador" ? "Orientacao_Demissao" : (modeloAtual() === "termo_prolabore" ? "Termo_Nao_Retirada_Prolabore" : "Termo_Cancelamento_Experiencia"));
   a.href = url; a.download = `${prefixo}_${nomeArq}.docx`;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
@@ -551,6 +627,21 @@ async function baixarWord(){
 $("cidade").value = "";
 ajustarModelo();
 renderizar();
+/* ----- Recebe a escala preenchida em Jornadas e Remuneração (fica só neste navegador) ----- */
+setTimeout(function(){
+  try{
+    const raw = localStorage.getItem("jf_escala_5x2"); if(!raw) return;
+    const o = JSON.parse(raw); localStorage.removeItem("jf_escala_5x2");
+    if(!o || !o.dias) return;
+    const setE = (id,val) => { const el = $(id); if(el && val !== undefined && val !== null){ el.value = val; el.dispatchEvent(new Event("input",{bubbles:true})); } };
+    $("modelo").value = "escala_5x2"; $("modelo").dispatchEvent(new Event("change",{bubbles:true}));
+    if(o.empresa) setE("e_razao", o.empresa);
+    if(o.nome) setE("f_nome", o.nome);
+    o.dias.forEach((x,i) => { const t = $("esc_t"+i); if(!t) return; t.checked = !!x.on; t.dispatchEvent(new Event("change",{bubbles:true})); setE("esc_e"+i, x.on ? x.e : ""); setE("esc_s"+i, x.on ? x.s : ""); setE("esc_i"+i, x.on ? x.i : ""); });
+    renderizar();
+  }catch(e){}
+}, 700);
+
 </script>
 <script>var docx = (function(exports) {
 	Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });

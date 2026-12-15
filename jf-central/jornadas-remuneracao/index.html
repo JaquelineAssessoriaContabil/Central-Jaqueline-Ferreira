@@ -164,7 +164,8 @@ body:not(.imprimindo) #printArea{display:none!important}
 <div><label>Existe acordo ou convenção coletiva aplicável?</label><select id="norma42"><option value="nao">Não informado / não</option><option value="sim">Sim — conferida</option><option value="pendente">Ainda preciso consultar</option></select></div>
 <div><label>Descrição / cláusula da norma (opcional)</label><input id="clausula42" placeholder="Ex.: cláusula de compensação"></div>
 </div>
-<div class="actions no-print"><button class="btn primary" onclick="calc42()">Calcular semana</button><button class="btn ghost" onclick="preset42()">Preencher exemplo 5x2</button><button class="btn ghost" onclick="imprimirEstudo('j42')">Imprimir / PDF</button></div>
+<div class="actions no-print"><button class="btn primary" onclick="calc42()">Calcular semana</button><button class="btn ghost" onclick="preset42()">Preencher exemplo 5x2</button><button class="btn ghost" onclick="imprimirEstudo('j42')">Imprimir / PDF</button><button class="btn primary" onclick="enviar42()">Gerar termo de escala 5x2 para assinatura</button></div>
+<div id="env42" class="notice" style="display:none"></div>
 <div id="out42"></div>
 </div>
 </section>
@@ -512,6 +513,15 @@ function init42(){ $('tbody42').innerHTML=days.map((d,i)=>`<tr><td data-label="D
 function calc42(){let total=0,worked=0,rest=0,detail=[];for(let i=0;i<7;i++){let t=$('t42_'+i).checked;if(!t){rest++;$('h42_'+i).textContent='Folga';continue}worked++;let a=mins($('e42_'+i).value),b=mins($('s42_'+i).value),int=+$('i42_'+i).value||0;if(!a&&!b){$('h42_'+i).textContent='Preencher horário';detail.push('Falta horário em '+days[i]);continue}if(b<=a)b+=1440;let v=Math.max(0,b-a-int);total+=v;$('h42_'+i).textContent=hm(v);if(v>480)detail.push(days[i]+': acima de 8h efetivas; conferir instrumento coletivo e regra aplicável.');}
 let lim=+$('limite42').value,alert=[];if(total>lim*60)alert.push(`Total excede o limite semanal selecionado em ${hm(total-lim*60)}.`);if(rest<2&&lim!==44)alert.push(`Foram marcados ${rest} dias sem trabalho. Conferir regra de repouso e eventual regime diferenciado.`);if(worked===5&&total===0)alert.push('Preencha os horários de trabalho.');if($('norma42').value!=='sim')alert.push('Instrumento coletivo/compensação não confirmado. Não concluir regularidade da escala.');alert.push(...detail);
 $('out42').innerHTML=`<div class="kpis"><div class="kpi"><span>Total semanal</span><strong>${hm(total)}</strong></div><div class="kpi"><span>Limite selecionado</span><strong>${lim}h</strong></div><div class="kpi"><span>Dias trabalhados</span><strong>${worked}</strong></div><div class="kpi"><span>Dias sem trabalho</span><strong>${rest}</strong></div></div>${alert.length?`<div class="notice warn"><b>Conferências necessárias</b><ul>${alert.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div>`:'<div class="notice good">Soma semanal dentro do limite selecionado. Ainda é necessária conferência da norma coletiva e demais requisitos.</div>'}<p><b>Empresa:</b> ${esc($('empresa42').value)} &nbsp; <b>Funcionário:</b> ${esc($('nome42').value)} &nbsp; <b>Norma:</b> ${esc($('norma42').value)} ${esc($('clausula42').value)}</p>`;}
+function enviar42(){
+  const dias=[];for(let i=0;i<7;i++){dias.push({on:$('t42_'+i).checked,e:$('e42_'+i).value,s:$('s42_'+i).value,i:+$('i42_'+i).value||0})}
+  const box=$('env42');
+  if(dias.filter(d=>d.on).length===0){box.style.display='block';box.innerHTML='<b>Marque pelo menos um dia de trabalho.</b>';return}
+  try{localStorage.setItem('jf_escala_5x2',JSON.stringify({empresa:$('empresa42').value,nome:$('nome42').value,dias:dias}))}
+  catch(e){box.style.display='block';box.innerHTML='<b>O navegador não deixou guardar os dados para enviar.</b> Preencha o termo direto em Declarações DP.';return}
+  box.style.display='block';
+  box.innerHTML='Dados da escala guardados neste navegador. <a href="../declaracoes-dp/" target="_blank" rel="noopener"><b>Abrir o termo em Declarações DP</b></a>. Lá, confira, preencha CPF, cidade e data e baixe o Word.';
+}
 function preset42(){for(let i=0;i<7;i++){let on=i<5;$('t42_'+i).checked=on;$('e42_'+i).value=on?'08:00':'';$('s42_'+i).value=on?'17:24':'';$('i42_'+i).value=on?60:0;}calc42();}
 function gerar36(){let mes=$('mes36').value,first=$('primeiro36').value;if(!mes||!first){$('out36').innerHTML='<div class="notice warn">Informe o mês e a data do primeiro plantão.</div>';return}
 if(!$('entrada36').value){$('out36').innerHTML='<div class="notice warn">Informe o horário de início do plantão.</div>';return}
