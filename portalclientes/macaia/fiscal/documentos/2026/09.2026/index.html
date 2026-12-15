@@ -289,7 +289,7 @@
         outrasGuias: [],
 
         rbt12: {
-            valor: 107860.24,
+            valor: 161497.56,
             limite: 4800000.00,
             limiarAtencao: 0.80,
             situacao: "Regular"
@@ -306,32 +306,30 @@
 
         composicaoDAS: [
             { label: "INSS/CPP", valor: 677.04 },
-            { label: "ISS",      valor: 522.60 },
-            { label: "COFINS",   valor: 199.99 },
-            { label: "IRPJ",     valor: 62.40 },
-            { label: "CSLL",     valor: 54.60 },
-            { label: "PIS",      valor: 43.37 }
+            { label: "ISS", valor: 522.60 },
+            { label: "COFINS", valor: 199.99 },
+            { label: "IRPJ", valor: 62.40 },
+            { label: "CSLL", valor: 54.60 },
+            { label: "PIS", valor: 43.37 }
         ],
 
         indicadores: {
             margem:             { texto: "✓ Resultado positivo no mês", classe: "ok" },
-            statusObrigacional: { valor: "Em Dia", texto: "✓ DAS apurado, a pagar até 20/10/2026", classe: "ok" }
+            statusObrigacional: { valor: "Em Dia", texto: "✓ DAS apurado com vencimento em 20/10/2026. Retificação 15/12/2026: RBT12 recalculado com as receitas anteriores (2025 e 01-04/2026); valor do DAS não mudou.", classe: "ok" }
         },
 
         statusFiscal: {
-            situacaoSimples: "Optante pelo Simples Nacional",
-            inscricaoEstadual: "Não informada nos documentos"
+            situacaoSimples: "Optante pelo Simples Nacional (PGDAS-D retificado em 15/12/2026 com a receita do período MEI)",
+            inscricaoEstadual: "264305108"
         },
 
         obrigacoes: [
-            { label: "PGDAS-D", status: "Transmitido" },
+            { label: "PGDAS-D", status: "Retificado em 15/12/2026" },
             { label: "DAS", status: "Apurado" },
             { label: "DeSTDA", status: "Entregue" },
             { label: "Sintegra", status: "Entregue" },
             { label: "Limite RBT12", status: "Regular" }
         ],
-
-        certidoes: [],
 
         documentos: [
             { rotulo: "Protocolo Serviços Prestados", arquivo: "01. Protocolo Serviços Prestados 09.2026.pdf" },
@@ -340,14 +338,20 @@
             { rotulo: "Serviços", arquivo: "04. Serviços 09.2026.pdf" },
             { rotulo: "Resumo Acumulador", arquivo: "05. Resumo Acumulador 09.2026.pdf" },
             { rotulo: "Faturamento 12 meses", arquivo: "06. Faturamento 12 meses 09.2026.pdf" },
-            { rotulo: "Simples Nacional", arquivo: "07. Simples Nacional 09.2026.pdf" },
-            { rotulo: "Memória Cálculo", arquivo: "07.1 Simples Nacional - Memória de Cálculo 09.2026.pdf" },
-            { rotulo: "RBA - Folha 12 meses", arquivo: "07.2 Simples Nacional - RBA - Folha 12 meses 09.2026.pdf" },
-            { rotulo: "Alíquota Efetiva", arquivo: "07.3 Simples Nacional - Alíquota Efetiva período seguinte 09.2026.pdf" },
+            { rotulo: "Simples Nacional (apuração original)", arquivo: "07. Simples Nacional 09.2026.pdf" },
+            { rotulo: "Memória Cálculo (original)", arquivo: "07.1 Simples Nacional - Memória de Cálculo 09.2026.pdf" },
+            { rotulo: "RBA - Folha 12 meses (original)", arquivo: "07.2 Simples Nacional - RBA - Folha 12 meses 09.2026.pdf" },
+            { rotulo: "Alíquota Efetiva (original)", arquivo: "07.3 Simples Nacional - Alíquota Efetiva período seguinte 09.2026.pdf" },
+            { rotulo: "Simples Nacional (recálculo RBT12)", arquivo: "07. Simples Nacional 09.2026 - Recálculo RBT12 13.12.2026.pdf" },
+            { rotulo: "Memória Cálculo (recálculo RBT12)", arquivo: "07.1 Simples Nacional - Memória de Cálculo 09.2026 - Recálculo RBT12 13.12.2026.pdf" },
+            { rotulo: "RBA - Folha 12 meses (recálculo RBT12)", arquivo: "07.2 Simples Nacional - RBA - Folha 12 meses 09.2026 - Recálculo RBT12 13.12.2026.pdf" },
+            { rotulo: "Alíquota Efetiva (recálculo RBT12)", arquivo: "07.3 Simples Nacional - Alíquota Efetiva período seguinte 09.2026 - Recálculo RBT12 13.12.2026.pdf" },
             { rotulo: "DAS - Guia", arquivo: "08. DAS 09.2026 - Guia Pagamento.pdf", destaque: true },
             { rotulo: "PGDAS Extrato", arquivo: "08.1 PGDASD-EXTRATO-07202627907084033.pdf" },
-            { rotulo: "PGDAS Declaração", arquivo: "08.2 PGDASD-DECLARACAO-33075903202609001.pdf" },
-            { rotulo: "PGDAS Recibo", arquivo: "08.3 PGDASD-RECIBO-33075903202609001.pdf" },
+            { rotulo: "PGDAS Declaração (original)", arquivo: "08.2 PGDASD-DECLARACAO-33075903202609001.pdf" },
+            { rotulo: "PGDAS Recibo (original)", arquivo: "08.3 PGDASD-RECIBO-33075903202609001.pdf" },
+            { rotulo: "PGDAS Declaração retificadora (15/12/2026)", arquivo: "08.9 PGDASD-DECLARACAO-33075903202609003 - Retificadora 15.12.2026.pdf" },
+            { rotulo: "PGDAS Recibo retificadora (15/12/2026)", arquivo: "08.8 PGDASD-RECIBO-33075903202609003 - Retificadora 15.12.2026.pdf" },
             { rotulo: "DeSTDA - Recibo", arquivo: "09.2 Destda 09.2026 - Recibo.pdf" },
             { rotulo: "Sintegra - Recibo", arquivo: "10. Sintegra 09.2026 - Recibo.pdf" }
         ],
@@ -499,6 +503,10 @@
             ["Deduções (Impostos)", "-" + fmt(CONFIG.das.valor), ""]
         ];
         linhas.push(["Receita Líquida", fmt(c.receitaLiquida), ""]);
+        if (CONFIG.adiantamentoSocio) {
+            linhas.push(["Entradas do mês (Resumo por acumulador)", fmt(CONFIG.adiantamentoSocio.entradas), ""]);
+            linhas.push(["(-) Adiantamento ao sócio (uso particular)", "-" + fmt(CONFIG.adiantamentoSocio.valor), ""]);
+        }
         linhas.push(["Despesas Operacionais", "-" + fmt(CONFIG.despesasOperacionais), ""]);
         linhas.push(["Lucro Líquido (Resultado)", fmt(c.resultado), "resultado"]);
 

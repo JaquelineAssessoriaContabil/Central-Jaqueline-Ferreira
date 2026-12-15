@@ -278,10 +278,10 @@
         ],
 
         das: {
-            valor: 480.00,
+            valor: 493.44,
             vencimento: "21/12/2026",
-            codigoBarras: "858300000041800003282636550720263458476508334727",
-            arquivo: "08. DAS 11.2026 - Guia Pagamento.pdf"
+            codigoBarras: "858900000042934403282634550720263490671868384191",
+            arquivo: "08. DAS 11.2026 - Guia Pagamento - Retificadora 15.12.2026.pdf"
         },
 
         inss: null, // INSS fica no Departamento Pessoal
@@ -297,44 +297,44 @@
         ],
 
         rbt12: {
-            valor: 145860.24,
+            valor: 186005.90,
             limite: 4800000.00,
             limiarAtencao: 0.80,
             situacao: "Regular"
         },
 
-        cargaTributaria: { valor: 0.06, rotulo: "Anexo III" },
+        cargaTributaria: { valor: 0.06168, rotulo: "Anexo III - 2ª faixa" },
 
         aliquotasEfetivas: {
             comercio: null,
-            servicos: { valor: 0.06, receita: 8000.0, imposto: 480.0, rotulo: "Anexo III - Serviços" }
+            servicos: { valor: 0.06168, receita: 8000.0, imposto: 493.44, rotulo: "Anexo III - Serviços (2ª faixa)" }
         },
 
-        adiantamentoSocio: null, // Novembro sem compras de uso particular (acumulador 809) nas entradas
+        adiantamentoSocio: null,
 
         despesasOperacionais: 5623.31, // Entradas do mês (Resumo por acumulador)
 
         composicaoDAS: [
-            { label: "INSS/CPP", valor: 208.32 },
-            { label: "ISS",      valor: 160.80 },
-            { label: "COFINS",   valor: 61.54 },
-            { label: "IRPJ",     valor: 19.20 },
-            { label: "CSLL",     valor: 16.80 },
-            { label: "PIS",      valor: 13.34 }
+            { label: "INSS/CPP", valor: 214.15 },
+            { label: "ISS", valor: 157.90 },
+            { label: "COFINS", valor: 69.33 },
+            { label: "IRPJ", valor: 19.74 },
+            { label: "CSLL", valor: 17.27 },
+            { label: "PIS", valor: 15.05 }
         ],
 
         indicadores: {
             margem:             { texto: "✓ Resultado positivo no mês", classe: "ok" },
-            statusObrigacional: { valor: "Em Dia", texto: "✓ DAS apurado, a pagar até 21/12/2026", classe: "ok" }
+            statusObrigacional: { valor: "Em Dia", texto: "✓ DAS da retificadora (15/12/2026) de R$ 493,44 a pagar até 21/12/2026. A guia anterior de R$ 480,00 foi substituída e não deve ser paga", classe: "ok" }
         },
 
         statusFiscal: {
-            situacaoSimples: "Optante pelo Simples Nacional (último mês: empresa baixada em 30/11/2026)",
+            situacaoSimples: "Optante pelo Simples Nacional (último mês: empresa baixada em 30/11/2026; PGDAS-D retificado em 15/12/2026)",
             inscricaoEstadual: "264305108"
         },
 
         obrigacoes: [
-            { label: "PGDAS-D", status: "Transmitido" },
+            { label: "PGDAS-D", status: "Retificado em 15/12/2026" },
             { label: "DAS", status: "Apurado" },
             { label: "DeSTDA", status: "Apurado" },
             { label: "Sintegra", status: "Entregue" },
@@ -346,14 +346,17 @@
             { rotulo: "Serviços", arquivo: "04. Serviços 11.2026.pdf" },
             { rotulo: "Resumo Acumulador", arquivo: "05. Resumo Acumulador 11.2026.pdf" },
             { rotulo: "Faturamento 12 meses", arquivo: "06. Faturamento 12 meses 11.2026.pdf" },
-            { rotulo: "Simples Nacional", arquivo: "07. Simples Nacional 11.2026.pdf" },
-            { rotulo: "Memória Cálculo", arquivo: "07.1 Simples Nacional - Memória de Cálculo 11.2026.pdf" },
-            { rotulo: "RBA - Folha 12 meses", arquivo: "07.2 Simples Nacional - RBA - Folha 12 meses 11.2026.pdf" },
-            { rotulo: "Alíquota Efetiva", arquivo: "07.3 Simples Nacional - Alíquota Efetiva período seguinte 11.2026.pdf" },
-            { rotulo: "DAS - Guia", arquivo: "08. DAS 11.2026 - Guia Pagamento.pdf", destaque: true },
-            { rotulo: "PGDAS Extrato", arquivo: "08.1 PGDASD-EXTRATO-07202634547650833.pdf" },
-            { rotulo: "PGDAS Declaração", arquivo: "08.2 PGDASD-DECLARACAO-33075903202611001.pdf" },
-            { rotulo: "PGDAS Recibo", arquivo: "08.3 PGDASD-RECIBO-33075903202611001.pdf" },
+            { rotulo: "Simples Nacional (recálculo RBT12)", arquivo: "07. Simples Nacional 11.2026.pdf" },
+            { rotulo: "Memória Cálculo (recálculo RBT12)", arquivo: "07.1 Simples Nacional - Memória de Cálculo 11.2026.pdf" },
+            { rotulo: "RBA - Folha 12 meses (recálculo RBT12)", arquivo: "07.2 Simples Nacional - RBA - Folha 12 meses 11.2026.pdf" },
+            { rotulo: "Alíquota Efetiva (recálculo RBT12)", arquivo: "07.3 Simples Nacional - Alíquota Efetiva período seguinte 11.2026.pdf" },
+            { rotulo: "DAS - Guia (R$ 493,44)", arquivo: "08. DAS 11.2026 - Guia Pagamento - Retificadora 15.12.2026.pdf", destaque: true },
+            { rotulo: "PGDAS Extrato retificadora (15/12/2026)", arquivo: "08.11 PGDASD-EXTRATO-07202634967186838 - Retificadora 15.12.2026.pdf" },
+            { rotulo: "PGDAS Extrato (original)", arquivo: "08.1 PGDASD-EXTRATO-07202634547650833.pdf" },
+            { rotulo: "PGDAS Declaração (original)", arquivo: "08.2 PGDASD-DECLARACAO-33075903202611001.pdf" },
+            { rotulo: "PGDAS Recibo (original)", arquivo: "08.3 PGDASD-RECIBO-33075903202611001.pdf" },
+            { rotulo: "PGDAS Declaração retificadora (15/12/2026)", arquivo: "08.9 PGDASD-DECLARACAO-33075903202611003 - Retificadora 15.12.2026.pdf" },
+            { rotulo: "PGDAS Recibo retificadora (15/12/2026)", arquivo: "08.8 PGDASD-RECIBO-33075903202611003 - Retificadora 15.12.2026.pdf" },
             { rotulo: "DeSTDA - Guia", arquivo: "09. Destda 11.2026 - Guia Pagamento.pdf", destaque: true },
             { rotulo: "DeSTDA - Resumo", arquivo: "09.1 Destda 11.2026 - Resumo Declaração.pdf" },
             { rotulo: "DeSTDA - Recibo", arquivo: "09.2 Destda 11.2026 - Recibo.pdf" },

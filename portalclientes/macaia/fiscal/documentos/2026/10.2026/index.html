@@ -288,6 +288,13 @@
 
         outrasGuias: [
             {
+                titulo: "DAS complementar - retificação 15/12/2026",
+                valor: 13.84,
+                vencimento: "21/12/2026",
+                codigoBarras: "858400000000138403282636550720263490671637066100",
+                arquivo: "08.4 DAS 10.2026 - Guia Complementar - Retificadora 15.12.2026.pdf"
+            },
+            {
                 titulo: "DeSTDA - ICMS-ST",
                 valor: 53.25,
                 vencimento: "10/12/2026",
@@ -297,17 +304,17 @@
         ],
 
         rbt12: {
-            valor: 133860.24,
+            valor: 180751.73,
             limite: 4800000.00,
             limiarAtencao: 0.80,
             situacao: "Regular"
         },
 
-        cargaTributaria: { valor: 0.06, rotulo: "Anexo III" },
+        cargaTributaria: { valor: 0.060216, rotulo: "Anexo III - 2ª faixa" },
 
         aliquotasEfetivas: {
             comercio: null,
-            servicos: { valor: 0.06, receita: 12000.0, imposto: 720.0, rotulo: "Anexo III - Serviços" }
+            servicos: { valor: 0.0602158333, receita: 12000.0, imposto: 722.59, rotulo: "Anexo III - Serviços (2ª faixa)" }
         },
 
         adiantamentoSocio: { entradas: 15357.47, valor: 857.08 },
@@ -315,27 +322,27 @@
         despesasOperacionais: 14500.39, // Entradas (R$ 15.357,47) menos adiantamento ao sócio (R$ 857,08, uso particular)
 
         composicaoDAS: [
-            { label: "INSS/CPP", valor: 312.48 },
-            { label: "ISS",      valor: 241.20 },
-            { label: "COFINS",   valor: 92.30 },
-            { label: "IRPJ",     valor: 28.80 },
-            { label: "CSLL",     valor: 25.20 },
-            { label: "PIS",      valor: 20.02 }
+            { label: "INSS/CPP", valor: 313.61 },
+            { label: "ISS", valor: 231.23 },
+            { label: "COFINS", valor: 101.52 },
+            { label: "IRPJ", valor: 28.90 },
+            { label: "CSLL", valor: 25.29 },
+            { label: "PIS", valor: 22.04 }
         ],
 
         indicadores: {
             margem:             { texto: "⚠ Resultado negativo no mês: conferir despesas", classe: "warn" },
-            statusObrigacional: { valor: "Em Dia", texto: "✓ DAS apurado, a pagar até 23/11/2026", classe: "ok" }
+            statusObrigacional: { valor: "Atenção", texto: "⚠ PGDAS-D retificado em 15/12/2026: imposto do mês passou de R$ 720,00 para R$ 722,59. DAS original pago; complementar de R$ 13,84 a pagar até 21/12/2026", classe: "warn" }
         },
 
         statusFiscal: {
-            situacaoSimples: "Optante pelo Simples Nacional",
-            inscricaoEstadual: "Não informada nos documentos"
+            situacaoSimples: "Optante pelo Simples Nacional (PGDAS-D retificado em 15/12/2026 com a receita do período MEI)",
+            inscricaoEstadual: "264305108"
         },
 
         obrigacoes: [
-            { label: "PGDAS-D", status: "Transmitido" },
-            { label: "DAS", status: "Apurado" },
+            { label: "PGDAS-D", status: "Retificado em 15/12/2026" },
+            { label: "DAS", status: "Complementar a pagar" },
             { label: "DeSTDA", status: "Apurado" },
             { label: "Sintegra", status: "Entregue" },
             { label: "Limite RBT12", status: "Regular" }
@@ -348,14 +355,17 @@
             { rotulo: "Serviços", arquivo: "04. Serviços 10.2026.pdf" },
             { rotulo: "Resumo Acumulador", arquivo: "05. Resumo Acumulador 10.2026.pdf" },
             { rotulo: "Faturamento 12 meses", arquivo: "06. Faturamento 12 meses 10.2026.pdf" },
-            { rotulo: "Simples Nacional", arquivo: "07. Simples Nacional 10.2026.pdf" },
-            { rotulo: "Memória Cálculo", arquivo: "07.1 Simples Nacional - Memória de Cálculo 10.2026.pdf" },
-            { rotulo: "RBA - Folha 12 meses", arquivo: "07.2 Simples Nacional - RBA - Folha 12 meses 10.2026.pdf" },
-            { rotulo: "Alíquota Efetiva", arquivo: "07.3 Simples Nacional - Alíquota Efetiva período seguinte 10.2026.pdf" },
-            { rotulo: "DAS - Guia", arquivo: "08. DAS 10.2026 - Guia Pagamento.pdf", destaque: true },
-            { rotulo: "PGDAS Extrato", arquivo: "08.1 PGDASD-EXTRATO-07202631483462212.pdf" },
-            { rotulo: "PGDAS Declaração", arquivo: "08.2 PGDASD-DECLARACAO-33075903202610001.pdf" },
-            { rotulo: "PGDAS Recibo", arquivo: "08.3 PGDASD-RECIBO-33075903202610001.pdf" },
+            { rotulo: "Simples Nacional (recálculo RBT12)", arquivo: "07. Simples Nacional 10.2026.pdf" },
+            { rotulo: "Memória Cálculo (recálculo RBT12)", arquivo: "07.1 Simples Nacional - Memória de Cálculo 10.2026.pdf" },
+            { rotulo: "RBA - Folha 12 meses (recálculo RBT12)", arquivo: "07.2 Simples Nacional - RBA - Folha 12 meses 10.2026.pdf" },
+            { rotulo: "Alíquota Efetiva (recálculo RBT12)", arquivo: "07.3 Simples Nacional - Alíquota Efetiva período seguinte 10.2026.pdf" },
+            { rotulo: "DAS - Guia (R$ 720,00, pago)", arquivo: "08. DAS 10.2026 - Guia Pagamento.pdf", destaque: true },
+            { rotulo: "PGDAS Extrato (original)", arquivo: "08.1 PGDASD-EXTRATO-07202631483462212.pdf" },
+            { rotulo: "PGDAS Declaração (original)", arquivo: "08.2 PGDASD-DECLARACAO-33075903202610001.pdf" },
+            { rotulo: "PGDAS Recibo (original)", arquivo: "08.3 PGDASD-RECIBO-33075903202610001.pdf" },
+            { rotulo: "DAS complementar - Guia (R$ 13,84)", arquivo: "08.4 DAS 10.2026 - Guia Complementar - Retificadora 15.12.2026.pdf", destaque: true },
+            { rotulo: "PGDAS Declaração retificadora (15/12/2026)", arquivo: "08.9 PGDASD-DECLARACAO-33075903202610003 - Retificadora 15.12.2026.pdf" },
+            { rotulo: "PGDAS Recibo retificadora (15/12/2026)", arquivo: "08.8 PGDASD-RECIBO-33075903202610003 - Retificadora 15.12.2026.pdf" },
             { rotulo: "DeSTDA - Guia", arquivo: "09. Destda 10.2026 - Guia Pagamento.pdf", destaque: true },
             { rotulo: "DeSTDA - Resumo", arquivo: "09.1 Destda 10.2026 - Resumo Declaração.pdf" },
             { rotulo: "DeSTDA - Recibo", arquivo: "09.2 Destda 10.2026 - Recibo.pdf" },
