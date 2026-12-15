@@ -126,8 +126,8 @@ button:focus-visible{outline:2px solid var(--dourado);outline-offset:2px}
     <p class="dica">Os arquivos são lidos aqui no seu navegador; nada é enviado para a internet.</p></section>
   <div class="sec"><p class="sec-t">3. Cliente e parâmetros</p>
     <div class="field"><label for="empresa">Empresa</label><input id="empresa" autocomplete="off" placeholder="Ex.: Studio Bela Ltda"></div>
-    <div class="row2"><div class="field"><label for="cbs">CBS 2027 (%)</label><input id="cbs" inputmode="decimal" value="11,20"></div><div class="field"><label for="ibs">IBS 2027 (%)</label><input id="ibs" inputmode="decimal" value="0,10"></div></div>
-    <p class="prov"><b>Valores provisórios</b> (TCU 11,3% de referência; o Senado fixa até 15/12/2026).</p>
+    <div class="row2"><div class="field"><label for="cbs">CBS 2027 (%)</label><input id="cbs" inputmode="decimal" value="10,40"></div><div class="field"><label for="ibs">IBS 2027 (%)</label><input id="ibs" inputmode="decimal" value="0,10"></div></div>
+    <p class="prov"><b>Fonte:</b> Resolução do Senado nº 61/2026 (publicada em 11/12/2026): referência da CBS em 10,5%. Em 2027 a CBS cobrada é 10,4% (referência menos 0,1 ponto), mais IBS de teste de 0,1%.</p>
     <div class="field"><label for="red">Redução de alíquota da atividade</label><select id="red" class="sel"><option value="0">Sem redução</option><option value="30">30%</option><option value="60">60%</option><option value="100">Alíquota zero</option></select><p class="dica">Na dúvida, "Sem redução". Confirme na LC 214/2025.</p></div>
     <div class="field"><label for="simp">CBS/IBS dentro do DAS do fornecedor do Simples (% da venda) — <b>exemplo</b></label><input id="simp" inputmode="decimal" value="4,00"><p class="dica">Limita o crédito de compra de fornecedor do Simples. Troque pelo valor real quando tiver.</p></div>
   </div>
@@ -712,10 +712,10 @@ function montar(){
    "<li>No Simples, a parte de CBS/IBS dentro do DAS dos fornecedores do Simples é um valor de exemplo, o que afeta o crédito do híbrido.</li>"+
    "<li>Mudar de regime depende de prazos e de vedações. Esta simulação ajuda a decidir; não substitui a análise.</li></ul></div>"+
    '<div class="assina"><b>'+E.resp+"</b>Contadora · "+E.crcP+"<br>"+E.nome+" · "+E.crcE+"</div>"+
-   '<p class="nota">Estimativa com base nos dados informados. CBS e IBS de 2027 provisórios até a resolução do Senado (prazo de 15/12/2026). IRPJ calculado por mês (a apuração real é trimestral). Base: EC 132/2023, LC 214/2025, LC 123/2006 e Lei 9.249/1995.</p>';
+   '<p class="nota">Estimativa com base nos dados informados. CBS de 10,4% e IBS de 0,1% em 2027 (Resolução do Senado nº 61/2026). IRPJ calculado por mês (a apuração real é trimestral). Base: EC 132/2023, LC 214/2025, LC 123/2006 e Lei 9.249/1995.</p>';
   $("doc").innerHTML=h;window.__r=c}
 function texto(){var c=calc(),emp=$("empresa").value.trim();if(!c.ok)return "";var t=c.t;
-  return "*Simulação do ano"+(emp?" — "+emp:"")+"*\n\nSimples integral: "+brl(t.int)+"\nSimples híbrido (2027): "+brl(t.hib)+" ("+sgn(t.hib-t.int)+")\nLucro Presumido 2027: "+brl(t.p26)+" ("+sgn(t.p26-t.int)+")"+(c.folhaOk?"":" — incompleto, falta folha")+"\n\nTotal de 12 meses, estimativa com CBS e IBS provisórios. Jaqueline do Prado Ferreira · "+E.crcP}
+  return "*Simulação do ano"+(emp?" — "+emp:"")+"*\n\nSimples integral: "+brl(t.int)+"\nSimples híbrido (2027): "+brl(t.hib)+" ("+sgn(t.hib-t.int)+")\nLucro Presumido 2027: "+brl(t.p26)+" ("+sgn(t.p26-t.int)+")"+(c.folhaOk?"":" — incompleto, falta folha")+"\n\nTotal de 12 meses, estimativa com CBS 10,4% e IBS 0,1%. Jaqueline do Prado Ferreira · "+E.crcP}
 window.textoWhats=texto;
 function slug(s){return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
 $("btnPdf").onclick=function(){var t=document.title;document.title="simulacao-anual-"+(slug($("empresa").value)||"cliente");window.print();setTimeout(function(){document.title=t},1000)};
@@ -806,4 +806,4 @@ function poe(){var c=window.__r,old=doc.querySelector(".conclusao");if(old)retur
   if(ob)ob.observe(doc,{childList:true})}
 ob=new MutationObserver(function(){poe()});ob.observe(doc,{childList:true});poe();
 })();
-</script><!--/JFEXP--></body></html>
+</script><!--/JFEXP--><script>(function(){function f(){try{var c=document.getElementById("cbs");if(c&&c.value==="11,20"){c.value="10,40";c.dispatchEvent(new Event("input",{bubbles:true}));c.dispatchEvent(new Event("change",{bubbles:true}))}}catch(e){}}f();window.addEventListener("load",function(){setTimeout(f,100)})})();</script></body></html>

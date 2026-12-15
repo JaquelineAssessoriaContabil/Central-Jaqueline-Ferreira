@@ -117,7 +117,7 @@ button:focus-visible{outline:2px solid var(--dourado);outline-offset:2px}
     <ol>
       <li>Informe a receita do mês e a alíquota efetiva do Simples (veja no PGDAS-D / Domínio).</li>
       <li>Informe quanto do DAS é PIS/COFINS (ou CBS) na repartição do PGDAS-D.</li>
-      <li>Confira CBS e IBS (valores provisórios) e a redução de alíquota da atividade.</li>
+      <li>Confira CBS e IBS (CBS 10,4% e IBS 0,1% em 2027, Resolução do Senado 61/2026) e a redução de alíquota da atividade.</li>
       <li>Informe as compras que dão crédito e o crédito efetivo médio.</li>
       <li>Leia o resultado ao lado e, se quiser, imprima o resumo para o cliente.</li>
     </ol>
@@ -141,10 +141,10 @@ button:focus-visible{outline:2px solid var(--dourado);outline-offset:2px}
   <div class="sec">
     <p class="sec-t">3. Regime regular (híbrido)</p>
     <div class="row2">
-      <div class="field"><label for="cbs">CBS (%)</label><input id="cbs" inputmode="decimal" value="11,20"></div>
+      <div class="field"><label for="cbs">CBS (%)</label><input id="cbs" inputmode="decimal" value="10,40"></div>
       <div class="field"><label for="ibs">IBS (%)</label><input id="ibs" inputmode="decimal" value="0,10"></div>
     </div>
-    <p class="prov"><b>Valores provisórios:</b> 2027 = referência da CBS menos 0,1 ponto + IBS de 0,1%. O TCU propôs 11,3% e o Senado fixa até 15/12/2026. Atualize quando sair a resolução.</p>
+    <p class="prov"><b>Fonte:</b> Resolução do Senado nº 61/2026 (publicada em 11/12/2026): referência da CBS em 10,5%. Em 2027 a CBS cobrada é 10,4% (referência menos 0,1 ponto), mais IBS de teste de 0,1%.</p>
     <div class="field"><label for="red">Redução de alíquota da atividade</label>
       <select id="red" class="sel"><option value="0">Sem redução (alíquota cheia)</option><option value="30">Redução de 30%</option><option value="60">Redução de 60%</option><option value="100">Alíquota zero</option></select>
       <p class="dica">Confirme o enquadramento do serviço ou produto na LC 214/2025.</p></div>
@@ -239,13 +239,13 @@ function montar(){
    "<li>A opção vale por semestre. A janela de jan–jun/2027 encerrou em 30/10/2026; a próxima deve ser em março de 2027 (conferir no Portal do Simples Nacional).</li>"+
    "</ul></div>"+
    '<div class="assina"><b>'+E.resp+"</b>Contadora · "+E.crcP+"<br>"+E.nome+" · "+E.crcE+"</div>"+
-   '<p class="nota">Estimativa com base nos dados informados. Alíquotas de CBS e IBS de 2027 provisórias, até a resolução do Senado (prazo de 15/12/2026). Não substitui a apuração mensal. Base: LC 214/2025, LC 123/2006 (LC 227/2026) e Resoluções CGSN 186 e 194/2026.</p>';
+   '<p class="nota">Estimativa com base nos dados informados. CBS de 10,4% e IBS de 0,1% em 2027 (Resolução do Senado nº 61/2026). Não substitui a apuração mensal. Base: LC 214/2025, LC 123/2006 (LC 227/2026) e Resoluções CGSN 186 e 194/2026.</p>';
   window.__r=c;
 }
 function toast(m){var t=$("toast");t.textContent=m;clearTimeout(toast._t);toast._t=setTimeout(function(){t.textContent=""},2500)}
 function slug(s){return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
 function texto(){var c=calc(),emp=$("empresa").value.trim();
-  return "*Simples integral × híbrido"+(emp?" — "+emp:"")+"*\n\nDAS integral: "+brl(c.dasInt)+"\nHíbrido (DAS + CBS + IBS): "+brl(c.tot)+"\nDiferença: "+(c.dif>0?"+":"")+brl(c.dif)+" por mês ("+(c.dif<0?"híbrido mais barato":(c.dif>0?"integral mais barato":"empate"))+")\n\nEstimativa com alíquotas provisórias de 2027. Jaqueline do Prado Ferreira · "+E.crcP;}
+  return "*Simples integral × híbrido"+(emp?" — "+emp:"")+"*\n\nDAS integral: "+brl(c.dasInt)+"\nHíbrido (DAS + CBS + IBS): "+brl(c.tot)+"\nDiferença: "+(c.dif>0?"+":"")+brl(c.dif)+" por mês ("+(c.dif<0?"híbrido mais barato":(c.dif>0?"integral mais barato":"empate"))+")\n\nEstimativa com alíquotas de 2027 (CBS 10,4% + IBS 0,1%). Jaqueline do Prado Ferreira · "+E.crcP;}
 window.textoWhats=texto;
 $("btnPdf").addEventListener("click",function(){var t=document.title;document.title="simples-integral-x-hibrido-"+(slug($("empresa").value)||"cliente");window.print();setTimeout(function(){document.title=t},1000)});
 $("btnMsg").addEventListener("click",function(){var t=texto();if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast("Resumo copiado.")},function(){toast("Não foi possível copiar.")})}else toast("Não foi possível copiar.")});
@@ -794,5 +794,5 @@ function poe(){var c=window.__r,old=doc.querySelector(".conclusao");if(old)retur
   if(ob)ob.observe(doc,{childList:true})}
 ob=new MutationObserver(function(){poe()});ob.observe(doc,{childList:true});poe();
 })();
-</script><!--/JFEXP--></body>
+</script><!--/JFEXP--><script>(function(){function f(){try{var c=document.getElementById("cbs");if(c&&c.value==="11,20"){c.value="10,40";c.dispatchEvent(new Event("input",{bubbles:true}));c.dispatchEvent(new Event("change",{bubbles:true}))}}catch(e){}}f();window.addEventListener("load",function(){setTimeout(f,100)})})();</script></body>
 </html>

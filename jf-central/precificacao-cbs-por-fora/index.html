@@ -116,7 +116,7 @@ button:focus-visible{outline:2px solid var(--dourado);outline-offset:2px}
     <ol>
       <li>Escolha o regime e informe o preço atual de venda e o custo das compras de hoje.</li>
       <li>Informe quanto de imposto está embutido hoje no preço (ICMS/ISS e, no Simples, o DAS).</li>
-      <li>Confira CBS, IBS, a redução da atividade e o crédito das compras (valores provisórios).</li>
+      <li>Confira CBS, IBS, a redução da atividade e o crédito das compras (CBS 10,4% e IBS 0,1% em 2027, Resolução do Senado 61/2026).</li>
       <li>Leia o resultado: preço sem imposto, preço final ao cliente e a margem antes e depois.</li>
       <li>Imprima ou copie o resumo para o cliente.</li>
     </ol>
@@ -143,10 +143,10 @@ button:focus-visible{outline:2px solid var(--dourado);outline-offset:2px}
   <div class="sec">
     <p class="sec-t">3. CBS e IBS em 2027</p>
     <div class="row2">
-      <div class="field"><label for="cbs">CBS (%)</label><input id="cbs" inputmode="decimal" value="11,20"></div>
+      <div class="field"><label for="cbs">CBS (%)</label><input id="cbs" inputmode="decimal" value="10,40"></div>
       <div class="field"><label for="ibs">IBS (%)</label><input id="ibs" inputmode="decimal" value="0,10"></div>
     </div>
-    <p class="prov"><b>Valores provisórios:</b> referência da CBS de 11,3% calculada pelo TCU (28/10/2026), menos 0,1 ponto na transição, mais IBS de teste de 0,1%. O Senado fixa até 15/12/2026.</p>
+    <p class="prov"><b>Fonte:</b> Resolução do Senado nº 61/2026 (publicada em 11/12/2026): referência da CBS em 10,5%. Em 2027 a CBS cobrada é 10,4% (referência menos 0,1 ponto), mais IBS de teste de 0,1%.</p>
     <div class="field"><label for="red">Redução de alíquota da atividade</label>
       <select id="red" class="sel"><option value="0">Sem redução (alíquota cheia)</option><option value="30">Redução de 30%</option><option value="60">Redução de 60%</option><option value="100">Alíquota zero</option></select></div>
     <div class="field"><label for="c1">Compras em 2027, valor sem CBS/IBS (R$)</label><input id="c1" inputmode="decimal" placeholder="vazio = igual ao de hoje">
@@ -256,13 +256,13 @@ function montar(){
    "<li>Quanto menor o crédito das compras, maior o preço necessário para manter a margem. A tabela mostra os extremos.</li>"+
    "<li>A conta considera ICMS/ISS e DAS calculados sobre o preço sem imposto, como hoje. Se o preço mudar muito, confira a regra do seu município e do seu estado.</li></ul></div>"+
    '<div class="assina"><b>'+E.resp+"</b>Contadora · "+E.crcP+"<br>"+E.nome+" · "+E.crcE+"</div>"+
-   '<p class="nota">Estimativa com base nos dados informados. CBS e IBS de 2027 provisórios até a resolução do Senado (prazo de 15/12/2026). A CBS e o IBS não integram a própria base de cálculo (LC 214/2025, art. 12, §2º, I). Fórmula: preço sem imposto = (margem de hoje + compras × (1 + CBS/IBS × (1 − crédito efetivo))) ÷ (1 − tributos por dentro). Não substitui a análise da contadora.</p>';
+   '<p class="nota">Estimativa com base nos dados informados. CBS de 10,4% e IBS de 0,1% em 2027 (Resolução do Senado nº 61/2026). A CBS e o IBS não integram a própria base de cálculo (LC 214/2025, art. 12, §2º, I). Fórmula: preço sem imposto = (margem de hoje + compras × (1 + CBS/IBS × (1 − crédito efetivo))) ÷ (1 − tributos por dentro). Não substitui a análise da contadora.</p>';
   $("doc").innerHTML=h; window.__r=c;
 }
 function toast(m){var t=$("toast");t.textContent=m;clearTimeout(toast._t);toast._t=setTimeout(function(){t.textContent=""},2500)}
 function slug(s){return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
 function texto(){var c=calc(),emp=$("empresa").value.trim();if(!c.ok)return "Informe o preço atual de venda.";
-  return "*Precificação com CBS por fora"+(emp?" — "+emp:"")+"*\n\nPreço atual: "+brl(c.P0)+"\nPreço sem imposto em 2027: "+brl(c.P1)+" ("+(c.vNet>=0?"+":"−")+pct(Math.abs(c.vNet*100))+")\nPreço final ao cliente (com CBS/IBS por fora): "+brl(c.F)+" ("+(c.vFin>=0?"+":"−")+pct(Math.abs(c.vFin*100))+")\n\nMantém a margem de hoje. Estimativa com CBS e IBS provisórios de 2027. Jaqueline do Prado Ferreira · "+E.crcP}
+  return "*Precificação com CBS por fora"+(emp?" — "+emp:"")+"*\n\nPreço atual: "+brl(c.P0)+"\nPreço sem imposto em 2027: "+brl(c.P1)+" ("+(c.vNet>=0?"+":"−")+pct(Math.abs(c.vNet*100))+")\nPreço final ao cliente (com CBS/IBS por fora): "+brl(c.F)+" ("+(c.vFin>=0?"+":"−")+pct(Math.abs(c.vFin*100))+")\n\nMantém a margem de hoje. Estimativa com CBS 10,4% e IBS 0,1% de 2027. Jaqueline do Prado Ferreira · "+E.crcP}
 window.textoWhats=texto;
 $("btnPdf").addEventListener("click",function(){var t=document.title;document.title="precificacao-cbs-por-fora-"+(slug($("empresa").value)||"cliente");window.print();setTimeout(function(){document.title=t},1000)});
 $("btnMsg").addEventListener("click",function(){var t=texto();if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast("Resumo copiado.")},function(){toast("Não foi possível copiar.")})}else toast("Não foi possível copiar.")});
@@ -782,5 +782,5 @@ function poe(){var c=window.__r,old=doc.querySelector(".conclusao");if(old)retur
   if(ob)ob.observe(doc,{childList:true})}
 ob=new MutationObserver(function(){poe()});ob.observe(doc,{childList:true});poe();
 })();
-</script><!--/JFEXP--></body>
+</script><!--/JFEXP--><script>(function(){function f(){try{var c=document.getElementById("cbs");if(c&&c.value==="11,20"){c.value="10,40";c.dispatchEvent(new Event("input",{bubbles:true}));c.dispatchEvent(new Event("change",{bubbles:true}))}}catch(e){}}f();window.addEventListener("load",function(){setTimeout(f,100)})})();</script></body>
 </html>

@@ -9,7 +9,7 @@ Cada simulador é um arquivo único (`index.html`), sem servidor e sem enviar da
 | `jornadas-remuneracao/` | Jornadas e Remuneração (v12, 23/11/2026) |
 | `simples-hibrido/` | Simples Integral × Híbrido (CBS/IBS pelo regime regular) |
 | `abrir-cnpj-simples/` | Vale a pena abrir CNPJ no Simples?: compara autônomo com CNPJ técnico (carnê-leão), Simples com Fator R e Simples sem Fator R a partir de 2027, com relatório em PDF no papel timbrado. CBS 10,4% + IBS 0,1% (Res. Senado 61/2026); Anexo III de 2027 e tabela do IR de 2027 não confirmados |
-| `reforma-3-regimes/` | Reforma Tributária nos 3 Regimes: compara PIS/COFINS de hoje com CBS+IBS de 2027 no Simples (integral × híbrido), Presumido e Real. CBS 11,2% + IBS 0,1% provisórios até a resolução do Senado (prazo 15/12/2026) |
+| `reforma-3-regimes/` | Reforma Tributária nos 3 Regimes: compara PIS/COFINS de hoje com CBS+IBS de 2027 no Simples (integral × híbrido), Presumido e Real. CBS 10,4% + IBS 0,1% (Resolução do Senado nº 61/2026, de 11/12/2026) |
 | `precificacao-cbs-por-fora/` | Precificação com CBS por fora: preço sem imposto e preço final em 2027 para manter a margem de hoje (Presumido, Real e Simples híbrido) |
 | `simulacao-anual/` | Simulação do ano: lê PGDAS-D e compras do Domínio de 12 meses e compara Simples integral, híbrido e Lucro Presumido em 2027 (Real só na parte de consumo) |
 | `credito-compras/` | Crédito das Compras (CBS/IBS): lê Entradas e Fornecedores do Domínio (PDF) e NF-e (XML) e calcula compras com direito a crédito e crédito efetivo médio |
