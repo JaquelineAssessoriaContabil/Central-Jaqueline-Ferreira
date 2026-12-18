@@ -204,7 +204,7 @@ $("funcs").addEventListener("input",function(e){var el=e.target,box=el.closest("
   if(o){f.docs[o]=el.checked;monta();return}
   if(d!=null){f.d[+d][c]=el.type==="checkbox"?el.checked:el.value;if(c==="t"){telaF()}}else if(c){f[c]=el.type==="checkbox"?el.checked:el.value;if(c==="exp"){telaF()}}
   monta();if(el.type!=="checkbox"&&!d)return;});
-$("funcs").addEventListener("change",function(e){if(e.target.type!=="checkbox"&&e.target.type!=="date")telaF()});
+$("funcs").addEventListener("change",function(e){if(e.target.type!=="checkbox"&&e.target.type!=="date")setTimeout(telaF,0)});
 $("funcs").addEventListener("click",function(e){var k=e.target.getAttribute&&e.target.getAttribute("data-rm");if(k==null)return;var b=e.target;
   if(!b.dataset.c){b.dataset.c="1";b.textContent="Clique de novo";setTimeout(function(){b.dataset.c="";b.textContent="Tirar"},4000);return}F.splice(+k,1);tudo()});
 EC.concat(["eTemCct"]).forEach(function(i){$(i).addEventListener("input",function(){lerE();tudo()})});

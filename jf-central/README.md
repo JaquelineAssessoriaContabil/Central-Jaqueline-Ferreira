@@ -8,6 +8,7 @@ Cada simulador é um arquivo único (`index.html`), sem servidor e sem enviar da
 | `fator-r/` | Calculadora de Fator R (Simples Nacional) |
 | `jornadas-remuneracao/` | Jornadas e Remuneração (v12, 23/11/2026) |
 | `papelada-5x2/` | Papelada da Jornada 5x2: por funcionário, gera termo aditivo (2 vias), comunicado, recibo de ciência, acordo de banco de horas e contrato de experiência na jornada de 42 h; e, para a empresa, comunicado do mural, quadro de horário e resumo para o eSocial. Confere 42 h, 8h24, 2 folgas, intervalo e 11 h entre jornadas. |
+| `escala-mensal-5x2/` | Escala Mensal 5x2: monta as folgas da equipe no mês (2 por semana, até 6 dias seguidos, rodízio de domingos: comércio 1 a cada 3 semanas, mulheres quinzenal), com cobertura mínima por dia; ficha de troca de folga, controle de domingos e cálculo de quantas pessoas a empresa precisa. Puxa os funcionários da Papelada 5x2. |
 | `checklist-visita-fiscal/` | Checklist da Visita do Fiscal (5x2): 30 itens com a base legal (EC 141/2026, Portaria MTE 2.041/2026, CLT), salvos por empresa no navegador, com a lista do que ajustar primeiro. |
 | `simples-hibrido/` | Simples Integral × Híbrido (CBS/IBS pelo regime regular) |
 | `abrir-cnpj-simples/` | CNPJ TÉCNICO (CPF) X CNPJ (PJ): compara autônomo com CNPJ técnico (carnê-leão), Simples com Fator R e Simples sem Fator R a partir de 2027, com relatório em PDF no papel timbrado. CBS 10,4% + IBS 0,1% (Res. Senado 61/2026); Anexo III de 2027 e tabela do IR de 2027 não confirmados |
