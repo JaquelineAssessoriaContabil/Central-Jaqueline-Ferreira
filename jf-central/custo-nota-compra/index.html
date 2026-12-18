@@ -450,7 +450,9 @@ function nota(txt){
   return n}
 /* ST na operação ou já retida antes */
 function temST(it){return it.vST>0||/^(10|30|60|70)$/.test(it.cst)||/^(201|202|203|500)$/.test(it.cst)}
-/* antecipação SC (RICMS-SC art. 60, § 37): Simples em SC, entrada interestadual a 4%, fornecedor fora do Simples, sem ST; base = valor da operação; 12% − 4% */
+/* antecipação SC (RICMS-SC art. 60, § 37): Simples em SC, entrada interestadual a 4%, fornecedor fora do Simples, sem ST.
+   Cálculo igual ao do Domínio (DeSTDA): base com o ICMS "por dentro" = valor × (1 − 4%) ÷ (1 − 12%); imposto = base × 12% − valor × 4% (≈ 9,09% do valor).
+   Conferido com a DeSTDA 11/2026 da Fina: R$ 333,79 a 4% → base R$ 364,13 → R$ 30,34. */
 function difal(n,it,regraSC){
   if(!regraSC)return {v:0,motivo:""};
   if(n.destUF!=="SC")return {v:0,motivo:""};
@@ -458,8 +460,9 @@ function difal(n,it,regraSC){
   if(n.crt==="1"||n.crt==="2"||n.crt==="4")return {v:0,motivo:"fornecedor do Simples (COPAT 41/2022)"};
   if(temST(it))return {v:0,motivo:"produto com ST"};
   if(Math.abs(it.pICMS-4)>0.001)return {v:0,motivo:it.pICMS?"alíquota de "+String(it.pICMS).replace(".",",")+"%":"sem ICMS destacado"};
-  var base=it.vBC>0?it.vBC:(it.vProd+it.vFrete+it.vSeg+it.vOutro-it.vDesc);
-  return {v:Math.round(base*8/100),base:base,motivo:"4% → 12%"}}
+  var val=it.vBC>0?it.vBC:(it.vProd+it.vFrete+it.vSeg+it.vOutro-it.vDesc);
+  var base=val*(1-0.04)/(1-0.12),ex=base*0.12-val*0.04;
+  return {v:Math.round(ex),ex:ex,val:val,base:Math.round(base),motivo:"4% → 12%"}}
 function calc(n,o){
   var r={itens:[],tot:{prod:0,frete:0,desc:0,outros:0,ipi:0,st:0,difal:0,custo:0}};
   var den=1-(o.ef+o.mg+o.dp)/100,den0=1-o.ef/100;
@@ -471,6 +474,10 @@ function calc(n,o){
       pMin:den0>0?Math.round(cu/den0):null,pSug:den>0?Math.round(cu/den):null,st:temST(it)};
     r.itens.push(x);
     r.tot.prod+=it.vProd;r.tot.frete+=it.vFrete;r.tot.desc+=it.vDesc;r.tot.outros+=it.vSeg+it.vOutro;r.tot.ipi+=it.vIPI;r.tot.st+=it.vST;r.tot.difal+=D.v;r.tot.custo+=custo});
+  var exT=0,vT=0,maior=null;r.itens.forEach(function(x){var D=difal(n,x.it,o.regraSC);if(D.ex){exT+=D.ex;vT+=D.val;if(!maior||D.ex>maior.ex)maior={x:x,ex:D.ex}}});
+  if(maior){var alvo=Math.round(exT),aj=alvo-r.tot.difal;if(aj){var x=maior.x,q=x.it.q>0?x.it.q:1;x.difal+=aj;x.custo+=aj;x.cu=Math.round(x.custo/q);
+      var d0=1-o.ef/100;x.pMin=d0>0?Math.round(x.custo/q/d0):null;x.pSug=den>0?Math.round(x.custo/q/den):null;r.tot.difal+=aj;r.tot.custo+=aj}
+    r.difalVal=vT;r.difalBase=Math.round(vT*(1-0.04)/(1-0.12))}
   r.den=den;r.confere=r.tot.custo-r.tot.difal===n.vNF;return r}
 root.JFCNC={nota:nota,calc:calc,difal:difal,temST:temST};
 if(typeof module!=="undefined")module.exports=root.JFCNC;
@@ -498,7 +505,7 @@ function render(){
     var dentro=n.emitUF===n.destUF,simplesF=n.crt==="1"||n.crt==="2"||n.crt==="4";
     var av=[];
     if(n.destUF&&n.destUF!=="SC"&&o.regraSC)av.push(["aviso","O destinatário não é de SC ("+esc(n.destUF)+"): a regra da diferença de alíquota desta ferramenta é a de SC e não foi aplicada."]);
-    if(r.tot.difal)av.push(["erro","<b>Diferença de alíquota (antecipação SC) a pagar: "+brl(r.tot.difal)+".</b> Itens com ICMS de 4% vindos de fora de SC: 12% − 4% = 8% sobre o valor da operação (RICMS-SC, art. 60, § 37). É paga em guia própria (DARE), no prazo do § 29 do mesmo artigo."]);
+    if(r.tot.difal)av.push(["erro","<b>Diferença de alíquota (antecipação SC) a pagar: "+brl(r.tot.difal)+".</b> Itens com ICMS de 4% vindos de fora de SC somam "+brl(r.difalVal)+"; com o ICMS por dentro, a base fica "+brl(r.difalBase)+" × 12% − 4% da nota (cerca de 9,09% do valor), como o Domínio calcula na DeSTDA (RICMS-SC, art. 60, § 37). Vai na guia da DeSTDA (antecipação), à parte do DAS."]);
     else if(!dentro&&!simplesF&&o.regraSC&&n.destUF==="SC")av.push(["ok","Compra de fora de SC sem item a 4%: não há diferença de alíquota a pagar."]);
     if(!dentro&&simplesF&&o.regraSC&&n.destUF==="SC")av.push(["ok","Fornecedor do Simples Nacional: não há antecipação da diferença de alíquota (Consulta COPAT 41/2022)."]);
     if(dentro&&n.destUF==="SC")av.push(["ok","Compra dentro de SC: não há diferença de alíquota."]);
@@ -512,7 +519,7 @@ function render(){
     var tb="<div class='tbw' style='overflow:auto'><table><thead><tr><th>Produto</th><th class='r'>Qtd</th><th class='r'>Valor unit. na nota</th><th class='r'>IPI</th><th class='r'>ST</th><th class='r'>Dif. alíquota SC</th><th class='r'>Custo total</th><th class='r'>Custo unitário</th><th class='r'>Preço mínimo<br><span class='peq'>(só cobre o Simples)</span></th><th class='r'>Preço sugerido<br><span class='peq'>(com a margem)</span></th></tr></thead><tbody>";
     r.itens.forEach(function(x){var it=x.it;
       tb+="<tr><td><b>"+esc(it.desc)+"</b><div class='peq'>"+esc(it.cod)+" · NCM "+esc(it.ncm)+(it.pICMS?" · ICMS "+String(it.pICMS).replace(".",",")+"%":"")+(it.pIPI?" · IPI "+String(it.pIPI).replace(".",",")+"%":"")+"</div>"
-        +(x.difal?"<span class='tag dif'>dif. alíquota 8%</span> ":"")+(x.st?"<span class='tag st'>com ST</span> ":"")+"</td>"
+        +(x.difal?"<span class='tag dif'>dif. alíquota SC</span> ":"")+(x.st?"<span class='tag st'>com ST</span> ":"")+"</td>"
         +"<td class='r'>"+qf(it.q)+" "+esc(it.un)+"</td><td class='r'>"+brl(x.vu)+"</td><td class='r'>"+(it.vIPI?brl(it.vIPI):"–")+"</td><td class='r'>"+(it.vST?brl(it.vST):"–")+"</td><td class='r'>"+(x.difal?brl(x.difal):"–")+"</td>"
         +"<td class='r'>"+brl(x.custo)+"</td><td class='r'><b>"+brl(x.cu)+"</b></td><td class='r'>"+(x.pMin!=null?brl(x.pMin):"–")+"</td><td class='r'><b>"+(x.pSug!=null&&o.ef+o.mg+o.dp<100?brl(x.pSug):"–")+"</b></td></tr>"});
     tb+="<tr class='tot'><td>Total</td><td></td><td class='r'>"+brl(r.tot.prod)+"</td><td class='r'>"+brl(r.tot.ipi)+"</td><td class='r'>"+brl(r.tot.st)+"</td><td class='r'>"+brl(r.tot.difal)+"</td><td class='r'>"+brl(r.tot.custo)+"</td><td></td><td></td><td></td></tr></tbody></table></div>";
@@ -521,7 +528,7 @@ function render(){
       +av.map(function(a){return "<div class='aviso "+(a[0]==="aviso"?"":a[0])+"'>"+a[1]+"</div>"}).join("")+cards+tb
       +"<p class='peq'>Custo unitário = (produto + frete/outras despesas − desconto + IPI + ST + diferença de alíquota) ÷ quantidade. Preço mínimo = custo ÷ (1 − "+pc(o.ef)+" do Simples). Preço sugerido = custo ÷ (1 − Simples "+pc(o.ef)+" − margem "+pc(o.mg)+(o.dp?" − despesas "+pc(o.dp):"")+").</p></div>"});
   $("saida").innerHTML=h;
-  $("rodape").innerHTML="<p class='peq'><b>Premissas:</b> alíquota efetiva do Simples "+pc(o.ef)+"; margem "+pc(o.mg)+(o.dp?"; outras despesas "+pc(o.dp):"")+". Diferença de alíquota de SC: RICMS-SC, art. 60, § 37 (só itens a 4% vindos de outro estado, fornecedor fora do Simples, sem ST; 12% − 4% sobre o valor da operação). Estimativa para apoio à precificação.</p>";
+  $("rodape").innerHTML="<p class='peq'><b>Premissas:</b> alíquota efetiva do Simples "+pc(o.ef)+"; margem "+pc(o.mg)+(o.dp?"; outras despesas "+pc(o.dp):"")+". Diferença de alíquota de SC: RICMS-SC, art. 60, § 37 (só itens a 4% vindos de outro estado, fornecedor fora do Simples, sem ST), calculada como no Domínio: base com o ICMS por dentro × 12% − ICMS de 4% da nota. Estimativa para apoio à precificação.</p>";
   if(!$("empresa").value&&NOTAS[0])$("empresa").value=NOTAS[0].destNome}
 function lerTxt(f){return new Promise(function(ok){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=function(){ok(null)};r.readAsText(f)})}
 function proc(files){var fs=Array.prototype.slice.call(files),ul=$("lista"),itens=[],i=0;
