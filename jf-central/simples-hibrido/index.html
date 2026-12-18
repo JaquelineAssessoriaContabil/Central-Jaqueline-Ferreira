@@ -117,7 +117,7 @@ button:focus-visible{outline:2px solid var(--dourado);outline-offset:2px}
     <ol>
       <li>Informe a receita do mês e a alíquota efetiva do Simples (veja no PGDAS-D / Domínio).</li>
       <li>Informe quanto do DAS é PIS/COFINS (ou CBS) na repartição do PGDAS-D.</li>
-      <li>Confira CBS e IBS (CBS 10,4% e IBS 0,1% em 2027, Resolução do Senado 61/2026) e a redução de alíquota da atividade.</li>
+      <li>Confira CBS e IBS (CBS 10,4% e IBS 0,1% em 2027, Resolução do Senado 61/2026) e escolha a <b>atividade</b>: a redução da LC 214/2025 entra sozinha. Em profissão regulamentada, responda a pergunta sobre os sócios.</li>
       <li>Informe as compras que dão crédito e o crédito efetivo médio.</li>
       <li>Leia o resultado ao lado e, se quiser, imprima o resumo para o cliente.</li>
     </ol>
@@ -127,7 +127,8 @@ button:focus-visible{outline:2px solid var(--dourado);outline-offset:2px}
     <p class="sec-t">1. Cliente</p>
     <div class="field"><label for="empresa">Empresa</label><input id="empresa" autocomplete="off" placeholder="Ex.: Studio Bela Ltda"></div>
     <div class="field"><label for="perfil">Para quem a empresa vende</label>
-      <select id="perfil" class="sel"><option value="pf">Principalmente pessoa física</option><option value="pj">Principalmente empresas (PJ)</option><option value="misto">Misto</option></select></div>
+      <select id="perfil" class="sel"><option value="pf">Pessoa física (B2C)</option><option value="simples">Empresas do Simples Nacional</option><option value="pj">Empresas do regime regular (B2B)</option><option value="misto">Misto</option></select>
+      <p class="dica">Muda o texto de análise comercial do resumo.</p></div>
   </div>
 
   <div class="sec">
@@ -145,12 +146,22 @@ button:focus-visible{outline:2px solid var(--dourado);outline-offset:2px}
       <div class="field"><label for="ibs">IBS (%)</label><input id="ibs" inputmode="decimal" value="0,10"></div>
     </div>
     <p class="prov"><b>Fonte:</b> Resolução do Senado nº 61/2026 (publicada em 11/12/2026): referência da CBS em 10,5%. Em 2027 a CBS cobrada é 10,4% (referência menos 0,1 ponto), mais IBS de teste de 0,1%.</p>
-    <div class="field"><label for="red">Redução de alíquota da atividade</label>
-      <select id="red" class="sel"><option value="0">Sem redução (alíquota cheia)</option><option value="30">Redução de 30%</option><option value="60">Redução de 60%</option><option value="100">Alíquota zero</option></select>
-      <p class="dica">Confirme o enquadramento do serviço ou produto na LC 214/2025.</p></div>
+    <div class="field"><label for="ativ">Atividade da empresa (redução na venda — LC 214/2025)</label>
+      <select id="ativ" class="sel">
+        <option value="geral">Regra geral / comércio / indústria / serviços comuns (0%)</option>
+        <option value="prof">Profissões regulamentadas — contabilidade, advocacia, engenharia, arquitetura etc. (30% — art. 127)</option>
+        <option value="sau">Saúde, educação, agropecuária, alimentos, cultura e segurança da informação (60% — arts. 128 a 141)</option>
+        <option value="loc">Locação / arrendamento de imóveis (70% — art. 261)</option>
+        <option value="imo">Construção civil / incorporação / corretagem de imóveis (50% — art. 261)</option>
+        <option value="zero">Cesta básica nacional / alíquota zero (100%)</option>
+      </select>
+      <p class="dica" id="ativDica">Confirme o enquadramento do serviço ou produto na LC 214/2025.</p></div>
+    <div class="field" id="socBox" hidden><label for="socios">Todos os sócios são pessoas físicas habilitadas no conselho de classe (sem sócio PJ)? <span style="color:var(--vermelho)">*</span></label>
+      <select id="socios" class="sel"><option value="">Selecione (obrigatório)</option><option value="sim">Sim</option><option value="nao">Não</option></select></div>
+    <div id="ativAviso"></div>
     <div class="field"><label for="compras">Compras do mês com direito a crédito (R$)</label><input id="compras" inputmode="decimal" value="5.000,00"></div>
     <div class="field"><label for="efet">Crédito efetivo médio dessas compras (%)</label><input id="efet" inputmode="decimal" value="100">
-      <p class="dica">100% = fornecedores do regime regular. Compra de fornecedor do Simples integral dá crédito menor (só o que ele recolhe no DAS). Reduza se for o caso.</p></div>
+      <p class="dica">100% = fornecedores do regime regular. Fornecedor do Simples integral dá crédito menor (só o que ele recolhe no DAS; estimativa média de 12%). O crédito é calculado sempre sobre a alíquota cheia (CBS 10,4% + IBS 0,1%) × este percentual, mesmo que a venda tenha redução.</p></div>
   </div>
 
   <div class="btns">
@@ -185,25 +196,42 @@ var pct=function(n){return n.toLocaleString("pt-BR",{maximumFractionDigits:4})+"
 function ler(id){var t=$(id).value.trim();if(!t)return 0;var n=t.indexOf(",")>=0?Number(t.replace(/\./g,"").replace(",",".")):Number(t);return isFinite(n)?Math.max(0,n):0}
 var hoje=function(){var d=new Date();return ("0"+d.getDate()).slice(-2)+"/"+("0"+(d.getMonth()+1)).slice(-2)+"/"+d.getFullYear()};
 
+var ATIV={geral:{red:0,nome:"Regra geral / comércio / indústria / serviços comuns",base:"sem redução"},
+  prof:{red:30,nome:"Profissão regulamentada (atividade intelectual)",base:"LC 214/2025, art. 127"},
+  sau:{red:60,nome:"Saúde, educação, agropecuária, alimentos, cultura ou segurança da informação",base:"LC 214/2025, arts. 128 a 141"},
+  loc:{red:70,nome:"Locação / arrendamento de imóveis",base:"LC 214/2025, art. 261, parágrafo único"},
+  imo:{red:50,nome:"Construção civil / incorporação / corretagem de imóveis",base:"LC 214/2025, art. 261"},
+  zero:{red:100,nome:"Cesta básica nacional / alíquota zero",base:"LC 214/2025, art. 125 e Anexo I"}};
+var TRAVA="Na empresa (PJ), a redução de 30% do art. 127, § 1º, II, da LC 214/2025 só vale se, ao mesmo tempo: todos os sócios forem habilitados e fiscalizados pelo conselho da profissão; não houver sócio pessoa jurídica; a empresa não for sócia de outra empresa; não exercer atividade diferente das habilitações dos sócios; e os serviços forem prestados pelos próprios sócios (podem ter auxiliares). Sem isso, vale a alíquota cheia.";
+function atividade(){var k=$("ativ").value;if(!ATIV[k])k="geral";var a=ATIV[k],soc=$("socios").value,red=a.red,trava=null;
+  if(k==="prof"){if(soc==="sim")red=30;else{red=0;trava=soc==="nao"?"nao":"pendente"}}
+  return {k:k,nome:a.nome,base:a.base,red:red,trava:trava}}
 function calc(){
-  var rec=Math.round(ler("receita")*100),ai=ler("ai"),pe=ler("pe"),cb=ler("cbs"),ib=ler("ibs"),red=ler("red"),comp=Math.round(ler("compras")*100),ef=Math.min(100,ler("efet"));
+  var A=atividade();
+  var rec=Math.round(ler("receita")*100),ai=ler("ai"),pe=ler("pe"),cb=ler("cbs"),ib=ler("ibs"),red=A.red,comp=Math.round(ler("compras")*100),ef=Math.min(100,ler("efet"));
   var aviso=[];
   if(pe>ai){aviso.push("A parte de PIS/COFINS/CBS ("+pct(pe)+") é maior que a alíquota efetiva ("+pct(ai)+"). Conferir os dados.");pe=ai}
+  if(A.trava==="nao")aviso.push("Redução de 30% não aplicada (alíquota cheia). "+TRAVA);
+  if(A.trava==="pendente")aviso.push("Responda se todos os sócios são pessoas físicas habilitadas no conselho (sem sócio PJ). Enquanto não responder, o cálculo usa a alíquota cheia.");
   var f=(100-red)/100,cbE=cb*f,ibE=ib*f;
   var dasInt=Math.round(rec*ai/100),dasPar=Math.round(rec*(ai-pe)/100);
   var dC=Math.round(rec*cbE/100),dI=Math.round(rec*ibE/100);
-  var cC=Math.round(comp*cbE/100*ef/100),cI=Math.round(comp*ibE/100*ef/100);
+  /* crédito das compras: sempre pela alíquota cheia × crédito efetivo médio (a redução da venda não reduz o crédito das compras) */
+  var cC=Math.round(comp*cb/100*ef/100),cI=Math.round(comp*ib/100*ef/100);
   var lC=dC-cC,lI=dI-cI;
   var pC=Math.max(0,lC),pI=Math.max(0,lI);
   var sc=Math.max(0,-lC)+Math.max(0,-lI);
   var tot=dasPar+pC+pI,dif=tot-dasInt;
-  var soma=(cbE+ibE)*ef/10000,be=null;
-  if(soma>0){be=Math.round((dasPar+dC+dI-dasInt)/soma);if(be<0)be=0}
-  return {rec:rec,ai:ai,pe:pe,cb:cb,ib:ib,red:red,cbE:cbE,ibE:ibE,comp:comp,ef:ef,dasInt:dasInt,dasPar:dasPar,dC:dC,dI:dI,cC:cC,cI:cI,lC:lC,lI:lI,pC:pC,pI:pI,sc:sc,tot:tot,dif:dif,be:be,aviso:aviso};
+  /* ponto de empate: compras em que DAS sem CBS + débito − crédito = DAS integral
+     compras = (DAS_Híbrido + Débito_CBS_IBS_Venda − DAS_Integral) ÷ (alíquota cheia × % crédito) */
+  var soma=(cb+ib)*ef/10000,be=null,beJa=false;
+  if(soma>0){be=Math.round((dasPar+dC+dI-dasInt)/soma);if(be<=0){be=0;beJa=true}}
+  return {rec:rec,ai:ai,pe:pe,cb:cb,ib:ib,red:red,cbE:cbE,ibE:ibE,comp:comp,ef:ef,dasInt:dasInt,dasPar:dasPar,dC:dC,dI:dI,cC:cC,cI:cI,lC:lC,lI:lI,pC:pC,pI:pI,sc:sc,tot:tot,dif:dif,be:be,beJa:beJa,aviso:aviso,A:A};
 }
-var PERFIL={pf:"As vendas são principalmente para pessoa física, que não aproveita crédito. Por isso o argumento de “o cliente ganha crédito maior” pesa pouco.",
- pj:"As vendas são principalmente para empresas. Quem compra no regime regular pode aproveitar crédito maior se o fornecedor estiver no híbrido, o que pode ajudar a manter clientes. Avalie isso junto com o resultado em reais.",
- misto:"As vendas são mistas. Vale estimar quanto da receita é para empresas do regime regular antes de decidir."};
+var PERFIL={pf:"<b>Clientes pessoa física (B2C):</b> o consumidor final não aproveita crédito. A decisão depende só do valor em reais: o híbrido não ajuda a vender mais.",
+ simples:"<b>Clientes empresas do Simples Nacional:</b> no Simples integral, o cliente não usa crédito, então o argumento do crédito pesa pouco. Só ajuda se o cliente também for para o híbrido.",
+ pj:"<b>Clientes empresas do regime regular (B2B):</b> quem compra no Lucro Presumido, Lucro Real ou híbrido aproveita o crédito cheio da CBS/IBS se a empresa estiver no híbrido; no Simples integral, só o pouco que vai no DAS. Isso pode pesar na negociação e na manutenção de clientes, mesmo que o híbrido custe um pouco mais.",
+ misto:"<b>Clientes mistos:</b> vale estimar quanto da receita é para empresas do regime regular: quanto maior essa parte, mais o híbrido ajuda comercialmente."};
 function montar(){
   var c=calc(),emp=$("empresa").value.trim(),perfil=$("perfil").value;
   var cls=c.dif<0?"bom":(c.dif>0?"ruim":"");
@@ -211,7 +239,11 @@ function montar(){
   var ver=c.rec<=0?"Informe a receita do mês para ver o resultado.":
     (c.dif<0?"<b>Neste cenário o híbrido sai mais barato:</b> economia estimada de "+brl(-c.dif)+" por mês ("+pct(Math.abs(Math.round(pctRec*100)/100))+" da receita).":
      (c.dif>0?"<b>Neste cenário o Simples integral sai mais barato:</b> o híbrido custaria "+brl(c.dif)+" a mais por mês ("+pct(Math.round(pctRec*100)/100)+" da receita).":"<b>Os dois caminhos custam o mesmo</b> neste cenário."));
-  var be=(c.be!==null&&c.rec>0)?"<p>Para o híbrido empatar com o Simples integral, as compras com crédito precisariam ser de cerca de <b>"+brl(c.be)+"</b> por mês (hoje: "+brl(c.comp)+").</p>":"";
+  var be=(c.be!==null&&c.rec>0)?(c.beJa?"<p>O híbrido já sai igual ou mais barato <b>mesmo sem compras com crédito</b>.</p>":"<p>Para o híbrido empatar com o Simples integral, as compras com crédito precisariam ser de cerca de <b>"+brl(c.be)+"</b> por mês (hoje: "+brl(c.comp)+"). Conta: (DAS no híbrido + CBS/IBS das vendas − DAS integral) ÷ (10,5% × "+pct(Math.round(c.ef*100)/100)+" de crédito).</p>"):"";
+  var at=c.A,red=c.red;
+  var notaAt=at.k==="sau"?'<div class="box"><b>Atenção (redução de 60%):</b> o benefício só vale se o serviço ou produto constar nos anexos da LC 214/2025. Compras de insumos que também têm redução de 60% (ou alíquota zero) geram crédito proporcionalmente menor.</div>':
+    ((at.k==="zero"?'<div class="box"><b>Alíquota zero:</b> não há CBS/IBS sobre as vendas. O crédito das compras vira saldo credor, que não reduz o DAS.</div>':
+    ((at.k==="loc"||at.k==="imo")?'<div class="box"><b>Imóveis:</b> o regime específico de bens imóveis (LC 214/2025, arts. 251 a 270) ainda tem redutor de ajuste e redutor social, que não entram nesta simulação.</div>':"")));
   var av=c.aviso.length?'<div class="box"><b>Atenção:</b><ul>'+c.aviso.map(function(a){return "<li>"+ESC(a)+"</li>"}).join("")+"</ul></div>":"";
   var sc=c.sc>0?"<p>Os créditos superam os débitos em "+brl(c.sc)+". Esse valor fica como saldo credor, e não reduz o DAS.</p>":"";
   $("doc").innerHTML=
@@ -221,35 +253,48 @@ function montar(){
    "<h3>Simples integral (tudo no DAS)</h3>"+
    '<table><tr><th>Item</th><th class="r">Valor</th></tr><tr><td>Receita do mês</td><td class="r">'+brl(c.rec)+'</td></tr><tr class="tot"><td>DAS ('+pct(c.ai)+")</td><td class=\"r\">"+brl(c.dasInt)+"</td></tr></table>"+
    "<h3>Simples híbrido (CBS e IBS fora do DAS)</h3>"+
+   "<p>Atividade: <b>"+ESC(at.nome)+"</b> — redução de <b>"+red+"%</b> na venda"+(red>0?" ("+ESC(at.base)+")":"")+".</p>"+
    '<table><tr><th>Item</th><th class="r">Valor</th></tr>'+
    "<tr><td>DAS sem PIS/COFINS/CBS ("+pct(Math.round((c.ai-c.pe)*10000)/10000)+')</td><td class="r">'+brl(c.dasPar)+"</td></tr>"+
    "<tr><td>CBS sobre as vendas ("+pct(Math.round(c.cbE*10000)/10000)+')</td><td class="r">'+brl(c.dC)+"</td></tr>"+
-   "<tr><td>(−) Crédito de CBS nas compras</td><td class=\"r\">"+brl(c.cC)+"</td></tr>"+
+    "<tr><td>(−) Crédito de CBS nas compras ("+pct(c.cb)+" × "+pct(Math.round(c.ef*100)/100)+" de crédito)</td><td class=\"r\">"+brl(c.cC)+"</td></tr>"+
    "<tr><td>IBS sobre as vendas ("+pct(Math.round(c.ibE*10000)/10000)+')</td><td class="r">'+brl(c.dI)+"</td></tr>"+
-   "<tr><td>(−) Crédito de IBS nas compras</td><td class=\"r\">"+brl(c.cI)+"</td></tr>"+
+    "<tr><td>(−) Crédito de IBS nas compras ("+pct(c.ib)+" × "+pct(Math.round(c.ef*100)/100)+" de crédito)</td><td class=\"r\">"+brl(c.cI)+"</td></tr>"+
    '<tr class="tot"><td>Total no híbrido</td><td class="r">'+brl(c.tot)+"</td></tr>"+
    '<tr class="tot"><td>Diferença (híbrido − integral)</td><td class="r">'+(c.dif>0?"+":"")+brl(c.dif)+"</td></tr></table>"+
-   sc+be+
+   sc+be+notaAt+
    "<h3>Como ler este resultado</h3>"+
    '<div class="box"><ul>'+
-   "<li>"+PERFIL[perfil]+"</li>"+
+   "<li>"+(PERFIL[perfil]||PERFIL.misto)+"</li>"+
    "<li>No híbrido a empresa <b>continua no Simples</b> para os demais tributos e <b>ICMS e ISS seguem no DAS</b>; eles ficam fora da base do IBS/CBS.</li>"+
    "<li>Quem opta pelo regime regular apura IBS e CBS pelas regras gerais e <b>passa a ter direito a crédito nas compras</b>.</li>"+
    "<li>Quem compra de fornecedor do Simples integral só aproveita crédito até o valor que o fornecedor recolhe no DAS (LC 214/2025, art. 47, § 9º).</li>"+
-   "<li>A opção vale por semestre. A janela de jan–jun/2027 encerrou em 30/10/2026; a próxima deve ser em março de 2027 (conferir no Portal do Simples Nacional).</li>"+
+   "<li>O crédito das compras é calculado pela alíquota cheia (CBS 10,4% + IBS 0,1%) × o crédito efetivo dos fornecedores, mesmo quando a venda tem redução.</li>"+
+   "<li>A opção vale por semestre e deve ser exercida nos prazos definidos pelo Comitê Gestor do Simples Nacional (CGSN) no Portal do Simples Nacional.</li>"+
    "</ul></div>"+
    '<div class="assina"><b>'+E.resp+"</b>Contadora · "+E.crcP+"<br>"+E.nome+" · "+E.crcE+"</div>"+
-   '<p class="nota">Estimativa com base nos dados informados. CBS de 10,4% e IBS de 0,1% em 2027 (Resolução do Senado nº 61/2026). Não substitui a apuração mensal. Base: LC 214/2025, LC 123/2006 (LC 227/2026) e Resoluções CGSN 186 e 194/2026.</p>';
+   '<p class="nota">Estimativa com base nos dados informados. CBS de 10,4% e IBS de 0,1% em 2027 (Resolução do Senado nº 61/2026); referência de 10,50% para o crédito das compras. Reduções por atividade conforme a LC 214/2025: o enquadramento deve ser confirmado. Não substitui a apuração mensal. Base: LC 214/2025, LC 123/2006 (LC 227/2026) e Resoluções CGSN 186 e 194/2026.</p>';
   window.__r=c;
+  /* painel: pergunta dos sócios e alertas da atividade */
+  $("socBox").hidden=at.k!=="prof";
+  var dic={geral:"Sem redução: CBS 10,4% e IBS 0,1% cheios na venda.",prof:"Lista do art. 127 (18 profissões, entre elas administradores, advogados, arquitetos, contabilistas, economistas, engenheiros). Médicos, dentistas, psicólogos e fisioterapeutas não estão no art. 127: veja a opção de 60% (saúde).",
+   sau:"Vale só para serviços e produtos listados nos anexos da LC 214/2025 (ex.: saúde no Anexo III, educação no Anexo II).",loc:"Locação, cessão onerosa e arrendamento de bens imóveis.",imo:"Alienação, construção civil, incorporação, administração e intermediação (corretagem) de imóveis.",zero:"Produtos da Cesta Básica Nacional (Anexo I) e demais hipóteses de alíquota zero."};
+  $("ativDica").textContent=dic[at.k]||"";
+  var ap="";
+  if(at.k==="prof"&&at.trava==="nao")ap='<p class="prov" style="color:#B42318;background:#FDECEA"><b>Trava legal:</b> '+ESC(TRAVA)+'</p>';
+  else if(at.k==="prof"&&at.trava==="pendente")ap='<p class="prov">Responda a pergunta acima. Até lá, o cálculo usa a alíquota cheia.</p>';
+  else if(at.k==="sau")ap='<p class="prov"><b>Atenção:</b> insumos comprados com redução de 60% ou alíquota zero geram crédito proporcionalmente menor. Se a maior parte das compras for assim, ajuste o crédito efetivo para cerca de <b>40%</b>. <button type="button" class="b3" id="usa40" style="padding:3px 10px;margin-left:4px">Usar 40%</button></p>';
+  $("ativAviso").innerHTML=ap;
+  var b40=$("usa40");if(b40)b40.onclick=function(){var e=$("efet");e.value="40";e.dispatchEvent(new Event("input",{bubbles:true}));e.dispatchEvent(new Event("change",{bubbles:true}))};
 }
 function toast(m){var t=$("toast");t.textContent=m;clearTimeout(toast._t);toast._t=setTimeout(function(){t.textContent=""},2500)}
 function slug(s){return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
 function texto(){var c=calc(),emp=$("empresa").value.trim();
-  return "*Simples integral × híbrido"+(emp?" — "+emp:"")+"*\n\nDAS integral: "+brl(c.dasInt)+"\nHíbrido (DAS + CBS + IBS): "+brl(c.tot)+"\nDiferença: "+(c.dif>0?"+":"")+brl(c.dif)+" por mês ("+(c.dif<0?"híbrido mais barato":(c.dif>0?"integral mais barato":"empate"))+")\n\nEstimativa com alíquotas de 2027 (CBS 10,4% + IBS 0,1%). Jaqueline do Prado Ferreira · "+E.crcP;}
+  return "*Simples integral × híbrido"+(emp?" — "+emp:"")+"*\n\nAtividade: "+c.A.nome+" (redução de "+c.red+"% na venda)\nDAS integral: "+brl(c.dasInt)+"\nHíbrido (DAS + CBS + IBS): "+brl(c.tot)+"\nDiferença: "+(c.dif>0?"+":"")+brl(c.dif)+" por mês ("+(c.dif<0?"híbrido mais barato":(c.dif>0?"integral mais barato":"empate"))+")\n\nEstimativa com alíquotas de 2027 (CBS 10,4% + IBS 0,1%). Jaqueline do Prado Ferreira · "+E.crcP;}
 window.textoWhats=texto;
 $("btnPdf").addEventListener("click",function(){var t=document.title;document.title="simples-integral-x-hibrido-"+(slug($("empresa").value)||"cliente");window.print();setTimeout(function(){document.title=t},1000)});
 $("btnMsg").addEventListener("click",function(){var t=texto();if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast("Resumo copiado.")},function(){toast("Não foi possível copiar.")})}else toast("Não foi possível copiar.")});
-["empresa","perfil","receita","ai","pe","cbs","ibs","red","compras","efet"].forEach(function(id){$(id).addEventListener("input",montar);$(id).addEventListener("change",montar)});
+["empresa","perfil","receita","ai","pe","cbs","ibs","ativ","socios","compras","efet"].forEach(function(id){$(id).addEventListener("input",montar);$(id).addEventListener("change",montar)});
 montar();
 </script>
 <script>
@@ -761,8 +806,8 @@ function b2(c){ /* simples-hibrido */
    "<li><b>Simples integral:</b> continua tudo dentro do DAS, como hoje. Não há crédito das compras. A empresa paga "+brl(c.dasInt)+" por mês.</li>"+
    "<li><b>Simples híbrido:</b> a empresa continua no Simples, mas a CBS e o IBS saem do DAS e são calculados pelas regras gerais, com <b>crédito das compras</b>. Pagaria "+brl(c.tot)+" por mês.</li></ul>"+
    "<p><b>Por que deu esse resultado?</b> O híbrido troca uma parte do DAS ("+brl(c.dasInt-c.dasPar)+") por CBS/IBS sobre as vendas ("+brl(c.dC+c.dI)+") menos o crédito das compras ("+brl(c.cC+c.cI)+"). As compras com crédito são "+brl(c.comp)+" ("+pc(c.comp/c.rec*100)+" da receita)"+(c.be!==null?"; para empatar, precisariam ser de cerca de "+brl(c.be)+" por mês":"")+".</p>"+
-   (pf==="pf"?"<p>Como as vendas são principalmente para pessoa física, o cliente não aproveita crédito, então o híbrido ajuda pouco do lado das vendas.</p>":"")+
-   "<p><b>Conclusão:</b> "+(c.dif<0?"neste cenário o <b>híbrido</b> é melhor: economiza cerca de "+brl(-c.dif)+" por mês.":(c.dif>0?"neste cenário o <b>Simples integral</b> é melhor: o híbrido custaria cerca de "+brl(c.dif)+" a mais por mês.":"os dois custam o mesmo neste cenário."))+" A opção vale por semestre, então vale refazer a conta quando as compras mudarem muito.</p>";
+   (pf==="pf"?"<p>Como as vendas são para pessoa física, o cliente não aproveita crédito: o híbrido não ajuda do lado das vendas.</p>":(pf==="simples"?"<p>Como os clientes são empresas do Simples, a maioria não usa crédito: o híbrido ajuda pouco do lado das vendas.</p>":(pf==="pj"?"<p>Como os clientes são empresas do regime regular, eles aproveitam crédito maior se a empresa estiver no híbrido: isso pode ajudar a manter e conquistar clientes.</p>":"")))+
+   "<p><b>Conclusão:</b> "+(c.dif<0?"neste cenário o <b>híbrido</b> é melhor: economiza cerca de "+brl(-c.dif)+" por mês.":(c.dif>0?"neste cenário o <b>Simples integral</b> é melhor: o híbrido custaria cerca de "+brl(c.dif)+" a mais por mês.":"os dois custam o mesmo neste cenário."))+" A opção vale por semestre e deve ser exercida nos prazos definidos pelo Comitê Gestor do Simples Nacional (CGSN) no Portal do Simples Nacional; vale refazer a conta quando as compras mudarem muito.</p>";
   return h}
 function b3(c){ /* precificacao */
   if(!c||!c.ok)return "";
