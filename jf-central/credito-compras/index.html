@@ -32,6 +32,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:6px 8px;b
 <li>Anexe <b>os dois PDFs juntos</b> (Entradas + Fornecedores): o regime de cada fornecedor vem do cadastro do Domínio (<b>Normal</b> = Regime regular; <b>ME/EPP - Simples Nacional</b> = Simples Nacional).</li>
 <li>Confira o quadro de <b>Conferência com o Domínio</b>: a soma das notas lidas tem que bater com o Total Geral do relatório (e cada CFOP com o seu Total CFOP).</li>
 <li>Confira a tabela. O <b>Conta?</b> já vem preenchido pelo CFOP (compras, insumos, uso e consumo, combustível, energia/telecom e serviços = Sim; devoluções, remessas, bonificações e ativo imobilizado = Não). Mude se precisar.</li>
+<li>Para o regime sair sozinho: no quadro <b>Regime automático</b>, clique em <b>Consultar regimes na base da Receita</b> (2 cliques na primeira vez) e marque <b>Consultar sozinho sempre</b>. A partir daí, é só anexar os PDFs.</li>
 <li>Só os fornecedores marcados como <b>exceção</b> (sem cadastro, "Outros", MEI, ou nome com ME/EPP/EIRELI e regime Normal) pedem consulta: clique em <b>Consultar no portal</b> e marque <b>Confirmei</b>. A confirmação fica salva neste navegador por 90 dias.</li>
 <li>Confira os <b>meses de movimento</b> (sugeridos pela data da primeira e da última nota) e clique em <b>Levar para as calculadoras</b>: vai a média <b>mensal</b> das compras com crédito.</li></ol></div>
 
@@ -48,7 +49,14 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:6px 8px;b
 <div><label for="meses">Meses de movimento (para a média mensal)</label><input id="meses" value="" inputmode="numeric" placeholder="automático"></div></div>
 <div class="peq" style="margin-top:6px">Quem compra de fornecedor do Simples integral só aproveita o CBS/IBS que o fornecedor recolhe dentro do DAS (LC 214/2025, art. 47, § 9º). Os <b>12%</b> são uma <b>estimativa média</b> dessa parcela; a lei não fixa um percentual: ele muda com o anexo e a faixa de cada fornecedor. Os <b>meses</b> vêm da data da primeira e da última nota; deixe em branco para usar o automático.</div><div id="periodo"></div></div>
 
-<div class="card"><h2 id="tit">3. Fornecedores</h2><div id="avisos"></div><div style="overflow:auto"><table><thead><tr><th>Fornecedor</th><th>CFOP</th><th class="r">Valor</th><th>Regime</th><th>Regime conferido?</th><th>Conta?</th><th class="r">Crédito (%)</th><th class="r">Base de crédito</th><th>Observação</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+<div class="card"><h2 id="tit">3. Fornecedores</h2>
+<div id="rec" class="aviso no-print" style="background:#F6EFED"><b>Regime automático (base da Receita)</b><div class="st peq" style="margin:3px 0 6px"></div>
+<div class="row"><button class="btn" type="button" id="btRec">Consultar regimes na base da Receita</button>
+<label class="peq" style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="autoRec" style="width:auto"> Consultar sozinho sempre que eu anexar os PDFs (neste navegador)</label>
+<button class="btn sec" type="button" id="limpaRec">Apagar consultas guardadas</button></div>
+<div class="peq" id="msgRec" style="margin-top:4px"></div>
+<div class="peq" style="margin-top:4px">Usa os dados abertos da Receita (via BrasilAPI), que podem ter até cerca de 1 mês de atraso. Confere o regime <b>na data da nota</b> (opção e exclusão do Simples/MEI). Cada CNPJ fica guardado por 30 dias neste navegador. Não separa o Simples híbrido do Simples comum.</div></div>
+<div id="avisos"></div><div style="overflow:auto"><table><thead><tr><th>Fornecedor</th><th>CFOP</th><th class="r">Valor</th><th>Regime</th><th>Regime conferido?</th><th>Conta?</th><th class="r">Crédito (%)</th><th class="r">Base de crédito</th><th>Observação</th></tr></thead><tbody id="tb"></tbody></table></div></div>
 
 <div class="card"><h2>4. Resultado</h2><div class="cards" id="kpis"></div><div id="conf"></div><div id="explica" class="explica"></div>
 <div class="row no-print" style="margin-top:8px"><button class="btn" id="cpCompras">Copiar compras (média mensal)</button><button class="btn" id="cpEfet">Copiar crédito efetivo</button><button class="btn sec" id="leva">Levar para as calculadoras</button><button class="btn sec" id="imp">Imprimir / PDF</button></div>
@@ -179,7 +187,8 @@ if(typeof module!=="undefined")module.exports=root.JFCC;
 </script>
 <script>
 (function(){"use strict";
-var C=window.JFCC,S={pdf:null,forn:null,xml:[],ov:{}},KOV="jf_cc_ov";
+var C=window.JFCC,S={pdf:null,forn:null,xml:[],ov:{},api:{}},KOV="jf_cc_ov",KAPI="jf_cc_receita",KAUTO="jf_cc_receita_auto";
+var API="https://brasilapi.com.br/api/cnpj/v1/",API_DIAS=30;
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function brl(c){return (c/100).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}
@@ -187,6 +196,17 @@ function pc2(x){return x.toLocaleString("pt-BR",{minimumFractionDigits:2,maximum
 function par(id){var s=String($(id).value).trim().replace(/\./g,"").replace(",",".");var n=parseFloat(s);return isFinite(n)&&n>0?Math.round(n*100):0}
 try{S.ov=JSON.parse(localStorage.getItem(KOV)||"{}")||{}}catch(e){S.ov={}}
 function grava(){try{localStorage.setItem(KOV,JSON.stringify(S.ov))}catch(e){}}
+try{S.api=JSON.parse(localStorage.getItem(KAPI)||"{}")||{}}catch(e){S.api={}}
+(function(){var lim=Date.now()-API_DIAS*864e5;for(var k in S.api){if(!S.api[k]||!(S.api[k].t>lim))delete S.api[k]}})();
+function gravaApi(){try{localStorage.setItem(KAPI,JSON.stringify(S.api))}catch(e){}}
+function autoLigado(){try{return localStorage.getItem(KAUTO)==="1"}catch(e){return false}}
+/* regime do fornecedor na data da compra, pela base da Receita (dados abertos, via BrasilAPI) */
+function dIso(s){s=String(s||"");var m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(s);if(m)return m[3]+"-"+m[2]+"-"+m[1];return s.slice(0,10)}
+function vigente(op,dOp,dEx,dia){if(!dOp&&!op)return false;if(dOp&&dia&&dOp>dia)return false;if(dEx&&dia&&dEx<=dia)return false;return !!(op||dOp)}
+function regApi(doc,dia){var a=S.api[String(doc||"").replace(/\D/g,"")];if(!a||a.erro)return null;dia=dia||new Date().toISOString().slice(0,10);
+  if(vigente(a.mei,a.dMei,a.xMei,dia))return "mei";
+  if(vigente(a.sn,a.dSn,a.xSn,dia))return "simples";
+  return "regular"}
 var REG={regular:"Regime regular",simples:"Simples Nacional",mei:"MEI",pf:"Pessoa física",nd:"Não informado"};
 var SIM={"101":"Compra de mercadoria/insumo","102":"Compra de mercadoria para revenda","124":"Industrialização por terceiros (insumo)","401":"Compra de mercadoria/insumo (ST)","403":"Compra de mercadoria para revenda (ST)","556":"Uso e consumo","653":"Combustível","253":"Energia elétrica","303":"Telecomunicação","933":"Serviço"};
 var NAO={"201":"Devolução: não é compra","202":"Devolução: não é compra","902":"Retorno/remessa: não é compra","910":"Bonificação/brinde: não é compra","949":"Outra entrada/remessa: não é compra","551":"Ativo imobilizado: crédito pontual (fora da média mensal)"};
@@ -222,7 +242,7 @@ function proc(files){
 function chaveOv(k){return k}
 function monta(){
   var L={},avisos=[],cliente=S.pdf?S.pdf.cnpj.replace(/\D/g,""):"";
-  function add(fk,nome,doc,reg,cf,valor,orig,regTxt){var k=fk+"|"+cf;var o=L[k]||(L[k]={fk:fk,nome:nome,doc:doc,reg:reg,cf:cf,valor:0,orig:orig,regTxt:regTxt||""});o.valor+=valor}
+  function add(fk,nome,doc,reg,cf,valor,orig,regTxt,data){var k=fk+"|"+cf;var o=L[k]||(L[k]={fk:fk,nome:nome,doc:doc,reg:reg,cf:cf,valor:0,orig:orig,regTxt:regTxt||"",data:""});o.valor+=valor;var d=dIso(data);if(d&&d>o.data)o.data=d}
   var usaXml=S.xml.length>0;
   if(usaXml){
     var cont={};S.xml.forEach(function(n){cont[n.destDoc]=(cont[n.destDoc]||0)+1});
@@ -231,12 +251,12 @@ function monta(){
     S.xml.forEach(function(n){
       if(cliente&&n.destDoc!==cliente){ign++;return}
       if(cliente&&n.emitDoc===cliente){ign++;return}
-      Object.keys(n.itens).forEach(function(cf){add(n.emitDoc,n.emitNome,n.emitDoc,n.regime,cf,n.itens[cf],"xml")})});
+      Object.keys(n.itens).forEach(function(cf){add(n.emitDoc,n.emitNome,n.emitDoc,n.regime,cf,n.itens[cf],"xml","",n.data)})});
     if(ign)avisos.push(["aviso",ign+" XML(s) ignorado(s): não são notas de compra desta empresa (destinatário diferente ou emitidas por ela)."])
   }else if(S.pdf){
     S.pdf.notas.forEach(function(n){var f=S.forn&&S.forn[n.cod];
       var doc=f?f.doc:"",reg=f?C.regimeDe(f.regime,f.doc):"nd",fk=doc?doc.replace(/\D/g,""):("c"+n.cod+"@"+cliente);
-      add(fk,f&&f.razao?f.razao:n.nome,doc,reg,n.cfop,n.valor,f?"dominio":"",f?f.regime:"")});
+      add(fk,f&&f.razao?f.razao:n.nome,doc,reg,n.cfop,n.valor,f?"dominio":"",f?f.regime:"",n.data)});
     if(S.forn){var semCad={};S.pdf.notas.forEach(function(n){if(!S.forn[n.cod])semCad[n.cod+" "+n.nome]=1});var sc=Object.keys(semCad);if(sc.length)avisos.push(["erro","Fornecedor(es) do relatório de Entradas sem cadastro no relatório de Fornecedores: "+sc.map(esc).join("; ")+". Gere o relatório de Fornecedores completo ou escolha o regime na tabela."])}
     if(!S.forn)avisos.push(["aviso","Anexe também o relatório de <b>Fornecedores</b> do Domínio (ou os XML) para eu saber o regime de cada um."]);
   }
@@ -249,24 +269,27 @@ function render(){
   if(!S.pdf&&!S.xml.length){$("corpo").hidden=true;return}
   $("corpo").hidden=false;
   var m=monta(),bpS=bpSimples(),tb="",tot=0,elig=0,cred=0,sem=0,rows=[];
-  var pend=0,pendBase=0,pendN={},totN={},hojeD=new Date(),ativo=0,ativoCred=0;
+  var pend=0,pendBase=0,pendN={},totN={},hojeD=new Date(),ativo=0,ativoCred=0,divs=[];
   m.linhas.forEach(function(x,i){
-    var o=S.ov[x.fk]||{},reg=o.r||x.reg,inf=cfopInfo(x.cf),conta=(S.ov[x.fk+"|"+x.cf]||{}).c||inf.conta;
+    var ra=regApi(x.doc,x.data),o=S.ov[x.fk]||{},reg=o.r||ra||x.reg,inf=cfopInfo(x.cf),conta=(S.ov[x.fk+"|"+x.cf]||{}).c||inf.conta;
     var bp=reg==="regular"?10000:reg==="simples"?bpS:0,cb=conta==="s"?Math.round(x.valor*bp/10000):0;
     tot+=x.valor;if(conta==="s"){elig+=x.valor;cred+=cb;if(reg==="nd")sem+=x.valor}
     rows.push({x:x,reg:reg,conta:conta,bp:bp,cb:cb,obs:inf.obs});
     if(inf.ativo){ativo+=x.valor;ativoCred+=Math.round(x.valor*(reg==="regular"?10000:reg==="simples"?bpS:0)/10000)}
     var dg=String(x.doc||"").replace(/\D/g,""),cnpj=dg.length===14,ok=o.ok&&o.ok.r===reg,dias=ok?Math.floor((hojeD-new Date(o.ok.d+"T12:00:00"))/864e5):0,velho=ok&&dias>90;
     var sus=reg==="regular"&&/(^|[^A-Z])(ME|EPP|MEI|EIRELI)([^A-Z]|$)/.test(String(x.nome).toUpperCase());
-    var doCad=!o.r&&(x.orig==="dominio"||x.orig==="xml")&&(reg==="regular"||reg==="simples")&&!sus;
-    var confirmado=(ok&&!velho)||doCad;
+    var pelaRec=!o.r&&!!ra,diverge=pelaRec&&(x.orig==="dominio"||x.orig==="xml")&&x.reg!=="nd"&&x.reg!=="pf"&&x.reg!==ra;
+    if(pelaRec)sus=false;
+    var doCad=!o.r&&!ra&&(x.orig==="dominio"||x.orig==="xml")&&(reg==="regular"||reg==="simples")&&!sus;
+    var confirmado=(ok&&!velho)||doCad||pelaRec;
+    if(diverge)divs.push(esc(x.nome)+" — Receita: <b>"+esc(REG[ra])+"</b>; "+(x.orig==="xml"?"XML":"Domínio")+": "+esc(REG[x.reg]||x.reg));
     var celCf;
     if(!cnpj)celCf="<span class='peq'>"+(reg==="pf"?"Pessoa física: não se aplica":"Sem CNPJ: confira o cadastro")+"</span>";
-    else celCf=(doCad&&!(ok&&!velho)?"<b style='color:#0b7a55'>✓ "+(x.orig==="xml"?"Pelo XML (CRT)":"Pelo cadastro do Domínio")+"</b>"+(x.regTxt?" <span class='peq'>("+esc(x.regTxt)+")</span>":""):confirmado?"<b style='color:#0b7a55'>✓ Confirmado</b> <span class='peq'>"+esc(o.ok.d.split("-").reverse().join("/"))+"</span>":(velho?"<b style='color:#8a5a00'>Reconferir</b> <span class='peq'>(última: "+esc(o.ok.d.split("-").reverse().join("/"))+")</span>":"<b style='color:#B42318'>Não conferido</b>"))
+    else celCf=(pelaRec&&!(ok&&!velho)?"<b style='color:#0b7a55'>✓ Pela base da Receita</b> <span class='peq'>("+esc(apiTxt(x.doc,x.data))+")</span>"+(diverge?"<div class='peq' style='color:#B42318'><b>Diferente do "+(x.orig==="xml"?"XML":"cadastro do Domínio")+"</b> ("+esc(x.regTxt||REG[x.reg]||"")+"): atualize o cadastro.</div>":""):doCad&&!(ok&&!velho)?"<b style='color:#0b7a55'>✓ "+(x.orig==="xml"?"Pelo XML (CRT)":"Pelo cadastro do Domínio")+"</b>"+(x.regTxt?" <span class='peq'>("+esc(x.regTxt)+")</span>":""):confirmado?"<b style='color:#0b7a55'>✓ Confirmado</b> <span class='peq'>"+esc(o.ok.d.split("-").reverse().join("/"))+"</span>":(velho?"<b style='color:#8a5a00'>Reconferir</b> <span class='peq'>(última: "+esc(o.ok.d.split("-").reverse().join("/"))+")</span>":"<b style='color:#B42318'>Não conferido</b>"))
       +(sus?"<div class='peq' style='color:#B42318'>O nome sugere ME/EPP/MEI, mas o regime está como regular. Confira.</div>":"")
-      +(doCad&&!(ok&&!velho)?"":"<div class='no-print' style='margin-top:4px'><button class='btn sec' type='button' data-cf='"+esc(dg)+"'>Consultar no portal</button> <label class='peq'><input type='checkbox' data-ok='"+esc(x.fk)+"' data-rg='"+esc(reg)+"'"+(ok&&!velho?" checked":"")+"> Confirmei: "+esc(REG[reg]||reg)+"</label></div>");
+      +((doCad||pelaRec)&&!(ok&&!velho)?"":"<div class='no-print' style='margin-top:4px'><button class='btn sec' type='button' data-cf='"+esc(dg)+"'>Consultar no portal</button> <label class='peq'><input type='checkbox' data-ok='"+esc(x.fk)+"' data-rg='"+esc(reg)+"'"+(ok&&!velho?" checked":"")+"> Confirmei: "+esc(REG[reg]||reg)+"</label></div>");
     if(conta==="s"&&bp>0&&cnpj){totN[x.fk]=1;if(!confirmado){pendN[x.fk]=1;pendBase+=cb}}
-    tb+="<tr"+(conta==="s"&&reg==="nd"?" class='sem'":"")+"><td><b>"+esc(x.nome)+"</b><div class='peq'>"+esc(x.doc||"")+"</div></td><td>"+esc(x.cf[0]+"."+x.cf.slice(1))+"</td><td class='r'>"+brl(x.valor)+"</td>"
+    tb+="<tr"+((conta==="s"&&reg==="nd")||diverge?" class='sem'":"")+"><td><b>"+esc(x.nome)+"</b><div class='peq'>"+esc(x.doc||"")+"</div></td><td>"+esc(x.cf[0]+"."+x.cf.slice(1))+"</td><td class='r'>"+brl(x.valor)+"</td>"
      +"<td><select data-r='"+esc(x.fk)+"'>"+Object.keys(REG).map(function(k){return "<option value='"+k+"'"+(k===reg?" selected":"")+">"+REG[k]+"</option>"}).join("")+"</select></td>"
      +"<td>"+celCf+"</td>"
      +"<td><select data-c='"+esc(x.fk+"|"+x.cf)+"'><option value='s'"+(conta==="s"?" selected":"")+">Sim</option><option value='n'"+(conta==="n"?" selected":"")+">Não</option></select></td>"
@@ -278,7 +301,9 @@ function render(){
   if(nT)av+="<div class='aviso "+(nP?"":"ok")+"'>"+(nP?"<b>"+nP+" de "+nT+" fornecedores</b> com crédito são <b>exceção</b> e precisam de consulta (base de crédito de "+brl(pendBase)+"). Para cada um: clique em <b>Consultar no portal</b> (o CNPJ é copiado, cole no portal e resolva o captcha), veja se a empresa é optante do Simples na data da compra e marque <b>Confirmei</b>. Se for diferente, troque o regime na tabela antes de marcar.":"Todos os "+nT+" fornecedores com crédito têm o regime definido (cadastro do Domínio, XML ou consulta).")+"</div>";
   if(ativo)av+="<div class='aviso'><b>Ativo imobilizado (CFOP 1.551/2.551): "+brl(ativo)+".</b> Ficou fora da média mensal (Conta? = Não), porque é compra pontual. A partir de 2027 o imobilizado também dá crédito: estimativa de crédito pontual de "+brl(Math.round(ativoCred*par("alqCheia")/10000))+" de CBS/IBS, no mês da compra.</div>";
   if(S.pdf&&S.pdf.naoLidas&&S.pdf.naoLidas.length)av+="<div class='aviso erro'><b>Linhas do PDF que não consegui ler:</b><br>"+S.pdf.naoLidas.map(esc).join("<br>")+"</div>";
+  if(divs.length)av+="<div class='aviso erro'><b>Regime diferente entre a base da Receita e o cadastro:</b> "+divs.join("; ")+". O cálculo usa o da Receita. Atualize o cadastro do fornecedor no Domínio.</div>";
   $("avisos").innerHTML=av;
+  painelReceita(m.linhas);
   var efet=elig?cred/elig*100:0,estim=Math.round(cred*par("alqCheia")/10000),nM=mesesUso(),eligM=Math.round(elig/nM),estimM=Math.round(estim/nM);
   if(S.pdf&&S.pdf.dIni){var fd=function(d){return d.split("-").reverse().join("/")};var dif=S.pdf.mesesRel&&S.pdf.mesesRel!==S.pdf.meses;$("periodo").innerHTML="<div class='aviso "+(dif?"":"ok")+"'>Notas de <b>"+fd(S.pdf.dIni)+"</b> a <b>"+fd(S.pdf.dFim)+"</b>: <b>"+S.pdf.meses+" "+(S.pdf.meses>1?"meses":"mês")+"</b> de movimento"+(dif?" (o relatório foi tirado de "+fd(S.pdf.ini)+" a "+fd(S.pdf.fim)+", "+S.pdf.mesesRel+" meses; dividir por "+S.pdf.mesesRel+" daria uma média menor que a real)":"")+". Média calculada por <b>"+nM+"</b>.</div>"}else $("periodo").innerHTML="";
   $("kpis").innerHTML="<div class='kpi'><b>"+brl(tot)+"</b><span>Total de entradas lidas</span></div><div class='kpi'><b>"+brl(elig)+"</b><span>Compras com direito a crédito</span></div><div class='kpi'><b>"+pc2(efet)+"%</b><span>Crédito efetivo médio</span></div><div class='kpi'><b>"+brl(estim)+"</b><span>CBS + IBS a creditar no período (estimado)</span></div><div class='kpi'><b>"+brl(eligM)+"</b><span>Média mensal de compras com crédito ("+nM+" "+(nM>1?"meses":"mês")+")</span></div><div class='kpi'><b>"+brl(estimM)+"</b><span>Crédito médio por mês (estimado)</span></div>";
@@ -308,6 +333,39 @@ function render(){
   $("tit").textContent="3. Fornecedores"+(ULT.empresa?" — "+ULT.empresa+(ULT.pa?" — "+ULT.pa:""):"");
 }
 var PORTAL="https://www8.receita.fazenda.gov.br/simplesnacional/aplicacoes.aspx?id=21";
+function fdt(d){return d?d.split("-").reverse().join("/"):""}
+function apiTxt(doc,dia){var a=S.api[String(doc||"").replace(/\D/g,"")];if(!a)return "";var r=regApi(doc,dia),p=[];
+  if(r==="mei")p.push("MEI desde "+fdt(a.dMei));else if(r==="simples")p.push("Simples desde "+fdt(a.dSn));
+  else if(a.xSn)p.push("excluída do Simples em "+fdt(a.xSn));else p.push("não optante do Simples");
+  if(dia)p.push("na data da nota "+fdt(dia));p.push("consulta de "+fdt(new Date(a.t).toISOString().slice(0,10)));return p.join(" · ")}
+var FILA=null,CONF=false,TENT={};
+function cnpjsDe(linhas){var u={};(linhas||[]).forEach(function(x){var d=String(x.doc||"").replace(/\D/g,"");if(d.length===14&&!/^0+$/.test(d))u[d]=1});return Object.keys(u)}
+function painelReceita(linhas){var box=$("rec");if(!box)return;var todos=cnpjsDe(linhas),falta=todos.filter(function(d){return !S.api[d]});
+  var feitos=todos.length-falta.length,auto=autoLigado();
+  if(FILA){box.querySelector(".st").innerHTML="Consultando na base da Receita: <b>"+FILA.i+" de "+FILA.n+"</b>…";return}
+  var st=!todos.length?"Nenhum CNPJ de fornecedor para consultar.":(falta.length?"<b>"+feitos+" de "+todos.length+"</b> fornecedores já consultados na base da Receita. Faltam "+falta.length+".":"✓ Todos os <b>"+todos.length+"</b> fornecedores consultados na base da Receita.");
+  box.querySelector(".st").innerHTML=st;
+  var bt=$("btRec");bt.hidden=!falta.length;bt.textContent=CONF?"Clique de novo para confirmar o envio dos CNPJs":"Consultar regimes na base da Receita";
+  $("autoRec").checked=auto;
+  var nova=falta.filter(function(d){return !TENT[d]});if(auto&&nova.length&&!FILA)setTimeout(function(){consulta(nova)},50)}
+function consulta(lista){if(FILA||!lista.length)return;FILA={i:0,n:lista.length};var erros=0;
+  (function prox(){if(FILA.i>=lista.length){FILA=null;gravaApi();if(erros)$("msgRec").textContent=erros+" CNPJ(s) não consultado(s) (fora do ar ou limite de consultas). Tente de novo mais tarde ou use o portal.";render();return}
+    var d=lista[FILA.i++];TENT[d]=1;render();
+    var ac=("AbortController" in window)?new AbortController():null,to=setTimeout(function(){if(ac)ac.abort()},12000),tent=0;
+    (function vai(){fetch(API+d,{headers:{"Accept":"application/json"},signal:ac?ac.signal:undefined}).then(function(r){
+      if(r.status===429&&tent<1){tent++;return new Promise(function(ok){setTimeout(ok,2500)}).then(function(){return "again"})}
+      if(r.status===404)return {nf:true};if(!r.ok)throw new Error("http");return r.json()}).then(function(j){
+        if(j==="again")return vai();clearTimeout(to);
+        if(j&&j.nf){S.api[d]={erro:"não encontrado",t:Date.now()}}
+        else{var g=function(k){var v=j[k];return v&&v!=="0000-00-00"?String(v).slice(0,10):""};
+          S.api[d]={sn:j.opcao_pelo_simples===true,dSn:g("data_opcao_pelo_simples"),xSn:g("data_exclusao_do_simples"),mei:j.opcao_pelo_mei===true,dMei:g("data_opcao_pelo_mei"),xMei:g("data_exclusao_do_mei"),t:Date.now()}}
+        gravaApi();setTimeout(prox,350)}).catch(function(){clearTimeout(to);erros++;setTimeout(prox,350)})})()})()}
+$("btRec").onclick=function(){var todos=cnpjsDe(monta().linhas).filter(function(d){return !S.api[d]});
+  if(!CONF&&!autoLigado()){CONF=true;$("msgRec").innerHTML="Serão enviados à BrasilAPI só os <b>CNPJs dos fornecedores</b> (dado público), um de cada vez. Nome do cliente e valores não saem do navegador.";render();setTimeout(function(){CONF=false;render()},8000);return}
+  CONF=false;$("msgRec").textContent="";consulta(todos)};
+$("autoRec").onchange=function(){try{localStorage.setItem(KAUTO,this.checked?"1":"0")}catch(e){}if(this.checked)$("msgRec").textContent="Ligado: ao anexar os PDFs, os CNPJs dos fornecedores são consultados sozinhos neste navegador. Desmarque para desligar.";render()};
+$("limpaRec").onclick=function(){if(!this.dataset.c){this.dataset.c="1";this.textContent="Clique de novo para apagar";var b=this;setTimeout(function(){b.dataset.c="";b.textContent="Apagar consultas guardadas"},4000);return}
+  S.api={};gravaApi();this.dataset.c="";this.textContent="Apagar consultas guardadas";render()};
 $("tb").addEventListener("click",function(e){var d=e.target.getAttribute&&e.target.getAttribute("data-cf");if(!d)return;
   var f=d.replace(/\D/g,""); /* só os 14 números, sem ponto, barra ou traço, para colar direto no portal */
   copia(f,"CNPJ "+f+" copiado (só números). Cole no portal do Simples Nacional, resolva o captcha e consulte.");
