@@ -16,6 +16,7 @@ Cada simulador é um arquivo único (`index.html`), sem servidor e sem enviar da
 | `precificacao-cbs-por-fora/` | Precificação com CBS por fora: preço sem imposto e preço final em 2027 para manter a margem de hoje (Presumido, Real e Simples híbrido) |
 | `simulacao-anual/` | Simulação do ano: lê PGDAS-D e compras do Domínio de 12 meses e compara Simples integral, híbrido e Lucro Presumido em 2027 (Real só na parte de consumo) |
 | `credito-compras/` | Crédito das Compras (CBS/IBS): lê Entradas e Fornecedores do Domínio (PDF) e NF-e (XML) e calcula compras com direito a crédito e crédito efetivo médio |
+| `recuperacao-simples/` | Recuperação de Créditos no Simples: lê PGDAS-D (PDF) e XML de venda (NF-e/NFC-e, ZIP) e calcula PIS, COFINS e ICMS pagos a mais por falta de segregação (monofásico e ICMS-ST), com prazos de 5 anos |
 | `custo-nota-compra/` | Custo da Nota de Compra: lê o XML da NF-e de compra e mostra IPI, ST, diferença de alíquota de SC (RICMS-SC art. 60 §37, Simples Nacional) e o custo final e o preço sugerido de cada produto, com a alíquota do último PGDAS. |
 | `carta-reforma-tributaria/` | Carta de Adequação à Reforma Tributária |
 | `calculadora-honorarios/` | Calculadora de Honorários (MEI, Simples, Presumido) |
