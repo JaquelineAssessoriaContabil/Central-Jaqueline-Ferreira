@@ -81,10 +81,6 @@ footer span{white-space:nowrap}
 <div class="bar" id="bar" hidden><a id="voltar" href="#">← Voltar</a><a id="full" href="#">Abrir em tela cheia ↗</a></div>
 <main class="menu" id="menu">
 <div class="wrap">
-<section class="home" id="home"><h2>Obrigações da carteira</h2><p class="sub" id="homeSub">Resumo do Radar de Obrigações.</p>
-<div class="hk" id="homeK"></div>
-<div class="hb"><a href="#radar-obrigacoes">Abrir o Radar de Obrigações</a><a class="s" href="#radar-obrigacoes/cal">Calendário do mês</a><a class="s" href="#radar-obrigacoes/cert">Certidões</a></div>
-<p class="nota" id="homeNota"></p></section>
 <div class="dcards" id="dcards"></div>
 <div class="bar2" id="bar2" hidden><a href="#" id="inicio">← Início</a><h2 id="bar2t"></h2></div>
 <div class="intro"><div><h2>Procurar uma ferramenta</h2><p>Escolha o departamento acima ou digite o nome aqui. Tudo fica no seu navegador.</p></div>
@@ -134,18 +130,6 @@ function montarMenu(){
     sec.appendChild(h);sec.appendChild(grade);deps.appendChild(sec);
   }
 }
-function montarHome(){
-  var k=document.getElementById('homeK'),sub=document.getElementById('homeSub'),nota=document.getElementById('homeNota'),r=null;
-  try{r=JSON.parse(localStorage.getItem('jf_radar_resumo')||'null')}catch(e){}
-  if(!r||!r.cert){k.hidden=true;nota.textContent='O resumo aparece aqui depois que você abrir o Radar uma vez neste navegador.';return;}
-  var c=r.cert,aten=c.br+c.ve+c.po+c.lib,dt=new Date(r.t);
-  function card(cls,n,txt,href){var a=el('a',cls,null);a.href=href;a.appendChild(el('b',null,String(n)));a.appendChild(el('span',null,txt));k.appendChild(a);}
-  card(r.atr?'v':'g',r.atr,'atrasadas','#radar-obrigacoes/cal');
-  card(r.sem?'a':'g',r.sem,'vencem em 7 dias','#radar-obrigacoes/cal');
-  card('',r.pend,'pendentes em '+r.mes,'#radar-obrigacoes/cal');
-  card(aten?(c.po||c.ve?'v':'a'):'g',aten,'certidões pedindo atenção','#radar-obrigacoes/cert');
-  sub.textContent='Atualizado em '+dt.toLocaleDateString('pt-BR')+' às '+dt.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+' (a última vez que você usou o Radar). Atrasadas: mês passado e atual.';
-}
 var DEPINFO={escritorio:['Honorários, propostas e contratos.','M4 20V8l8-5 8 5v12M9 20v-6h6v6'],societario:['Documentos e atos societários.','M8 11a3 3 0 100-6 3 3 0 000 6zM16 12a2.5 2.5 0 100-5M3 20c0-3 2-5 5-5s5 2 5 5M14 15c3 0 5 1.5 5 5'],fiscal:['Impostos, Simples, reforma tributária e obrigações.','M4 20h16M6 16l4-5 3 3 5-7'],pessoal:['Declarações, jornadas e remuneração.','M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 3.5-6 8-6s8 2 8 6'],contabil:['Balancetes e rotinas contábeis.','M7 3h10v18H7zM10 8h4M10 12h4M10 16h4']};
 function slugDep(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]/g,'')}
 function montarCards(){
@@ -161,15 +145,15 @@ function montarCards(){
   }
 }
 function vista(dep){
-  var home=document.getElementById('home'),dc=document.getElementById('dcards'),b2=document.getElementById('bar2'),intro=document.querySelector('.intro'),secs=deps.querySelectorAll('.dep');
+  var dc=document.getElementById('dcards'),b2=document.getElementById('bar2'),intro=document.querySelector('.intro'),secs=deps.querySelectorAll('.dep');
   window.__dep=dep||'';
   if(dep){
-    home.hidden=true;dc.hidden=true;intro.hidden=true;nada.style.display='none';deps.hidden=false;deps.className='um';b2.hidden=false;
+    dc.hidden=true;intro.hidden=true;nada.style.display='none';deps.hidden=false;deps.className='um';b2.hidden=false;
     for(var i=0;i<secs.length;i++){var on=secs[i].getAttribute('data-dep')===dep;secs[i].style.display=on?'':'none';if(on)document.getElementById('bar2t').textContent=secs[i].querySelector('h2').firstChild.textContent;}
     for(var j=0;j<deps.querySelectorAll('.card').length;j++)deps.querySelectorAll('.card')[j].style.display='';
     document.title=document.getElementById('bar2t').textContent+' | JF Assessoria';
   }else{
-    b2.hidden=true;intro.hidden=false;deps.className='';home.hidden=false;
+    b2.hidden=true;intro.hidden=false;deps.className='';
     var q=busca.value.trim();dc.hidden=!!q;deps.hidden=!q;filtrar();
   }
 }
@@ -200,7 +184,7 @@ sel.addEventListener('change',function(){location.hash=sel.value;});
 voltar.addEventListener('click',function(e){e.preventDefault();var dp=window.__dep||'';history.pushState('',document.title,location.pathname+location.search+(dp?'#dep-'+dp:''));abrir(dp?'dep-'+dp:'');});
 busca.addEventListener('input',function(){vista('')});document.getElementById('inicio').addEventListener('click',function(e){e.preventDefault();history.pushState('',document.title,location.pathname+location.search);abrir('');});
 window.addEventListener('hashchange',function(){abrir(location.hash.slice(1));});
-montarMenu();montarCards();montarHome();
+montarMenu();montarCards();
 abrir(location.hash.slice(1));
 })();
 </script>
