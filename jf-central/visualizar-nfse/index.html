@@ -2394,7 +2394,7 @@ function centavos(s){if(!s)return null;var p=String(s).trim().split(".");var i=p
 function brl(c){if(c==null)return "-";var neg=c<0;c=Math.abs(c);var i=String(Math.floor(c/100)),d=String(c%100).padStart(2,"0");var g="";while(i.length>3){g="."+i.slice(-3)+g;i=i.slice(0,-3);}return (neg?"-":"")+"R$ "+i+g+","+d;}
 function cnpj(s){s=(s||"").replace(/\D/g,"");if(s.length===14)return s.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,"$1.$2.$3/$4-$5");if(s.length===11)return s.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,"$1.$2.$3-$4");return s||"-";}
 function cep(s){s=(s||"").replace(/\D/g,"");return s.length===8?s.replace(/(\d{2})(\d{3})(\d{3})/,"$1.$2-$3"):(s||"-");}
-function ibge(s){s=(s||"").replace(/\D/g,"");return s.length===7?s.replace(/(\d{2})(\d{5})/,"$1.$2"):(s||"-");}
+function ibge(s){s=(s||"").replace(/\D/g,"");return s||"-";}
 function fone(s){s=(s||"").replace(/\D/g,"");if(s.length===11)return s.replace(/(\d{2})(\d{5})(\d{4})/,"($1) $2-$3");if(s.length===10)return s.replace(/(\d{2})(\d{4})(\d{4})/,"($1) $2-$3");return s||"-";}
 function nbs(s){s=(s||"").replace(/\D/g,"");return s.length===9?s.replace(/(\d)(\d{4})(\d{2})(\d{2})/,"$1.$2.$3.$4"):(s||"-");}
 function trib(s){s=(s||"").replace(/\D/g,"");return s.length===6?s.replace(/(\d{2})(\d{2})(\d{2})/,"$1.$2.$3"):(s||"-");}
@@ -2404,6 +2404,7 @@ function v(s){return s&&String(s).trim()?String(s):"-";}
 function cel(t,val,extra){return '<div class="c"'+(extra?' style="'+extra+'"':'')+'><b>'+esc(t)+'</b>'+esc(v(val))+'</div>';}
 
 function montar(xml){
+ var _x=xml;
  var doc=new DOMParser().parseFromString(xml,"application/xml");
  if(doc.querySelector("parsererror"))throw new Error("O arquivo não é um XML válido.");
  var inf=doc.querySelector("infNFSe");
@@ -2424,6 +2425,8 @@ function montar(xml){
  var ret={"1":"Não Retido","2":"Retido pelo Tomador","3":"Retido pelo Intermediário"}[tx(dps,"tribMun tpRetISSQN")]||"-";
  var vServ=centavos(tx(dps,"vServPrest vServ")),vLiq=centavos(tx(inf,"valores vLiq"));
  if(vServ==null)vServ=vLiq; if(vLiq==null)vLiq=vServ;
+ var foneP=(dps&&tx(dps,"prest fone"))||(emit?tx(emit,"fone"):""),mailP=(dps&&tx(dps,"prest email"))||(emit?tx(emit,"email"):"");
+ var foneT=toma?tx(toma,"fone"):"",mailT=toma?tx(toma,"email"):"";
  var emitEnd=emit?[tx(emit,"enderNac xLgr"),tx(emit,"enderNac nro"),tx(emit,"enderNac xBairro")].filter(Boolean).join(", "):"-";
  var tomaEnd=toma?[tx(toma,"end xLgr"),tx(toma,"end nro"),tx(toma,"end xCpl"),tx(toma,"end xBairro")].filter(Boolean).join(", "):"-";
  var url="https://www.nfse.gov.br/consultapublica?tpc=1&chave="+chave;
@@ -2435,15 +2438,15 @@ function montar(xml){
  h+='<div class="row" style="grid-template-columns:1fr 130px"><div class="c"><b>CHAVE DE ACESSO DA NFS-e</b><span class="ch">'+esc(chave)+'</span></div><div class="qr" style="grid-row:span 3;padding:3px 6px">'+svg+'</div></div>';
  h+='<div class="row" style="grid-template-columns:1fr 1fr 1fr 130px">'+cel("NÚMERO DA NFS-e",tx(inf,"nNFSe"))+cel("COMPETÊNCIA DA NFS-e",dia(tx(dps,"dCompet")))+cel("DATA E HORA DA EMISSÃO DA NFS-e",dh(tx(inf,"dhProc")))+'<div class="c" style="font-size:9px">A autenticidade desta NFS-e pode ser verificada pela leitura do código QR ou pela consulta da chave de acesso no portal nacional da NFS-e</div></div>';
  h+='<div class="row" style="grid-template-columns:1fr 1fr 1fr 130px">'+cel("NÚMERO DA DPS",tx(dps,"nDPS"))+cel("SÉRIE DA DPS",tx(dps,"serie"))+cel("DATA E HORA DA EMISSÃO DA DPS",dh(tx(dps,"dhEmi")))+'<div class="c"></div></div>';
- h+='<div class="row cx" style="grid-template-columns:1fr 1fr 1fr 130px">'+cel("EMITENTE DA NFS-e","Prestador")+cel("SITUAÇÃO DA NFS-e",situ)+cel("FINALIDADE",tx(dps,"finNFSe")==="0"?"-":tx(dps,"finNFSe"))+'<div class="c"></div></div>';
- h+='<div class="row cx">'+'<div class="c sec"><b style="font-size:11px">PRESTADOR / FORNECEDOR</b></div>'+cel("CNPJ / CPF / NIF",cnpj(emit?tx(emit,"CNPJ")||tx(emit,"CPF"):""))+cel("Indicador Municipal (Inscrição)","-")+cel("Telefone",fone(emit?tx(emit,"fone"):""))+'</div>';
+ h+='<div class="row cx" style="grid-template-columns:1fr 1fr 1fr 130px">'+cel("EMITENTE DA NFS-e","Prestador")+cel("SITUAÇÃO DA NFS-e",situ)+cel("FINALIDADE",tx(dps,"finNFSe")==="0"?"NFS-e regular":"-")+'<div class="c"></div></div>';
+ h+='<div class="row cx">'+'<div class="c sec"><b style="font-size:11px">PRESTADOR / FORNECEDOR</b></div>'+cel("CNPJ / CPF / NIF",cnpj(emit?tx(emit,"CNPJ")||tx(emit,"CPF"):""))+cel("Indicador Municipal (Inscrição)","-")+cel("Telefone",fone(foneP))+'</div>';
  h+='<div class="row" style="grid-template-columns:2fr 1fr 1fr">'+cel("Nome / Nome Empresarial",emit?tx(emit,"xNome"):"")+cel("Município / Sigla UF",muni(cMunEmi))+cel("Código IBGE / CEP",ibge(cMunEmi)+" / "+cep(emit?tx(emit,"enderNac CEP"):""))+'</div>';
- h+='<div class="row" style="grid-template-columns:2fr 1fr 1fr">'+cel("Endereço",emitEnd)+cel("E-mail",emit?tx(emit,"email"):"")+'<div class="c"></div></div>';
+ h+='<div class="row" style="grid-template-columns:2fr 1fr 1fr">'+cel("Endereço",emitEnd)+cel("E-mail",mailP)+'<div class="c"></div></div>';
  h+='<div class="row" style="grid-template-columns:1fr 1fr">'+cel("Simples Nacional na Data de Competência",snTxt)+cel("Regime de Apuração Tributária pelo SN","-")+'</div>';
- h+='<div class="row cx">'+'<div class="c sec"><b style="font-size:11px">TOMADOR / ADQUIRENTE</b></div>'+cel("CNPJ / CPF / NIF",cnpj(toma?tx(toma,"CNPJ")||tx(toma,"CPF"):""))+cel("Indicador Municipal (Inscrição)","-")+cel("Telefone",fone(toma?tx(toma,"fone"):""))+'</div>';
+ h+='<div class="row cx">'+'<div class="c sec"><b style="font-size:11px">TOMADOR / ADQUIRENTE</b></div>'+cel("CNPJ / CPF / NIF",cnpj(toma?tx(toma,"CNPJ")||tx(toma,"CPF"):""))+cel("Indicador Municipal (Inscrição)","-")+cel("Telefone",fone(foneT))+'</div>';
  h+='<div class="row" style="grid-template-columns:2fr 1fr 1fr">'+cel("Nome / Nome Empresarial",toma?tx(toma,"xNome"):"")+cel("Município / Sigla UF",muni(cMunToma))+cel("Código IBGE / CEP",ibge(cMunToma)+" / "+cep(toma?tx(toma,"endNac CEP")||tx(toma,"end CEP"):""))+'</div>';
- h+='<div class="row" style="grid-template-columns:2fr 2fr">'+cel("Endereço",tomaEnd)+cel("E-mail",toma?tx(toma,"email"):"")+'</div>';
- h+='<div class="ctr">DESTINATÁRIO DA OPERAÇÃO NÃO IDENTIFICADO NA NFS-e</div><div class="ctr">INTERMEDIÁRIO DA OPERAÇÃO NÃO IDENTIFICADO NA NFS-e</div>';
+ h+='<div class="row" style="grid-template-columns:2fr 2fr">'+cel("Endereço",tomaEnd)+cel("E-mail",mailT)+'</div>';
+ h+='<div class="ctr">'+(tx(dps,"indDest")==="0"?"O DESTINATÁRIO É O PRÓPRIO TOMADOR/ADQUIRENTE DA OPERAÇÃO":"DESTINATÁRIO DA OPERAÇÃO NÃO IDENTIFICADO NA NFS-e")+'</div><div class="ctr">INTERMEDIÁRIO DA OPERAÇÃO NÃO IDENTIFICADO NA NFS-e</div>';
  h+='<div class="row cx" style="grid-template-columns:1fr 1fr 1fr 1fr"><div class="c sec"><b style="font-size:11px">SERVIÇO PRESTADO</b></div>'+cel("Código de Tributação Nacional/Municipal",trib(tx(dps,"cTribNac"))+" / -")+cel("Código da NBS",nbs(tx(dps,"cNBS")))+cel("Local da Prestação / Sigla UF / País",muni(cLocPrest).replace(/ \/ ([A-Z]{2})$/," / $1 / -"))+'</div>';
  h+='<div class="desc">'+esc(tx(inf,"xTribNac"))+'</div>';
  h+='<div class="desc"><b style="font-size:10px">Descrição do Serviço</b>'+esc(tx(dps,"xDescServ"))+'</div>';
@@ -2457,7 +2460,7 @@ function montar(xml){
  h+='<div class="row cx">'+cel("Valor Total Apurado - IBS","-")+cel("Alíquota - CBS","-")+cel("Alíquota Efetiva - CBS","-")+cel("Valor Total Apurado - CBS","-")+'</div>';
  h+='<div class="row cx"><div class="c sec"><b style="font-size:11px">VALOR TOTAL DA NFS-e</b></div>'+cel("VALOR DA OPERAÇÃO / SERVIÇO",brl(vServ))+cel("Desconto Incondicionado","-")+cel("Desconto Condicionado","-")+'</div>';
  h+='<div class="row cx">'+cel("Total das Retenções (ISSQN / Federais)","-")+cel("VALOR LÍQUIDO DA NFS-e",brl(vLiq))+cel("Total do IBS/CBS","R$ 0,00")+cel("VALOR LÍQUIDO DA NFS-e + IBS/CBS","R$ 0,00")+'</div>';
- h+='<div class="tit">INFORMAÇÕES COMPLEMENTARES</div><div class="desc" style="min-height:40px">Totais aproximados dos Tributos cfe. Lei n° 12.741/2012: Federais: -; Estaduais: -; Municipais: -;</div>';
+ h+='<div class="tit">INFORMAÇÕES COMPLEMENTARES</div><div class="desc" style="min-height:40px">Totais Aproximados dos Tributos cfe. Lei nº 12.741/2012: Federais: -; Estaduais: -; Municipais: -;</div>';
  h+='<div class="rod"><div class="c"><b>DATA CIENTIFICAÇÃO:</b></div><div class="c"><b>IDENTIFICAÇÃO E ASSINATURA</b></div><div class="c"><b>N° NFS-e / CHAVE NFS-e</b><span class="ch">'+esc(tx(inf,"nNFSe")+" / "+chave)+'</span></div></div>';
  h+='<div class="nota">Cópia gerada a partir do XML da NFS-e pelo escritório Jaqueline Ferreira Assessoria Contábil. Não substitui o DANFSe oficial. Autenticidade: consulte a chave de acesso no portal nacional da NFS-e.</div>';
  return {html:h,chave:chave,tomador:toma?tx(toma,"xNome"):"",prest:emit?tx(emit,"xNome"):"",comp:tx(dps,"dCompet"),valor:vLiq};
