@@ -339,7 +339,7 @@ function validar(d,TS,NBS,agora){
     if(comp.slice(0,7)!==em.slice(0,7))inf("Competência em mês diferente do mês da emissão. É permitido, mas confirme se é isso.");
   }
   var s=so(d.serie), n=so(d.nDPS);
-  if(s.length<1||s.length>5)er("Série da DPS precisa ter de 1 a 5 dígitos."); else ok("Série da DPS "+pad(s,5)+".");
+  if(s.length<1||s.length>5)er("Série da DPS precisa ter de 1 a 5 dígitos."); else{ok("Série da DPS "+pad(s,5)+".");if(parseInt(s,10)>=50000)av("Série "+pad(s,5)+" é de emissor móvel/web (portal). No envio pela API (programa local) a regra E0010 exige série de 1 a 49999. Se for emitir pelo portal, ignore este aviso.")}
   if(!n||parseInt(n,10)<1||n.length>15)er("Número da DPS inválido."); else ok("Número da DPS: "+parseInt(n,10)+". Confira que é o seguinte ao último emitido.");
   if(d.opSimpNac==="2"){
     var ac=paraCentavos(d.acumulado), lim=paraCentavos(d.limite);
