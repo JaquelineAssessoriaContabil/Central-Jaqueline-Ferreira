@@ -176,7 +176,7 @@ function filtrar(){
 }
 function abrir(d){
   if(d.indexOf('dep-')===0&&DEPINFO[d.slice(4)]){fr.hidden=true;bar.hidden=true;menu.hidden=false;fr.removeAttribute('src');sel.value='';vista(d.slice(4));window.scrollTo(0,0);return;}
-  var par=d.split('/'),aba=/^(cal|mx|emp|cert|reg|bk)$/.test(par[1]||'')?par[1]:'';d=par[0];
+  var par=d.split('/'),aba=/^(pn|imp|cal|mx|emp|cert|cdig|reg|bk)$/.test(par[1]||'')?par[1]:'';d=par[0];
   var ok=false;for(var i=0;i<sel.options.length;i++)if(sel.options[i].value===d&&d&&!sel.options[i].disabled)ok=true;
   if(!ok){fr.hidden=true;bar.hidden=true;menu.hidden=false;fr.removeAttribute('src');sel.value='';document.title='JF Assessoria | Jaqueline Ferreira Assessoria Contábil';vista('');return;}
   sel.value=d;var rl=false;try{var nv=performance.getEntriesByType('navigation')[0];rl=!!(nv&&nv.type==='reload')}catch(e){}
