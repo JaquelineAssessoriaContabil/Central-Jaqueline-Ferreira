@@ -242,6 +242,7 @@ input[type=file]{width:100%;font:inherit;font-size:12px}
       <div><label for="mvP2">Parcelado em quantas vezes</label><input type="text" id="mvP2" inputmode="numeric" placeholder="ex.: 10" autocomplete="off"></div>
       <div class="mini" style="align-self:end">Parcelado: informe o valor da parcela, o mês e o vencimento da primeira, e em quantas vezes. A ferramenta cria todas, uma por mês, como pendentes.</div>
       <div><label for="mvO">Cliente ou observação</label><input type="text" id="mvO" maxlength="120" autocomplete="off"></div>
+      <div><label for="mvB">Banco ou onde entrou / saiu</label><select id="mvB"></select></div>
       <div><label for="mvA">Anexos (PDF ou foto, até 10 MB cada)</label><input type="file" id="mvA" accept="application/pdf,image/*" multiple></div>
     </div>
     <div class="row" style="margin-top:10px"><button class="btn" id="mvSalvar" type="button">Lançar</button><button class="btn sec2" id="mvCancel" type="button" hidden>Cancelar alteração</button></div>
@@ -259,6 +260,15 @@ input[type=file]{width:100%;font:inherit;font-size:12px}
     <div class="kpis" id="mvKpis" style="margin-top:10px"></div>
     <div class="rolar"><table class="tbl" id="mvAnual"></table></div>
     <p class="mini">O resumo soma por mês (competência) só o que já foi pago ou recebido. O que ainda não foi pago aparece à parte, como pendente. Um pró-labore ou retirada aparece como saída do Escritório e como entrada na conta Pessoal.</p>
+  </div>
+  <div class="card"><h2>Bancos e contas: como está cada um</h2>
+    <p class="mini">Cadastre os bancos de cada conta (escritório e pessoal). Informe o saldo inicial de cada um (ex.: 01/01/2027) e a ferramenta mostra o saldo de agora: saldo inicial + o que entrou − o que saiu (só o que está marcado como pago). Saldo negativo: coloque - na frente do valor. O banco de cada lançamento você escolhe no formulário de cima.</p>
+    <div class="grid" style="max-width:720px"><div><label for="bkC">Conta</label><select id="bkC"><option value="PJ">Escritório (PJ)</option><option value="PF">Pessoal (PF)</option></select></div><div><label for="bkN">Novo banco ou lugar</label><input type="text" id="bkN" maxlength="40" autocomplete="off" placeholder="Ex.: Sicoob"></div></div>
+    <div class="row" style="margin:6px 0 14px"><button class="btn sec2" id="bkAdd" type="button">Cadastrar banco</button></div>
+    <div class="grid"><div><label for="siC">Saldo inicial: conta</label><select id="siC"><option value="PJ">Escritório (PJ)</option><option value="PF">Pessoal (PF)</option></select></div><div><label for="siB">Banco</label><select id="siB"></select></div><div><label for="siD">Em</label><input type="date" id="siD" value="2027-01-01"></div><div><label for="siV">Valor (R$)</label><input type="text" id="siV" inputmode="decimal" placeholder="0,00" autocomplete="off"></div></div>
+    <div class="row" style="margin:6px 0 14px"><button class="btn sec2" id="siAdd" type="button">Salvar saldo inicial</button></div>
+    <div class="rolar"><table class="tbl"><thead><tr><th>Banco</th><th>Conta</th><th class="r">Saldo inicial</th><th class="r">Entrou</th><th class="r">Saiu</th><th class="r">Saldo atual</th><th></th></tr></thead><tbody id="mvBanco"></tbody></table></div>
+    <div id="mvAtencao" class="mini" style="margin-top:10px"></div>
   </div>
   <div class="card"><h2>Parcelas em aberto</h2>
     <p class="mini">Vem dos lançamentos parcelados. Mostra quantas parcelas já foram pagas, quantas faltam, a próxima e quanto falta pagar.</p>
@@ -455,11 +465,11 @@ function movIni(){
  $("mvMes").innerHTML='<option value="0">Ano inteiro</option>'+MES.map(function(m,i){return '<option value="'+(i+1)+'">'+m+'</option>'}).join("");
  $("mvMes").value=ma||"0";
  if(!$("mvM").value)$("mvM").value=hojeISO().slice(0,7);
- mvCats();mvRender();fxRender();
+ mvCats();mvBcarrega();mvRender();fxRender();
  if(!mvIni){mvIni=true;try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}}
 }
 function soma(lista){var r={PJ:{E:0,S:0},PF:{E:0,S:0},pend:{E:0,S:0}};lista.forEach(function(m){if(!r[m.c]||r[m.c][m.t]==null)return;if(m.pd)r[m.c][m.t]+=m.v;else r.pend[m.t]+=m.v});return r}
-function mvRender(){
+function mvRender(){mvBancoRender();
  var ano=$("mvAno").value,mes=+$("mvMes").value;
  var cont=$("mvConta").value;function okc(m){return cont==="X"||m.c===cont}
  var doAno=S.mov.filter(function(m){return mk(m).slice(0,4)===ano&&okc(m)});
@@ -488,9 +498,9 @@ function mvRender(){
   var hj=hojeISO(),atr=!m.pd&&m.d&&m.d<hj,pgTxt=m.t==="E"?"Recebida":"Paga",
    sit=m.pd?'<span class="tag t-ok">'+pgTxt+' em '+ESC(dbr(m.pd))+'</span> <button class="mini-btn" type="button" data-desf="'+ESC(m.id)+'">Desfazer</button>'
    :'<span class="tag '+(atr?'t-ru':'t-md')+'">'+(atr?'Atrasada':'Pendente')+'</span><br><input type="date" data-pgd="'+ESC(m.id)+'" value="'+hj+'" style="width:140px;padding:3px 6px;font-size:12px"> <button class="mini-btn" type="button" data-pg="'+ESC(m.id)+'">'+pgTxt+'</button>';
-  return '<tr><td>'+ESC(mm(mk(m)))+'</td><td>'+ESC(m.d?dbr(m.d):"")+'</td><td>'+ESC(CN[m.c]||"")+'</td><td><span class="tag '+(m.t==="E"?"t-ok":"t-ru")+'">'+ESC(TN[m.t]||"")+'</span></td><td>'+ESC(m.k)+'</td><td>'+ESC(m.n||"")+(m.q?' <span class="tag t-md">parcela '+(+m.p)+'/'+(+m.q)+'</span>':"")+(m.o?'<br><span class="mini">'+ESC(m.o)+'</span>':"")+'</td><td class="r"><b>'+brl(m.v)+'</b></td><td>'+sit+'</td><td>'+an+'</td><td><button class="mini-btn" type="button" data-ed="'+ESC(m.id)+'">Editar</button><button class="mini-btn perigo" type="button" data-dl="'+ESC(m.id)+'">Excluir</button></td></tr>'}).join(""):'<tr><td colspan="10" class="mini">Nenhum lançamento neste período.</td></tr>';
+  return '<tr><td>'+ESC(mm(mk(m)))+'</td><td>'+ESC(m.d?dbr(m.d):"")+'</td><td>'+ESC(CN[m.c]||"")+'</td><td><span class="tag '+(m.t==="E"?"t-ok":"t-ru")+'">'+ESC(TN[m.t]||"")+'</span></td><td>'+ESC(m.k)+'</td><td>'+ESC(m.n||"")+(m.q?' <span class="tag t-md">parcela '+(+m.p)+'/'+(+m.q)+'</span>':"")+(m.o?'<br><span class="mini">'+ESC(m.o)+'</span>':"")+(m.b?'<br><span class="mini">Banco: '+ESC(m.b)+'</span>':"")+'</td><td class="r"><b>'+brl(m.v)+'</b></td><td>'+sit+'</td><td>'+an+'</td><td><button class="mini-btn" type="button" data-ed="'+ESC(m.id)+'">Editar</button><button class="mini-btn perigo" type="button" data-dl="'+ESC(m.id)+'">Excluir</button></td></tr>'}).join(""):'<tr><td colspan="10" class="mini">Nenhum lançamento neste período.</td></tr>';
 }
-function mvLimpaForm(){mvEd=null;$("mvV").value="";$("mvPd").value="";$("mvD").value="";$("mvN").value="";$("mvO").value="";$("mvA").value="";$("mvP1").value="";$("mvP2").value="";$("mvSalvar").textContent="Lançar";$("mvCancel").hidden=true;$("mvTitulo").textContent="Lançar entrada ou saída"}
+function mvLimpaForm(){mvEd=null;$("mvV").value="";$("mvPd").value="";$("mvD").value="";$("mvN").value="";$("mvO").value="";if($("mvB"))$("mvB").value="";$("mvA").value="";$("mvP1").value="";$("mvP2").value="";$("mvSalvar").textContent="Lançar";$("mvCancel").hidden=true;$("mvTitulo").textContent="Lançar entrada ou saída"}
 function mvSalvar(){
  var cm=$("mvM").value,d=$("mvD").value,pd=$("mvPd").value,c=$("mvC").value,t=$("mvT").value,k=$("mvK").value,v=cent($("mvV").value);
  if(!/^\d{4}-\d{2}$/.test(cm)){mvAviso("Informe o mês, por exemplo 01/2027.");return}
@@ -510,15 +520,15 @@ function mvSalvar(){
  var cnt=1;
  gravar.then(function(){
   var ref=novos.map(function(a){return {id:a.id,nome:a.nome,tipo:a.tipo}});
-  if(mvEd){var m=S.mov.filter(function(x){return x.id===mvEd})[0];if(m){m.cm=cm;m.d=d;m.pd=pd;m.c=c;m.t=t;m.k=k;m.v=v;m.n=$("mvN").value.trim();m.o=$("mvO").value.trim();m.a=(m.a||[]).concat(ref);if(pq){m.p=pa;m.q=pq}else{delete m.p;delete m.q}}}
-  else{cnt=pq?pq-pa+1:1;for(var j=0;j<cnt;j++){var e={id:uid(),cm:addM(cm,j),d:d?addD(d,j):"",pd:j===0?pd:"",c:c,t:t,k:k,v:v,n:$("mvN").value.trim(),o:$("mvO").value.trim(),a:j===0?ref:[]};if(pq){e.p=pa+j;e.q=pq}S.mov.push(e)}}
+  if(mvEd){var m=S.mov.filter(function(x){return x.id===mvEd})[0];if(m){m.cm=cm;m.d=d;m.pd=pd;m.c=c;m.t=t;m.k=k;m.v=v;m.n=$("mvN").value.trim();m.o=$("mvO").value.trim();m.b=$("mvB").value;m.a=(m.a||[]).concat(ref);if(pq){m.p=pa;m.q=pq}else{delete m.p;delete m.q}}}
+  else{cnt=pq?pq-pa+1:1;for(var j=0;j<cnt;j++){var e={id:uid(),cm:addM(cm,j),d:d?addD(d,j):"",pd:j===0?pd:"",c:c,t:t,k:k,v:v,n:$("mvN").value.trim(),o:$("mvO").value.trim(),b:$("mvB").value,a:j===0?ref:[]};if(pq){e.p=pa+j;e.q=pq}S.mov.push(e)}}
   salvar();var edit=!!mvEd;mvLimpaForm();movIni();mvAviso(edit?"Alteração salva.":cnt>1?"Criadas "+cnt+" parcelas de "+brl(v)+", de "+mm(cm)+" até "+mm(addM(cm,cnt-1))+". Todas pendentes, menos a que você marcou como paga.":"Lançamento salvo.",true);
  }).catch(function(){mvAviso("Não foi possível guardar o anexo neste navegador. O lançamento não foi salvo.")});
 }
-$("mvC").addEventListener("change",mvCats);$("mvT").addEventListener("change",mvCats);
+$("mvC").addEventListener("change",function(){mvCats();mvBcarrega("")});$("mvT").addEventListener("change",mvCats);
 $("mvSalvar").addEventListener("click",mvSalvar);$("mvHoje").addEventListener("click",function(){$("mvPd").value=hojeISO()});
 $("mvCancel").addEventListener("click",function(){mvLimpaForm();mvAviso("Alteração cancelada.",true)});
-$("mvAno").addEventListener("change",mvRender);$("mvConta").addEventListener("change",function(){if($("mvConta").value!=="X"&&!mvEd){$("mvC").value=$("mvConta").value;if(window.mvCats)mvCats()}mvRender()});$("mvMes").addEventListener("change",mvRender);
+$("mvAno").addEventListener("change",mvRender);$("mvConta").addEventListener("change",function(){if($("mvConta").value!=="X"&&!mvEd){$("mvC").value=$("mvConta").value;if(window.mvCats)mvCats();mvBcarrega("")}mvRender()});$("mvMes").addEventListener("change",mvRender);
 $("mvLista").addEventListener("click",function(e){
  var b=e.target.closest("button");if(!b)return;
  if(b.hasAttribute("data-ver")){var w=window.open("about:blank","_blank");dbGet(b.getAttribute("data-ver")).then(function(o){if(!o){if(w)w.close();mvAviso("Anexo não encontrado neste navegador.");return}var u=URL.createObjectURL(o.blob);if(w){w.location.href=u}else{var a=document.createElement("a");a.href=u;a.download=o.nome;document.body.appendChild(a);a.click();a.remove()}}).catch(function(){if(w)w.close();mvAviso("Não foi possível abrir o anexo.")});return}
@@ -526,13 +536,13 @@ $("mvLista").addEventListener("click",function(e){
  if(b.hasAttribute("data-dl")){var id=b.getAttribute("data-dl");armar(b,"Confirmar exclusão?",function(){var m=S.mov.filter(function(x){return x.id===id})[0];S.mov=S.mov.filter(function(x){return x.id!==id});salvar();Promise.all(((m&&m.a)||[]).map(function(a){return dbDel(a.id)})).then(function(){mvRender();mvAviso("Lançamento excluído.",true)})});return}
  if(b.hasAttribute("data-pg")){var mp=S.mov.filter(function(x){return x.id===b.getAttribute("data-pg")})[0],inp=b.parentNode.querySelector("[data-pgd]"),dv=inp?inp.value:"";if(!mp)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(dv)){mvAviso("Informe o dia do pagamento.");return}mp.pd=dv;salvar();mvRender();mvAviso("Marcada com a data "+dbr(dv)+".",true);return}
  if(b.hasAttribute("data-desf")){var md=S.mov.filter(function(x){return x.id===b.getAttribute("data-desf")})[0];if(md){md.pd="";salvar();mvRender();mvAviso("Voltou para pendente.",true)}return}
- if(b.hasAttribute("data-ed")){var m2=S.mov.filter(function(x){return x.id===b.getAttribute("data-ed")})[0];if(!m2)return;mvEd=m2.id;$("mvM").value=mk(m2);$("mvD").value=m2.d||"";$("mvPd").value=m2.pd||"";$("mvC").value=m2.c;$("mvT").value=m2.t;mvCats();$("mvK").value=m2.k;$("mvV").value=(m2.v/100).toFixed(2).replace(".",",");$("mvN").value=m2.n||"";$("mvO").value=m2.o||"";$("mvP1").value=m2.q?m2.p:"";$("mvP2").value=m2.q?m2.q:"";$("mvSalvar").textContent="Salvar alteração";$("mvCancel").hidden=false;$("mvTitulo").textContent="Alterar lançamento (os anexos já existentes ficam; você pode juntar mais)";$("p-mov").scrollIntoView({behavior:"smooth"});return}
+ if(b.hasAttribute("data-ed")){var m2=S.mov.filter(function(x){return x.id===b.getAttribute("data-ed")})[0];if(!m2)return;mvEd=m2.id;$("mvM").value=mk(m2);$("mvD").value=m2.d||"";$("mvPd").value=m2.pd||"";$("mvC").value=m2.c;$("mvT").value=m2.t;mvCats();$("mvK").value=m2.k;$("mvV").value=(m2.v/100).toFixed(2).replace(".",",");$("mvN").value=m2.n||"";$("mvO").value=m2.o||"";mvBcarrega(m2.b||"");$("mvP1").value=m2.q?m2.p:"";$("mvP2").value=m2.q?m2.q:"";$("mvSalvar").textContent="Salvar alteração";$("mvCancel").hidden=false;$("mvTitulo").textContent="Alterar lançamento (os anexos já existentes ficam; você pode juntar mais)";$("p-mov").scrollIntoView({behavior:"smooth"});return}
 });
 function csvc(s){s=String(s==null?"":s);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
 $("mvCsv").addEventListener("click",function(){
  try{var ano=$("mvAno").value,mes=+$("mvMes").value;
   var cc=$("mvConta").value;var l=S.mov.filter(function(m){return (cc==="X"||m.c===cc)&&mk(m).slice(0,4)===ano&&(mes===0||+mk(m).slice(5,7)===mes)}).sort(function(a,b){var x=mk(a)+(a.d||""),y=mk(b)+(b.d||"");return x<y?-1:x>y?1:0});
-  var rows=[["Mês","Vencimento","Paga em","Conta","Tipo","Categoria","Descrição","Cliente ou observação","Valor","Parcela","Anexos"]].concat(l.map(function(m){var v=Math.abs(m.v);return [mm(mk(m)),m.d?dbr(m.d):"",m.pd?dbr(m.pd):"",CN[m.c],TN[m.t],m.k,m.n||"",m.o||"",(m.t==="S"?"-":"")+Math.floor(v/100)+","+("0"+(v%100)).slice(-2),m.q?m.p+"/"+m.q:"",(m.a||[]).map(function(a){return a.nome}).join(" | ")]}));
+  var rows=[["Mês","Vencimento","Paga em","Conta","Tipo","Categoria","Descrição","Cliente ou observação","Valor","Parcela","Anexos","Banco"]].concat(l.map(function(m){var v=Math.abs(m.v);return [mm(mk(m)),m.d?dbr(m.d):"",m.pd?dbr(m.pd):"",CN[m.c],TN[m.t],m.k,m.n||"",m.o||"",(m.t==="S"?"-":"")+Math.floor(v/100)+","+("0"+(v%100)).slice(-2),m.q?m.p+"/"+m.q:"",(m.a||[]).map(function(a){return a.nome}).join(" | "),m.b||""]}));
   var txt="\ufeff"+rows.map(function(r){return r.map(function(c,i){return i===8&&r!==rows[0]?String(c):csvc(c)}).join(";")}).join("\r\n");
   var b=new Blob([txt],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="entradas-saidas-"+ano+(mes?"-"+("0"+mes).slice(-2):"")+".csv";document.body.appendChild(a);a.click();a.remove();mvAviso("Planilha baixada.",true)}catch(x){mvAviso("Não foi possível baixar.")}});
 function b64(blob){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(",")[1]||"")};r.onerror=function(){rej(r.error)};r.readAsDataURL(blob)})}
@@ -609,15 +619,17 @@ $("mvPdf").addEventListener("click",function(){
   var r='<h2>Entradas e saídas</h2><p class="peq">'+ESC(per)+' · '+ESC(ct)+' · Emitido em '+ESC(dbr(hojeISO()))+'</p>';
   r+='<h3>Resumo (só o que já foi pago ou recebido)</h3><table><thead><tr><th>Conta</th><th>Entrou</th><th>Saiu</th><th>Resultado</th></tr></thead><tbody>'+cols.map(function(c){return '<tr><td>'+NM[c]+'</td><td>'+brl(t[c].E)+'</td><td>'+brl(t[c].S)+'</td><td><b>'+brl(t[c].E-t[c].S)+'</b></td></tr>'}).join("")+'</tbody></table>';
   r+='<p>Ainda a receber (pendente): <b>'+brl(t.pend.E)+'</b> · Ainda a pagar (pendente): <b>'+brl(t.pend.S)+'</b></p>';
+  var bx=mvBancoCalc(cc).filter(function(g){return g.si||g.E||g.S});
+  if(bx.length){r+='<h3>Saldo de cada banco (saldo inicial + entradas pagas − saídas pagas)</h3><table class="pdfl"><thead><tr><th>Banco</th><th>Conta</th><th>Saldo inicial</th><th>Entrou</th><th>Saiu</th><th>Saldo atual</th></tr></thead><tbody>'+bx.map(function(g){return '<tr><td>'+ESC(g.b)+'</td><td>'+ESC(CN[g.c]||"")+'</td><td>'+(g.si?brl(g.ini)+' em '+ESC(dbr(g.si.d)):"-")+'</td><td>'+brl(g.E)+'</td><td>'+brl(g.S)+'</td><td><b>'+brl(g.sal)+'</b></td></tr>'}).join("")+'</tbody></table>'}
   var pk={};S.mov.forEach(function(m){if(!m.q||m.t!=="S"||!okc(m))return;var k=[m.c,m.k,String(m.n||"").toLowerCase(),m.q].join("|");var g=pk[k]||(pk[k]={m:m,pagas:0,pend:[]});if(m.pd)g.pagas++;else g.pend.push(m)});
   var pl=Object.keys(pk).map(function(k){return pk[k]}).filter(function(g){return g.pend.length>0}),pt=0;
   pl.forEach(function(g){g.pend.sort(function(a,b){return mk(a)<mk(b)?-1:1})});
   pl.sort(function(a,b){return mk(a.pend[0])<mk(b.pend[0])?-1:1});
   if(pl.length){r+='<h3>Parcelas em aberto</h3><table class="pdfl"><thead><tr><th>Compra</th><th>Conta</th><th>Pagas</th><th>Faltam</th><th>Próxima</th><th>Valor da parcela</th><th>Falta pagar</th></tr></thead><tbody>'+pl.map(function(g){var f=g.pend.reduce(function(s,x){return s+x.v},0);pt+=f;return '<tr><td>'+ESC(g.m.n||g.m.k)+'</td><td>'+ESC(CN[g.m.c]||"")+'</td><td>'+g.pagas+' de '+(+g.m.q)+'</td><td>'+g.pend.length+'</td><td>'+ESC(mm(mk(g.pend[0])))+'</td><td>'+brl(g.pend[0].v)+'</td><td><b>'+brl(f)+'</b></td></tr>'}).join("")+'<tr><td colspan="6"><b>Total a pagar nas parcelas</b></td><td><b>'+brl(pt)+'</b></td></tr></tbody></table>'}
   var hj=hojeISO();
-  r+='<h3>Lançamentos</h3><table class="pdfl"><thead><tr><th>Mês</th><th>Vence</th><th>Conta</th><th>Tipo</th><th>Categoria</th><th>Descrição</th><th>Valor</th><th>Situação</th></tr></thead><tbody>'+sel.map(function(m){
+  r+='<h3>Lançamentos</h3><table class="pdfl"><thead><tr><th>Mês</th><th>Vence</th><th>Conta</th><th>Tipo</th><th>Categoria</th><th>Descrição</th><th>Valor</th><th>Banco</th><th>Situação</th></tr></thead><tbody>'+sel.map(function(m){
    var sit=m.pd?(m.t==="E"?"Recebida":"Paga")+" em "+dbr(m.pd):(m.d&&m.d<hj?"Atrasada":"Pendente");
-   return '<tr><td>'+ESC(mm(mk(m)))+'</td><td>'+ESC(m.d?dbr(m.d):"")+'</td><td>'+ESC(CN[m.c]||"")+'</td><td>'+ESC(TN[m.t]||"")+'</td><td>'+ESC(m.k)+'</td><td>'+ESC(m.n||"")+(m.q?' (parcela '+(+m.p)+'/'+(+m.q)+')':"")+(m.o?' · '+ESC(m.o):"")+'</td><td>'+(m.t==="S"?"-":"")+brl(m.v)+'</td><td>'+ESC(sit)+'</td></tr>'}).join("")+'</tbody></table>';
+   return '<tr><td>'+ESC(mm(mk(m)))+'</td><td>'+ESC(m.d?dbr(m.d):"")+'</td><td>'+ESC(CN[m.c]||"")+'</td><td>'+ESC(TN[m.t]||"")+'</td><td>'+ESC(m.k)+'</td><td>'+ESC(m.n||"")+(m.q?' (parcela '+(+m.p)+'/'+(+m.q)+')':"")+(m.o?' · '+ESC(m.o):"")+'</td><td>'+(m.t==="S"?"-":"")+brl(m.v)+'</td><td>'+ESC(m.b||"")+'</td><td>'+ESC(sit)+'</td></tr>'}).join("")+'</tbody></table>';
   r+='<p class="peq" style="margin-top:8px">Controle interno. Valores em reais. Entradas e saídas contam só quando pagas ou recebidas; o pendente aparece à parte.</p>';
   $("pdfMov").innerHTML=r;
   var fim=function(){document.body.classList.remove("imp-mov");window.removeEventListener("afterprint",fim)};
@@ -626,6 +638,54 @@ $("mvPdf").addEventListener("click",function(){
   setTimeout(function(){window.print()},150);
  }catch(e){mvAviso("Não consegui gerar o PDF: "+e.message)}
 });
+
+/* ===== bancos, saldo inicial e saldo de cada lugar ===== */
+var BK0={PJ:["Asaas","C6","Nubank","Dinheiro"],PF:["Mercado Pago","Nubank","Asaas","Inter","Sicoob","Dinheiro"]};
+function bkInit(){S.si=S.si||[];if(!S.bk)S.bk={PJ:BK0.PJ.slice(),PF:BK0.PF.slice()};S.bk.PJ=S.bk.PJ||[];S.bk.PF=S.bk.PF||[]}
+function bkOpts(el,c,atual,vazio){bkInit();var l=S.bk[c].slice();if(atual&&l.map(function(x){return x.toLowerCase()}).indexOf(String(atual).toLowerCase())<0)l.push(atual);el.innerHTML=(vazio?'<option value="">(não informar)</option>':"")+l.map(function(n){return '<option>'+ESC(n)+'</option>'}).join("");if(atual)el.value=atual}
+function mvBcarrega(atual){bkOpts($("mvB"),$("mvC").value,atual===undefined?$("mvB").value:atual,true)}
+function mvBancoCalc(cont){bkInit();var L={};
+ function get(c,b){var n=String(b||"").trim(),k=c+"|"+n.toLowerCase();return L[k]||(L[k]={c:c,b:n||"Sem banco informado",sem:!n,reg:false,si:null,E:0,S:0})}
+ ["PJ","PF"].forEach(function(c){if(cont!=="X"&&cont!==c)return;S.bk[c].forEach(function(n){get(c,n).reg=true})});
+ S.si.forEach(function(s){if(cont==="X"||s.c===cont)get(s.c,s.b).si=s});
+ S.mov.forEach(function(m){if(!m.pd||!(cont==="X"||m.c===cont))return;var g=get(m.c,m.b);if(g.si&&m.pd<g.si.d)return;if(m.t==="E")g.E+=m.v;else g.S+=m.v});
+ var r=Object.keys(L).map(function(k){var g=L[k];g.ini=g.si?g.si.v:0;g.sal=g.ini+g.E-g.S;return g});
+ r.sort(function(a,b){return a.c<b.c?-1:a.c>b.c?1:(a.sem-b.sem)||(a.b.toLowerCase()<b.b.toLowerCase()?-1:1)});return r}
+function mvBancoRender(){
+ var cont=$("mvConta").value,r=mvBancoCalc(cont),hj=hojeISO(),NMc={PJ:"Escritório",PF:"Pessoal"};
+ bkOpts($("siB"),$("siC").value,$("siB").value,false);
+ var h="",tot={};
+ r.forEach(function(g){var t=tot[g.c]||(tot[g.c]={i:0,E:0,S:0,s:0});t.i+=g.ini;t.E+=g.E;t.S+=g.S;t.s+=g.sal;
+  h+='<tr><td>'+ESC(g.b)+'</td><td>'+ESC(CN[g.c]||"")+'</td><td class="r">'+(g.si?brl(g.ini)+'<br><span class="mini">em '+ESC(dbr(g.si.d))+'</span>':"-")+'</td><td class="r">'+brl(g.E)+'</td><td class="r">'+brl(g.S)+'</td><td class="r"><b style="color:'+(g.sal<0?"#B42318":"#000")+'">'+brl(g.sal)+'</b></td><td>'+(g.si?'<button class="mini-btn perigo" type="button" data-sid="'+ESC(g.si.id)+'">Excluir saldo inicial</button> ':"")+(g.reg?'<button class="mini-btn perigo" type="button" data-bkdel="'+ESC(g.c+"|"+g.b)+'">Tirar do cadastro</button>':"")+'</td></tr>'});
+ Object.keys(tot).forEach(function(c){var t=tot[c];h+='<tr><td><b>Total '+NMc[c]+'</b></td><td></td><td class="r"><b>'+brl(t.i)+'</b></td><td class="r"><b>'+brl(t.E)+'</b></td><td class="r"><b>'+brl(t.S)+'</b></td><td class="r"><b>'+brl(t.s)+'</b></td><td></td></tr>'});
+ $("mvBanco").innerHTML=h||'<tr><td colspan="7" class="mini">Nenhum banco cadastrado.</td></tr>';
+ var at=[],ano=$("mvAno").value,mes=+$("mvMes").value;
+ r.forEach(function(g){if(!g.sem&&g.sal<0)at.push("Saldo negativo em "+ESC(g.b)+" ("+ESC(CN[g.c])+"): "+brl(g.sal)+".")});
+ if(r.some(function(g){return g.sem&&(g.E||g.S)}))at.push("Há lançamentos pagos sem banco informado. Edite-os para saber de onde saiu e onde entrou.");
+ var atr=S.mov.filter(function(m){return !m.pd&&m.d&&m.d<hj&&(cont==="X"||m.c===cont)});
+ if(atr.length)at.push(atr.length+" lançamento(s) atrasado(s), somando "+brl(atr.reduce(function(s,m){return s+m.v},0))+".");
+ var per=S.mov.filter(function(m){return mk(m).slice(0,4)===ano&&(mes===0||+mk(m).slice(5,7)===mes)&&(cont==="X"||m.c===cont)}),t=soma(per);
+ ["PJ","PF"].forEach(function(c){if(cont!=="X"&&c!==cont)return;if(t[c].S>t[c].E)at.push(NMc[c]+": no período escolhido, saiu "+brl(t[c].S-t[c].E)+" a mais do que entrou.")});
+ $("mvAtencao").innerHTML=at.length?'<b>Pontos de atenção</b><ul style="margin:4px 0 0 18px;padding:0">'+at.map(function(x){return '<li>'+x+'</li>'}).join("")+'</ul>':"Nenhum ponto de atenção neste filtro.";
+}
+$("siC").addEventListener("change",function(){bkOpts($("siB"),$("siC").value,"",false)});
+$("bkAdd").addEventListener("click",function(){bkInit();var c=$("bkC").value,n=$("bkN").value.trim();
+ if(!n){mvAviso("Digite o nome do banco.");return}
+ if(S.bk[c].some(function(x){return x.toLowerCase()===n.toLowerCase()})){mvAviso("Esse banco já está cadastrado nessa conta.");return}
+ S.bk[c].push(n);salvar();$("bkN").value="";mvBcarrega();mvRender();mvAviso("Banco cadastrado.",true)});
+$("siAdd").addEventListener("click",function(){bkInit();var c=$("siC").value,b=$("siB").value.trim(),d=$("siD").value,raw=$("siV").value.trim(),neg=/^-/.test(raw),v=cent(raw.replace(/^-/,""));
+ if(!b){mvAviso("Escolha o banco.");return}
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){mvAviso("Informe a data do saldo inicial.");return}
+ if(!raw||!/\d/.test(raw)){mvAviso("Informe o valor do saldo inicial.");return}
+ var ex=S.si.filter(function(s){return s.c===c&&s.b.toLowerCase()===b.toLowerCase()})[0];
+ if(ex){ex.b=b;ex.d=d;ex.v=neg?-v:v}else S.si.push({id:uid(),c:c,b:b,d:d,v:neg?-v:v});
+ salvar();$("siV").value="";mvRender();mvAviso("Saldo inicial salvo.",true)});
+$("mvBanco").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+ if(b.hasAttribute("data-sid")){var id=b.getAttribute("data-sid");armar(b,"Confirmar?",function(){S.si=S.si.filter(function(s){return s.id!==id});salvar();mvRender();mvAviso("Saldo inicial excluído.",true)});return}
+ if(b.hasAttribute("data-bkdel")){var pp=b.getAttribute("data-bkdel").split("|"),c=pp[0],n=pp.slice(1).join("|");
+  armar(b,"Confirmar?",function(){var usa=S.mov.some(function(m){return m.c===c&&String(m.b||"").toLowerCase()===n.toLowerCase()})||S.si.some(function(s){return s.c===c&&s.b.toLowerCase()===n.toLowerCase()});
+   if(usa){mvAviso("Esse banco já tem lançamento ou saldo inicial. Para tirar do cadastro, primeiro troque o banco desses lançamentos e exclua o saldo inicial.");return}
+   S.bk[c]=S.bk[c].filter(function(x){return x.toLowerCase()!==n.toLowerCase()});salvar();mvBcarrega();mvRender();mvAviso("Banco tirado do cadastro.",true)})}});
 carregar();tudo();
 </script>
 </body>
