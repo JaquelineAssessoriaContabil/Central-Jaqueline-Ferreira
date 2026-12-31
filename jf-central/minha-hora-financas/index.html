@@ -284,6 +284,8 @@ input[type=file]{width:100%;font:inherit;font-size:12px}
     <div class="rolar"><table class="tbl"><thead><tr><th>Compra</th><th>Conta</th><th>Última parcela</th><th class="r">Faltam</th><th class="r">Valor da parcela</th><th class="r">Falta pagar</th></tr></thead><tbody id="mvParc"></tbody></table></div>
   </div>
   <div class="card"><h2>Lançamentos do período</h2>
+    <div class="grid" style="max-width:900px;margin-bottom:6px"><div><label for="fSit">Situação</label><select id="fSit"><option value="">Todas</option><option value="P">Pendentes</option><option value="A">Atrasadas</option><option value="G">Pagas / recebidas</option></select></div><div><label for="fTipo">Tipo</label><select id="fTipo"><option value="">Entradas e saídas</option><option value="E">Só entradas</option><option value="S">Só saídas</option></select></div><div><label for="fCat">Categoria</label><select id="fCat"></select></div><div><label for="fBusca">Buscar</label><input type="text" id="fBusca" maxlength="40" autocomplete="off" placeholder="nome ou descrição"></div></div>
+    <div class="mini" id="fResumo" style="margin:4px 0 8px"></div>
     <div class="rolar"><table class="tbl"><thead><tr><th>Mês</th><th>Vence</th><th>Conta</th><th>Tipo</th><th>Categoria</th><th>Descrição</th><th class="r">Valor</th><th>Situação</th><th>Anexos</th><th></th></tr></thead><tbody id="mvLista"></tbody></table></div>
     <div class="row" style="margin-top:10px"><button class="btn" id="mvPdf" type="button">Gerar PDF</button><button class="btn sec2" id="mvCsv" type="button">Baixar planilha (CSV)</button><button class="btn sec2" id="mvBkp" type="button">Backup com anexos</button><label class="btn sec2" style="margin:0">Restaurar backup com anexos<input type="file" id="mvRest" accept="application/json,.json" hidden></label></div>
     <p class="mini">Atenção: os lançamentos e os anexos ficam só neste navegador, neste aparelho. O celular e o computador não se misturam. Se limpar os dados do navegador, perde. Baixe o backup com anexos uma vez por mês e guarde na pasta do escritório. Nada é enviado para a internet.</p>
@@ -485,7 +487,7 @@ function movIni(){
  $("mvAno").innerHTML=anos().map(function(y){return '<option>'+y+'</option>'}).join("");
  $("mvAno").value=ya&&anos().indexOf(+ya)>=0?ya:"2027";
  $("mvMes").innerHTML='<option value="0">Ano inteiro</option>'+MES.map(function(m,i){return '<option value="'+(i+1)+'">'+m+'</option>'}).join("");
- $("mvMes").value=ma||"0";
+ $("mvMes").value=ma||String($("mvAno").value===hojeISO().slice(0,4)?+hojeISO().slice(5,7):1);
  if(!$("mvM").value)$("mvM").value=hojeISO().slice(0,7);
  mvCats();mvBcarrega();fxAnoRender();fxAuto(false);mvRender();
  if(!mvIni){mvIni=true;try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}}
@@ -514,7 +516,21 @@ function mvRender(){mvBancoRender();
  for(var i=1;i<=12;i++){var s=soma(doAno.filter(function(m){return +mk(m).slice(5,7)===i}));h+='<tr><td>'+MES[i-1]+'</td>'+lin(s,false)+'</tr>'}
  h+='<tr><td><b>Total '+ESC(ano)+'</b></td>'+lin(tot,true)+'</tr></tbody>';
  $("mvAnual").innerHTML=h;
- var ord=sel.slice().sort(function(a,b){var x=mk(a)+(a.d||""),y=mk(b)+(b.d||"");return x<y?1:x>y?-1:(a.id<b.id?1:-1)});
+ var ord=sel.slice().sort(function(a,b){var x=mk(a)+(a.d||""),y=mk(b)+(b.d||"");return x<y?-1:x>y?1:(a.id<b.id?-1:1)});
+ var fcOld=$("fCat").value,cs={};ord.forEach(function(m){cs[m.k||""]=1});
+ $("fCat").innerHTML='<option value="">Todas</option>'+Object.keys(cs).filter(Boolean).sort().map(function(k){return '<option>'+ESC(k)+'</option>'}).join("");
+ $("fCat").value=cs[fcOld]?fcOld:"";
+ var fS=$("fSit").value,fT=$("fTipo").value,fC=$("fCat").value,fB=$("fBusca").value.trim().toLowerCase(),hj0=hojeISO(),nTot=ord.length;
+ ord=ord.filter(function(m){
+  if(fS==="P"&&m.pd)return false;
+  if(fS==="G"&&!m.pd)return false;
+  if(fS==="A"&&!(!m.pd&&m.d&&m.d<hj0))return false;
+  if(fT&&m.t!==fT)return false;
+  if(fC&&m.k!==fC)return false;
+  if(fB&&((m.n||"")+" "+(m.o||"")+" "+(m.k||"")).toLowerCase().indexOf(fB)<0)return false;
+  return true});
+ var fSoma=ord.reduce(function(s,m){return s+m.v},0);
+ $("fResumo").textContent="Mostrando "+ord.length+" de "+nTot+" lançamentos"+(ord.length?" · soma "+brl(fSoma):"")+".";
  var pk={};S.mov.forEach(function(m){if(!m.q||m.t!=="S"||!okc(m))return;var k=[m.c,m.k,String(m.n||"").toLowerCase(),m.q].join("|");var g=pk[k]||(pk[k]={m:m,pagas:0,pend:[]});if(m.pd)g.pagas++;else g.pend.push(m)});
  var pl=Object.keys(pk).map(function(k){return pk[k]}).filter(function(g){return g.pend.length>0}),pt=0;
  pl.forEach(function(g){g.pend.sort(function(a,b){return mk(a)<mk(b)?-1:1})});
@@ -555,7 +571,7 @@ function mvSalvar(){
 $("mvC").addEventListener("change",function(){mvCats();mvBcarrega("")});$("mvT").addEventListener("change",mvCats);
 $("mvSalvar").addEventListener("click",mvSalvar);$("mvHoje").addEventListener("click",function(){$("mvPd").value=hojeISO()});
 $("mvCancel").addEventListener("click",function(){mvLimpaForm();mvAviso("Alteração cancelada.",true)});
-document.querySelectorAll("#mvSeg button").forEach(function(b){b.addEventListener("click",function(){$("mvConta").value=b.getAttribute("data-v");$("mvConta").dispatchEvent(new Event("change"))})});$("mvAno").addEventListener("change",mvRender);$("mvConta").addEventListener("change",function(){if($("mvConta").value!=="X"&&!mvEd){$("mvC").value=$("mvConta").value;if(window.mvCats)mvCats();mvBcarrega("");var vc=$("mvConta").value;["siC","trC","bkC"].forEach(function(id){$(id).value=vc});bkOpts($("siB"),vc,"",false);bkOpts($("trDe"),vc,"",false);bkOpts($("trPara"),vc,"",false)}mvRender()});$("mvMes").addEventListener("change",mvRender);
+["fSit","fTipo","fCat"].forEach(function(i){$(i).addEventListener("change",mvRender)});$("fBusca").addEventListener("input",mvRender);document.querySelectorAll("#mvSeg button").forEach(function(b){b.addEventListener("click",function(){$("mvConta").value=b.getAttribute("data-v");$("mvConta").dispatchEvent(new Event("change"))})});$("mvAno").addEventListener("change",mvRender);$("mvConta").addEventListener("change",function(){if($("mvConta").value!=="X"&&!mvEd){$("mvC").value=$("mvConta").value;if(window.mvCats)mvCats();mvBcarrega("");var vc=$("mvConta").value;["siC","trC","bkC"].forEach(function(id){$(id).value=vc});bkOpts($("siB"),vc,"",false);bkOpts($("trDe"),vc,"",false);bkOpts($("trPara"),vc,"",false)}mvRender()});$("mvMes").addEventListener("change",mvRender);
 $("mvLista").addEventListener("click",function(e){
  var b=e.target.closest("button");if(!b)return;
  if(b.hasAttribute("data-ver")){var w=window.open("about:blank","_blank");dbGet(b.getAttribute("data-ver")).then(function(o){if(!o){if(w)w.close();mvAviso("Anexo não encontrado neste navegador.");return}var u=URL.createObjectURL(o.blob);if(w){w.location.href=u}else{var a=document.createElement("a");a.href=u;a.download=o.nome;document.body.appendChild(a);a.click();a.remove()}}).catch(function(){if(w)w.close();mvAviso("Não foi possível abrir o anexo.")});return}
