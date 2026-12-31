@@ -84,6 +84,7 @@ section.aba{display:none}
 body[data-tab="calculo"] #a-calculo,body[data-tab="proposta"] #a-proposta,body[data-tab="historico"] #a-historico,body[data-tab="parametros"] #a-parametros,body[data-tab="manual"] #a-manual{display:block}
 #impressao{display:none;padding:0 0 30px}
 #impressaoMov{display:none}
+#p-pj,#p-pf{overflow-x:auto}#p-pj table.tbl,#p-pf table.tbl{min-width:1000px}
 .doc table.pg{margin:0}.doc table.pg>thead>tr>td,.doc table.pg>tfoot>tr>td,.doc table.pg>tbody>tr>td{border:0}
 .pdfl td,.pdfl th{font-size:8pt;padding:3px 5px}
 body[data-tab="proposta"] #impressao{display:block}
@@ -156,7 +157,7 @@ input[type=file]{width:100%;font:inherit;font-size:12px}
 <section id="p-pj">
   <div class="card"><h2>Despesas fixas do escritório (PJ)</h2>
     <p class="mini">Coloque tudo o que o escritório paga. Anual vira parcela mensal (÷ 12). Linhas em branco contam zero.</p>
-    <table class="tbl"><thead><tr><th>Despesa</th><th style="width:150px">Valor (R$)</th><th style="width:110px">Periodicidade</th><th style="width:210px">Parcelas (atual de total)</th><th class="r" style="width:120px">Por mês</th><th style="width:44px"></th></tr></thead><tbody id="rowsPJ"></tbody></table>
+    <table class="tbl"><thead><tr><th>Despesa</th><th style="width:150px">Valor (R$)</th><th style="width:110px">Periodicidade</th><th style="width:210px">Parcelas (atual de total)</th><th style="width:80px">Vence dia</th><th style="width:150px">Banco</th><th class="r" style="width:120px">Por mês</th><th style="width:44px"></th></tr></thead><tbody id="rowsPJ"></tbody></table>
     <div class="row" style="margin-top:8px"><button class="btn sec2" id="addPJ" type="button">+ Adicionar despesa</button><span class="mini">Total por mês: <b id="totPJ">R$ 0,00</b></span></div>
   </div>
 </section>
@@ -164,7 +165,7 @@ input[type=file]{width:100%;font:inherit;font-size:12px}
 <section id="p-pf" hidden>
   <div class="card"><h2>Minhas despesas pessoais (PF)</h2>
     <p class="mini">Quanto você precisa receber, líquido, para viver. Anual vira parcela mensal (÷ 12). Linhas em branco contam zero.</p>
-    <table class="tbl"><thead><tr><th>Despesa</th><th style="width:150px">Valor (R$)</th><th style="width:110px">Periodicidade</th><th style="width:210px">Parcelas (atual de total)</th><th class="r" style="width:120px">Por mês</th><th style="width:44px"></th></tr></thead><tbody id="rowsPF"></tbody></table>
+    <table class="tbl"><thead><tr><th>Despesa</th><th style="width:150px">Valor (R$)</th><th style="width:110px">Periodicidade</th><th style="width:210px">Parcelas (atual de total)</th><th style="width:80px">Vence dia</th><th style="width:150px">Banco</th><th class="r" style="width:120px">Por mês</th><th style="width:44px"></th></tr></thead><tbody id="rowsPF"></tbody></table>
     <div class="row" style="margin-top:8px"><button class="btn sec2" id="addPF" type="button">+ Adicionar despesa</button><span class="mini">Total por mês: <b id="totPF">R$ 0,00</b></span></div>
   </div>
   <div class="card"><h2>Metas pessoais por mês</h2>
@@ -248,11 +249,10 @@ input[type=file]{width:100%;font:inherit;font-size:12px}
     <div class="row" style="margin-top:10px"><button class="btn" id="mvSalvar" type="button">Lançar</button><button class="btn sec2" id="mvCancel" type="button" hidden>Cancelar alteração</button></div>
     <div id="mvMsg" class="mini" role="status" style="margin-top:8px;min-height:18px"></div>
   </div>
-  <div class="card"><h2>Despesas fixas do ano (vêm da aba 1 e da aba 2)</h2>
-    <p class="mini">Vale para as despesas do escritório (PJ) e as pessoais (PF), cada uma na sua conta. Marque as que quer lançar e escolha como paga: <b>Mensal</b> (12 lançamentos), <b>Anual</b> (1 lançamento com o valor cheio) <b>Parcelado (novo)</b> (você informa o valor total e em quantas vezes; a ferramenta calcula cada parcela) ou <b>Já parcelado (em andamento)</b> (o valor da tabela é o de cada parcela; você informa a parcela atual e o total, e ela cria só as que faltam). Informe o dia do vencimento. Tudo entra como pendente. Se clicar de novo, não repete o que já foi criado.</p>
-    <div class="grid" style="max-width:480px"><div><label for="mvFxAno">Ano</label><select id="mvFxAno"></select></div><div><label for="mvFxConta">Mostrar</label><select id="mvFxConta"><option value="X">Os dois</option><option value="PJ">Escritório (PJ)</option><option value="PF">Pessoal (PF)</option></select></div></div>
-    <div class="rolar"><table class="tbl" style="margin-top:8px"><thead><tr><th></th><th>Despesa</th><th>Conta</th><th class="r">Valor</th><th>Como paga</th><th>Vezes</th><th>Cada parcela</th><th>Dia do vencimento</th><th>Mês (anual ou 1ª parcela a lançar)</th></tr></thead><tbody id="mvFx"></tbody></table></div>
-    <div class="row" style="margin-top:10px"><button class="btn" id="mvFxGo" type="button">Criar os lançamentos pendentes</button></div>
+  <div class="card"><h2>Lançamentos automáticos (vêm das abas 1 e 2)</h2>
+    <p class="mini">Tudo o que você cadastrou nas abas 1 e 2 (mensal, anual e parcelado) já aparece na lista abaixo como <b>pendente</b>, com vencimento e banco. É só marcar <b>Paga</b> quando pagar. Esta área atualiza sozinha ao abrir a aba: cria o que faltar e corrige o que ainda está pendente. Lançamento já pago nunca muda. Se você editar um lançamento aqui, ele não é mais mexido. Se excluir um, ele não volta.</p>
+    <div class="grid" style="max-width:240px"><div><label for="mvFxAno">Ano</label><select id="mvFxAno"></select></div></div>
+    <div class="row" style="margin-top:8px"><button class="btn sec2" id="mvFxGo" type="button">Atualizar agora</button></div>
     <div id="mvFxMsg" class="mini" role="status" style="margin-top:8px;min-height:18px"></div>
   </div>
   <div class="card"><h2>Resumo</h2>
@@ -265,11 +265,14 @@ input[type=file]{width:100%;font:inherit;font-size:12px}
     <p class="mini">Cadastre os bancos de cada conta (escritório e pessoal). Informe o saldo inicial de cada um (ex.: 01/01/2027) e a ferramenta mostra o saldo de agora: saldo inicial + o que entrou − o que saiu (só o que está marcado como pago). Saldo negativo: coloque - na frente do valor. O banco de cada lançamento você escolhe no formulário de cima.</p>
     <div class="grid" style="max-width:720px"><div><label for="bkC">Conta</label><select id="bkC"><option value="PJ">Escritório (PJ)</option><option value="PF">Pessoal (PF)</option></select></div><div><label for="bkN">Novo banco ou lugar</label><input type="text" id="bkN" maxlength="40" autocomplete="off" placeholder="Ex.: Sicoob"></div></div>
     <div class="row" style="margin:6px 0 14px"><button class="btn sec2" id="bkAdd" type="button">Cadastrar banco</button></div>
+    <div id="bkMsg" class="mini" role="status" style="min-height:18px;margin:-8px 0 10px"></div>
     <div class="grid"><div><label for="siC">Saldo inicial: conta</label><select id="siC"><option value="PJ">Escritório (PJ)</option><option value="PF">Pessoal (PF)</option></select></div><div><label for="siB">Banco</label><select id="siB"></select></div><div><label for="siD">Em</label><input type="date" id="siD" value="2027-01-01"></div><div><label for="siV">Valor (R$)</label><input type="text" id="siV" inputmode="decimal" placeholder="0,00" autocomplete="off"></div></div>
     <div class="row" style="margin:6px 0 14px"><button class="btn sec2" id="siAdd" type="button">Salvar saldo inicial</button></div>
+    <div id="siMsg" class="mini" role="status" style="min-height:18px;margin:-8px 0 10px"></div>
     <p class="mini" style="margin:4px 0 6px"><b>Guardar na reserva ou passar dinheiro de um banco para outro:</b> a transferência muda o saldo dos bancos, mas não conta como entrada nem saída no resumo. Cadastre um banco chamado Reserva (já vem pronto) e transfira para ele.</p>
     <div class="grid"><div><label for="trC">Conta</label><select id="trC"><option value="PJ">Escritório (PJ)</option><option value="PF">Pessoal (PF)</option></select></div><div><label for="trDe">De</label><select id="trDe"></select></div><div><label for="trPara">Para</label><select id="trPara"></select></div><div><label for="trD">Data</label><input type="date" id="trD"></div><div><label for="trV">Valor (R$)</label><input type="text" id="trV" inputmode="decimal" placeholder="0,00" autocomplete="off"></div></div>
     <div class="row" style="margin:6px 0 10px"><button class="btn sec2" id="trAdd" type="button">Registrar transferência</button></div>
+    <div id="trMsg" class="mini" role="status" style="min-height:18px;margin:-4px 0 10px"></div>
     <div class="rolar"><table class="tbl"><thead><tr><th>Data</th><th>Conta</th><th>De</th><th>Para</th><th class="r">Valor</th><th></th></tr></thead><tbody id="mvTransf"></tbody></table></div>
     <div class="rolar" style="margin-top:12px"><table class="tbl"><thead><tr><th>Banco</th><th>Conta</th><th class="r">Saldo inicial</th><th class="r">Entrou</th><th class="r">Saiu</th><th class="r">Transferido</th><th class="r">Saldo atual</th><th></th></tr></thead><tbody id="mvBanco"></tbody></table></div>
     <div id="mvAtencao" class="mini" style="margin-top:10px"></div>
@@ -288,12 +291,12 @@ input[type=file]{width:100%;font:inherit;font-size:12px}
 <section id="p-ajuda" hidden>
   <div class="card passos"><b>Passo a passo</b>
     <ol>
-      <li><b>Aba 1:</b> liste as despesas do escritório. Em despesas anuais, escolha "Anual".</li>
-      <li><b>Aba 2:</b> liste suas despesas pessoais, a reserva e a previdência. Digite o pró-labore bruto, o INSS e o IRRF conferidos na tabela vigente.</li>
+      <li><b>Aba 1:</b> liste as despesas do escritório com o valor, a periodicidade (Mensal ou Anual), o dia do vencimento e o banco. Se for parcelado, preencha a parcela atual, o total e o mês dessa parcela (em Mensal o valor é cada parcela; em Anual o valor é o total e a ferramenta divide). Em despesa anual sem parcelas, informe o mês do pagamento. Tudo isso vira lançamento pendente na aba 6 sozinho.</li>
+      <li><b>Aba 2:</b> liste suas despesas pessoais, a reserva e a previdência, do mesmo jeito da aba 1 (periodicidade, parcelas, dia do vencimento e banco). Digite o pró-labore bruto, o INSS e o IRRF conferidos na tabela vigente.</li>
       <li><b>Aba 3:</b> informe a alíquota efetiva do DAS do escritório, a reserva e o seu tempo. Veja as três horas: despesas, salário e completa.</li>
       <li><b>Aba 4:</b> coloque cada cliente com honorário e horas. A ferramenta mostra quem está abaixo do custo da sua hora.</li>
       <li><b>Aba 5:</b> no fim do mês, digite a receita recebida e separe o dinheiro em contas: imposto, despesas, reserva, retirada.</li>
-      <li><b>Aba 6:</b> a partir de 01/01/2027, lance cada entrada e cada saída, no escritório ou no pessoal, com o mês (ex.: 01/2027), o vencimento e o dia em que foi paga. Se ainda não pagou, deixe em branco e depois clique em "Paga". Anexe o comprovante. Para as despesas fixas, use o quadro "Despesas fixas do ano": ele cria os lançamentos a partir das abas 1 e 2. Se for parcelado, informe o valor da parcela, o mês e o vencimento da primeira e em quantas vezes: a ferramenta cria todas as parcelas, uma por mês, como pendentes. O resumo mostra o mês e o ano. Baixe o backup com anexos todo mês.</li>
+      <li><b>Aba 6:</b> a partir de 01/01/2027, lance cada entrada e cada saída, no escritório ou no pessoal, com o mês (ex.: 01/2027), o vencimento e o dia em que foi paga. Se ainda não pagou, deixe em branco e depois clique em "Paga". Anexe o comprovante. As despesas das abas 1 e 2 já aparecem aqui sozinhas, como pendentes: só marque "Paga". Use o formulário só para o que não está nas abas 1 e 2 (entradas, compras avulsas). O resumo mostra o mês e o ano. Baixe o backup com anexos todo mês.</li>
       <li>Ao mudar preços, volte à Calculadora de Honorários. Esta ferramenta não substitui o planejamento financeiro nem a análise tributária da contadora.</li>
     </ol>
   </div>
@@ -416,15 +419,21 @@ function render(){
   }else mh='<p class="mini">Digite a receita recebida no mês e preencha as abas 1 a 3.</p>';
   $("mesRes").innerHTML=mh;
 }
-function linhasPJ(){$("rowsPJ").innerHTML=S.pj.map(function(x,i){return '<tr><td><input type="text" data-k="pj" data-i="'+i+'" data-f="n" value="'+ESC(x.n)+'"></td><td><input type="text" inputmode="decimal" data-k="pj" data-i="'+i+'" data-f="v" value="'+ESC(x.v)+'" placeholder="0,00"></td><td><select data-k="pj" data-i="'+i+'" data-f="per"><option value="M"'+(x.per==="M"?" selected":"")+'>Mensal</option><option value="A"'+(x.per==="A"?" selected":"")+'>Anual</option></select></td><td><input type="text" inputmode="numeric" maxlength="3" style="width:62px" placeholder="atual" title="Número da parcela que vai pagar agora" data-k="pj" data-i="'+i+'" data-f="pa" value="'+ESC(x.pa||"")+'"> de <input type="text" inputmode="numeric" maxlength="3" style="width:62px" placeholder="total" data-k="pj" data-i="'+i+'" data-f="pt" value="'+ESC(x.pt||"")+'"><div style="margin-top:4px"><input type="month" style="width:150px" title="Mês da parcela atual (mês em que começa ou continua)" data-k="pj" data-i="'+i+'" data-f="pm" value="'+ESC(x.pm||"")+'"></div><div class="mini" data-pinf="pj|'+i+'"></div></td><td class="r" data-pjm="'+i+'"></td><td><button class="btn perigo" type="button" data-del="pj" data-i="'+i+'" aria-label="Remover despesa" style="padding:5px 9px">×</button></td></tr>'}).join("")}
-function linhasPF(){$("rowsPF").innerHTML=S.pf.map(function(x,i){return '<tr><td><input type="text" data-k="pf" data-i="'+i+'" data-f="n" value="'+ESC(x.n)+'"></td><td><input type="text" inputmode="decimal" data-k="pf" data-i="'+i+'" data-f="v" value="'+ESC(x.v)+'" placeholder="0,00"></td><td><select data-k="pf" data-i="'+i+'" data-f="per"><option value="M"'+(x.per!=="A"?" selected":"")+'>Mensal</option><option value="A"'+(x.per==="A"?" selected":"")+'>Anual</option></select></td><td><input type="text" inputmode="numeric" maxlength="3" style="width:62px" placeholder="atual" title="Número da parcela que vai pagar agora" data-k="pf" data-i="'+i+'" data-f="pa" value="'+ESC(x.pa||"")+'"> de <input type="text" inputmode="numeric" maxlength="3" style="width:62px" placeholder="total" data-k="pf" data-i="'+i+'" data-f="pt" value="'+ESC(x.pt||"")+'"><div style="margin-top:4px"><input type="month" style="width:150px" title="Mês da parcela atual (mês em que começa ou continua)" data-k="pf" data-i="'+i+'" data-f="pm" value="'+ESC(x.pm||"")+'"></div><div class="mini" data-pinf="pf|'+i+'"></div></td><td class="r" data-pfm="'+i+'"></td><td><button class="btn perigo" type="button" data-del="pf" data-i="'+i+'" aria-label="Remover despesa" style="padding:5px 9px">×</button></td></tr>'}).join("")}
+function linhasPJ(){$("rowsPJ").innerHTML=S.pj.map(function(x,i){return '<tr><td><input type="text" data-k="pj" data-i="'+i+'" data-f="n" value="'+ESC(x.n)+'"></td><td><input type="text" inputmode="decimal" data-k="pj" data-i="'+i+'" data-f="v" value="'+ESC(x.v)+'" placeholder="0,00"></td><td><select data-k="pj" data-i="'+i+'" data-f="per"><option value="M"'+(x.per==="M"?" selected":"")+'>Mensal</option><option value="A"'+(x.per==="A"?" selected":"")+'>Anual</option></select></td><td><input type="text" inputmode="numeric" maxlength="3" style="width:62px" placeholder="atual" title="Número da parcela que vai pagar agora" data-k="pj" data-i="'+i+'" data-f="pa" value="'+ESC(x.pa||"")+'"> de <input type="text" inputmode="numeric" maxlength="3" style="width:62px" placeholder="total" data-k="pj" data-i="'+i+'" data-f="pt" value="'+ESC(x.pt||"")+'"><div style="margin-top:4px"><input type="month" style="width:150px" title="Mês da parcela atual (mês em que começa ou continua)" data-k="pj" data-i="'+i+'" data-f="pm" value="'+ESC(x.pm||"")+'"></div><div class="mini" data-pinf="pj|'+i+'"></div></td><td><input type="text" inputmode="numeric" maxlength="2" style="width:64px" placeholder="dia" title="Dia do vencimento" data-k="pj" data-i="'+i+'" data-f="dia" value="'+ESC(x.dia||"")+'"></td><td><select data-k="pj" data-i="'+i+'" data-f="bk">'+bkHtml("PJ",x.bk)+'</select></td><td class="r" data-pjm="'+i+'"></td><td><button class="btn perigo" type="button" data-del="pj" data-i="'+i+'" aria-label="Remover despesa" style="padding:5px 9px">×</button></td></tr>'}).join("")}
+function linhasPF(){$("rowsPF").innerHTML=S.pf.map(function(x,i){return '<tr><td><input type="text" data-k="pf" data-i="'+i+'" data-f="n" value="'+ESC(x.n)+'"></td><td><input type="text" inputmode="decimal" data-k="pf" data-i="'+i+'" data-f="v" value="'+ESC(x.v)+'" placeholder="0,00"></td><td><select data-k="pf" data-i="'+i+'" data-f="per"><option value="M"'+(x.per!=="A"?" selected":"")+'>Mensal</option><option value="A"'+(x.per==="A"?" selected":"")+'>Anual</option></select></td><td><input type="text" inputmode="numeric" maxlength="3" style="width:62px" placeholder="atual" title="Número da parcela que vai pagar agora" data-k="pf" data-i="'+i+'" data-f="pa" value="'+ESC(x.pa||"")+'"> de <input type="text" inputmode="numeric" maxlength="3" style="width:62px" placeholder="total" data-k="pf" data-i="'+i+'" data-f="pt" value="'+ESC(x.pt||"")+'"><div style="margin-top:4px"><input type="month" style="width:150px" title="Mês da parcela atual (mês em que começa ou continua)" data-k="pf" data-i="'+i+'" data-f="pm" value="'+ESC(x.pm||"")+'"></div><div class="mini" data-pinf="pf|'+i+'"></div></td><td><input type="text" inputmode="numeric" maxlength="2" style="width:64px" placeholder="dia" title="Dia do vencimento" data-k="pf" data-i="'+i+'" data-f="dia" value="'+ESC(x.dia||"")+'"></td><td><select data-k="pf" data-i="'+i+'" data-f="bk">'+bkHtml("PF",x.bk)+'</select></td><td class="r" data-pfm="'+i+'"></td><td><button class="btn perigo" type="button" data-del="pf" data-i="'+i+'" aria-label="Remover despesa" style="padding:5px 9px">×</button></td></tr>'}).join("")}
 function linhasCli(){$("rowsCli").innerHTML=S.cli.map(function(x,i){return '<tr><td><input type="text" data-k="cli" data-i="'+i+'" data-f="n" value="'+ESC(x.n)+'" placeholder="Nome do cliente"></td><td><input type="text" inputmode="decimal" data-k="cli" data-i="'+i+'" data-f="v" value="'+ESC(x.v)+'" placeholder="0,00"></td><td><input type="text" inputmode="decimal" data-k="cli" data-i="'+i+'" data-f="h" value="'+ESC(x.h)+'" placeholder="0"></td><td class="r" data-cv="'+i+'"></td><td></td><td><button class="btn perigo" type="button" data-del="cli" data-i="'+i+'" aria-label="Remover cliente" style="padding:5px 9px">×</button></td></tr>'}).join("")}
 function params(){[].slice.call(document.querySelectorAll("[data-p]")).forEach(function(e){var k=e.getAttribute("data-p");if(e.type==="checkbox")e.checked=!!S.p[k];else e.value=S.p[k]==null?"":S.p[k]})}
 function parOk(x){var a=parseInt(x.pa,10),t=parseInt(x.pt,10);return a>=1&&t>=2&&a<=t&&t<=120?{a:a,t:t,pm:/^\d{4}-(0[1-9]|1[0-2])$/.test(x.pm||"")?x.pm:""}:null}
-function pinfos(){[["pj",S.pj],["pf",S.pf]].forEach(function(z){z[1].forEach(function(x,i){var el=document.querySelector('[data-pinf="'+z[0]+'|'+i+'"]');if(!el)return;var pr=parOk(x);
- if(!x.pa&&!x.pt){el.textContent="";return}
+function bkHtml(c,atual){bkInit();var l=S.bk[c].slice();atual=String(atual||"");if(atual&&l.map(function(n){return n.toLowerCase()}).indexOf(atual.toLowerCase())<0)l.push(atual);return '<option value="">(não informar)</option>'+l.map(function(n){return '<option'+(n.toLowerCase()===atual.toLowerCase()?" selected":"")+'>'+ESC(n)+'</option>'}).join("")}
+function pinfos(){[["pj",S.pj],["pf",S.pf]].forEach(function(z){z[1].forEach(function(x,i){var el=document.querySelector('[data-pinf="'+z[0]+'|'+i+'"]');if(!el)return;var pr=parOk(x),cp=cent(x.v),pmv=/^\d{4}-(0[1-9]|1[0-2])$/.test(x.pm||"")?x.pm:"";
+ el.style.color="";
+ if(!x.pa&&!x.pt){if(x.per==="A"&&cp>0){el.textContent=pmv?"Lança em "+MES[+pmv.slice(5,7)-1]+".":"Informe o mês do pagamento (campo acima)."}else el.textContent="";return}
  if(!pr){el.textContent="Informe a parcela atual e o total (ex.: 3 de 10).";el.style.color="#B42318";return}
- el.style.color="";el.textContent="Faltam "+(pr.t-pr.a+1)+" parcelas"+(cent(x.v)>0?" ("+brl((pr.t-pr.a+1)*cent(x.v))+")":"")+"."+(pr.pm?" A parcela "+pr.a+" é em "+mm(pr.pm)+"; a última, em "+mm(addM(pr.pm,pr.t-pr.a))+".":" Informe o mês da parcela atual.")})})}
+ var qtd=pr.t-pr.a+1,txt;
+ if(x.per==="A"){var q=fxPar(cp,pr.t);txt="Cada parcela: "+(q.u===q.b?brl(q.b):brl(q.b)+" (a última "+brl(q.u)+")")+" ("+brl(cp)+" ÷ "+pr.t+"). Faltam "+qtd+"."}
+ else txt="Faltam "+qtd+" parcelas"+(cp>0?" ("+brl(qtd*cp)+")":"")+".";
+ txt+=pmv?" A parcela "+pr.a+" é em "+mm(pmv)+"; a última, em "+mm(addM(pmv,pr.t-pr.a))+".":" Informe o mês da parcela atual.";
+ el.textContent=txt})})}
 function tudo(){linhasPJ();linhasPF();linhasCli();params();pinfos();render();if(window.movIni)movIni()}
 document.addEventListener("input",function(e){var t=e.target;
   if(t.hasAttribute("data-k")){var k=t.getAttribute("data-k"),i=+t.getAttribute("data-i"),f=t.getAttribute("data-f");if(S[k]&&S[k][i])S[k][i][f]=t.value}
@@ -438,7 +447,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-del]
 $("addPJ").addEventListener("click",function(){S.pj.push({n:"",v:"",per:"M"});salvar();linhasPJ();render()});
 $("addPF").addEventListener("click",function(){S.pf.push({n:"",v:"",per:"M"});salvar();linhasPF();render()});
 $("addCli").addEventListener("click",function(){S.cli.push({n:"",v:"",h:""});salvar();linhasCli();render()});
-$("tabs").addEventListener("click",function(e){var b=e.target.closest("button[data-t]");if(!b)return;var t=b.getAttribute("data-t");[].slice.call($("tabs").children).forEach(function(x){x.classList.toggle("on",x===b)});["pj","pf","hora","cli","mes","mov","ajuda"].forEach(function(s){$("p-"+s).hidden=s!==t});if(t==="mov"&&window.movIni)movIni()});
+$("tabs").addEventListener("click",function(e){var b=e.target.closest("button[data-t]");if(!b)return;var t=b.getAttribute("data-t");[].slice.call($("tabs").children).forEach(function(x){x.classList.toggle("on",x===b)});["pj","pf","hora","cli","mes","mov","ajuda"].forEach(function(s){$("p-"+s).hidden=s!==t});if(t==="pj"){linhasPJ();pinfos();render()}if(t==="pf"){linhasPF();pinfos();render()}if(t==="mov"&&window.movIni)movIni()});
 function msg(m){$("msg").textContent=m;clearTimeout(msg._t);msg._t=setTimeout(function(){$("msg").textContent=""},3500)}
 $("btnExp").addEventListener("click",function(){try{var b=new Blob([JSON.stringify(S)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="minha-hora-backup.json";document.body.appendChild(a);a.click();a.remove();msg("Backup baixado.")}catch(x){msg("Não foi possível baixar.")}});
 $("fileImp").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){try{var o=JSON.parse(rd.result);if(!o||!o.pj||!o.pf||!o.p)throw 0;S=o;S.cli=S.cli||[];S.mov=S.mov||[];salvar();tudo();msg("Backup restaurado.")}catch(x){msg("Arquivo inválido. Nada foi alterado.")}};rd.readAsText(f);e.target.value=""});
@@ -476,7 +485,7 @@ function movIni(){
  $("mvMes").innerHTML='<option value="0">Ano inteiro</option>'+MES.map(function(m,i){return '<option value="'+(i+1)+'">'+m+'</option>'}).join("");
  $("mvMes").value=ma||"0";
  if(!$("mvM").value)$("mvM").value=hojeISO().slice(0,7);
- mvCats();mvBcarrega();mvRender();fxRender();
+ mvCats();mvBcarrega();fxAnoRender();fxAuto(false);mvRender();
  if(!mvIni){mvIni=true;try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}}
 }
 function soma(lista){var r={PJ:{E:0,S:0},PF:{E:0,S:0},pend:{E:0,S:0}};lista.forEach(function(m){if(!r[m.c]||r[m.c][m.t]==null)return;if(m.pd)r[m.c][m.t]+=m.v;else r.pend[m.t]+=m.v});return r}
@@ -531,7 +540,7 @@ function mvSalvar(){
  var cnt=1;
  gravar.then(function(){
   var ref=novos.map(function(a){return {id:a.id,nome:a.nome,tipo:a.tipo}});
-  if(mvEd){var m=S.mov.filter(function(x){return x.id===mvEd})[0];if(m){m.cm=cm;m.d=d;m.pd=pd;m.c=c;m.t=t;m.k=k;m.v=v;m.n=$("mvN").value.trim();m.o=$("mvO").value.trim();m.b=$("mvB").value;m.a=(m.a||[]).concat(ref);if(pq){m.p=pa;m.q=pq}else{delete m.p;delete m.q}}}
+  if(mvEd){var m=S.mov.filter(function(x){return x.id===mvEd})[0];if(m){m.cm=cm;m.d=d;m.pd=pd;m.c=c;m.t=t;m.k=k;m.v=v;m.n=$("mvN").value.trim();m.o=$("mvO").value.trim();m.b=$("mvB").value;if(m.g)m.man=true;m.a=(m.a||[]).concat(ref);if(pq){m.p=pa;m.q=pq}else{delete m.p;delete m.q}}}
   else{cnt=pq?pq-pa+1:1;for(var j=0;j<cnt;j++){var e={id:uid(),cm:addM(cm,j),d:d?addD(d,j):"",pd:j===0?pd:"",c:c,t:t,k:k,v:v,n:$("mvN").value.trim(),o:$("mvO").value.trim(),b:$("mvB").value,a:j===0?ref:[]};if(pq){e.p=pa+j;e.q=pq}S.mov.push(e)}}
   salvar();var edit=!!mvEd;mvLimpaForm();movIni();mvAviso(edit?"Alteração salva.":cnt>1?"Criadas "+cnt+" parcelas de "+brl(v)+", de "+mm(cm)+" até "+mm(addM(cm,cnt-1))+". Todas pendentes, menos a que você marcou como paga.":"Lançamento salvo.",true);
  }).catch(function(){mvAviso("Não foi possível guardar o anexo neste navegador. O lançamento não foi salvo.")});
@@ -544,7 +553,7 @@ $("mvLista").addEventListener("click",function(e){
  var b=e.target.closest("button");if(!b)return;
  if(b.hasAttribute("data-ver")){var w=window.open("about:blank","_blank");dbGet(b.getAttribute("data-ver")).then(function(o){if(!o){if(w)w.close();mvAviso("Anexo não encontrado neste navegador.");return}var u=URL.createObjectURL(o.blob);if(w){w.location.href=u}else{var a=document.createElement("a");a.href=u;a.download=o.nome;document.body.appendChild(a);a.click();a.remove()}}).catch(function(){if(w)w.close();mvAviso("Não foi possível abrir o anexo.")});return}
  if(b.hasAttribute("data-rma")){var mid=b.getAttribute("data-rma"),aid=b.getAttribute("data-aid");armar(b,"Confirmar?",function(){var m=S.mov.filter(function(x){return x.id===mid})[0];if(m){m.a=(m.a||[]).filter(function(a){return a.id!==aid});salvar()}dbDel(aid).then(function(){mvRender();mvAviso("Anexo removido.",true)})});return}
- if(b.hasAttribute("data-dl")){var id=b.getAttribute("data-dl");armar(b,"Confirmar exclusão?",function(){var m=S.mov.filter(function(x){return x.id===id})[0];S.mov=S.mov.filter(function(x){return x.id!==id});salvar();Promise.all(((m&&m.a)||[]).map(function(a){return dbDel(a.id)})).then(function(){mvRender();mvAviso("Lançamento excluído.",true)})});return}
+ if(b.hasAttribute("data-dl")){var id=b.getAttribute("data-dl");armar(b,"Confirmar exclusão?",function(){var m=S.mov.filter(function(x){return x.id===id})[0];if(m&&m.g){S.fxDel=S.fxDel||[];S.fxDel.push(m.g)}S.mov=S.mov.filter(function(x){return x.id!==id});salvar();Promise.all(((m&&m.a)||[]).map(function(a){return dbDel(a.id)})).then(function(){mvRender();mvAviso("Lançamento excluído.",true)})});return}
  if(b.hasAttribute("data-pg")){var mp=S.mov.filter(function(x){return x.id===b.getAttribute("data-pg")})[0],inp=b.parentNode.querySelector("[data-pgd]"),dv=inp?inp.value:"";if(!mp)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(dv)){mvAviso("Informe o dia do pagamento.");return}mp.pd=dv;salvar();mvRender();mvAviso("Marcada com a data "+dbr(dv)+".",true);return}
  if(b.hasAttribute("data-desf")){var md=S.mov.filter(function(x){return x.id===b.getAttribute("data-desf")})[0];if(md){md.pd="";salvar();mvRender();mvAviso("Voltou para pendente.",true)}return}
  if(b.hasAttribute("data-ed")){var m2=S.mov.filter(function(x){return x.id===b.getAttribute("data-ed")})[0];if(!m2)return;mvEd=m2.id;$("mvM").value=mk(m2);$("mvD").value=m2.d||"";$("mvPd").value=m2.pd||"";$("mvC").value=m2.c;$("mvT").value=m2.t;mvCats();$("mvK").value=m2.k;$("mvV").value=(m2.v/100).toFixed(2).replace(".",",");$("mvN").value=m2.n||"";$("mvO").value=m2.o||"";mvBcarrega(m2.b||"");$("mvP1").value=m2.q?m2.p:"";$("mvP2").value=m2.q?m2.q:"";$("mvSalvar").textContent="Salvar alteração";$("mvCancel").hidden=false;$("mvTitulo").textContent="Alterar lançamento (os anexos já existentes ficam; você pode juntar mais)";$("p-mov").scrollIntoView({behavior:"smooth"});return}
@@ -571,53 +580,42 @@ $("mvRest").addEventListener("change",function(e){var f=e.target.files[0];if(!f)
   gr.then(function(){S=o.S;S.cli=S.cli||[];S.mov=S.mov||[];salvar();tudo();mvAviso("Backup restaurado.",true)}).catch(function(){mvAviso("Não foi possível guardar os anexos. Nada foi alterado.")})
  }catch(x){mvAviso("Arquivo inválido. Nada foi alterado.")}};rd.readAsText(f);e.target.value=""});
 
-/* ===== despesas fixas -> lançamentos pendentes ===== */
-function fxItens(){var r=[];
- S.pj.forEach(function(x){var v=cent(x.v),n=String(x.n||"").trim();if(v>0&&n)r.push({c:"PJ",n:n,v:v,per:x.per==="A"?"A":"M",par:x.per==="A"?null:parOk(x),key:"PJ|"+n})});
- S.pf.forEach(function(x){var v=cent(x.v),n=String(x.n||"").trim();if(v>0&&n)r.push({c:"PF",n:n,v:v,per:x.per==="A"?"A":"M",par:x.per==="A"?null:parOk(x),key:"PF|"+n})});
- var fc=$("mvFxConta")?$("mvFxConta").value:"X";return fc==="X"?r:r.filter(function(x){return x.c===fc})}
+/* ===== lançamentos automáticos a partir das abas 1 e 2 ===== */
 function fxCat(c,nome){var n=nome.toLowerCase(),R=c==="PJ"?[
  [/dom[ií]nio|sistema cont/,"Sistema contábil (Domínio)"],[/certificado/,"Certificado digital"],[/internet|telefone/,"Internet e telefone"],[/crc|anuidade/,"Anuidade do CRC"],
  [/claude|chatgpt|assinatura|working ?space|ferramenta/,"Ferramentas e assinaturas"],[/combust/,"Combustível"],[/material|materiais/,"Material de escritório"],[/alvar|taxa/,"Alvará e taxas"],
  [/curso|capacita/,"Cursos e capacitação"],[/marketing|site/,"Marketing e site"],[/aluguel|coworking|energia/,"Aluguel, coworking ou energia"],[/tarifa|banc/,"Tarifas bancárias"],[/das\b|imposto/,"Impostos do escritório (DAS)"],[/terceiro|parceir/,"Serviços de terceiros ou parceiros"]
  ]:[[/moradia|aluguel|condom|luz|água|agua|energia/,"Moradia"],[/aliment|mercado/,"Alimentação"],[/saúde|saude|plano|m[eé]dic|farm/,"Saúde"],[/transporte|combust|carro/,"Transporte"],[/educa|escola|faculdade|curso/,"Educação"],[/lazer/,"Lazer"],[/parcela|d[ií]vid|cart[aã]o/,"Parcelas e dívidas"],[/reserva|invest|previd/,"Reserva ou investimento"],[/imposto|ipva|iptu|ir\b/,"Impostos pessoais"]];
  for(var i=0;i<R.length;i++)if(R[i][0].test(n))return R[i][1];return "Outras despesas"}
-function fxC(x){var c=(S.fx||{})[x.key]||{};return {on:c.on,dia:c.dia,mes:c.mes,mod:c.mod||(x.par?"E":x.per),p:c.p||(x.par?String(x.par.a):""),n:c.n||(x.par?String(x.par.t):"")}}
-function fxMod(it,cf){return cf.mod||it.per}
-function fxN(cf){var n=parseInt(cf.n,10);return n>=2&&n<=60?n:0}
 function fxPar(v,n){var b=Math.floor(v/n);return {b:b,u:v-b*(n-1)}}
-function fxInfo(it,cf){var m=fxMod(it,cf);if(m==="M")return "12 x "+brl(it.v);if(m==="A")return "1 x "+brl(it.v);var n=fxN(cf);if(m==="E"){var pp=parseInt(cf.p,10);if(!n||!(pp>=1&&pp<=n))return "informe a parcela atual e o total";return (n-pp+1)+" parcelas de "+brl(it.v)+" (da "+pp+" à "+n+")"}if(!n)return "informe as vezes";var q=fxPar(it.v,n);return q.u===q.b?n+" x "+brl(q.b):(n-1)+" x "+brl(q.b)+" + última "+brl(q.u)}
-function fxRender(){
- var ya=$("mvFxAno").value;$("mvFxAno").innerHTML=anos().map(function(y){return '<option>'+y+'</option>'}).join("");$("mvFxAno").value=ya&&anos().indexOf(+ya)>=0?ya:"2027";
- S.fx=S.fx||{};var it=fxItens(),fcv=$("mvFxConta").value;$("mvFxGo").textContent="Criar os lançamentos pendentes"+(fcv==="PJ"?" (só do escritório)":fcv==="PF"?" (só pessoais)":" (os dois)");
- $("mvFx").innerHTML=it.length?it.map(function(x){var cf=fxC(x),on=cf.on!==false,k=ESC(x.key),m=fxMod(x,cf);
-  var sel='<select data-fxk="'+k+'" data-fxf="mod"><option value="M"'+(m==="M"?" selected":"")+'>Mensal</option><option value="A"'+(m==="A"?" selected":"")+'>Anual</option><option value="P"'+(m==="P"?" selected":"")+'>Parcelado (novo)</option><option value="E"'+(m==="E"?" selected":"")+'>Já parcelado (em andamento)</option></select>';
-  var vz=m==="E"?'<input type="text" inputmode="numeric" maxlength="2" style="width:64px" placeholder="parcela atual" title="Número da próxima parcela a pagar" data-fxk="'+k+'" data-fxf="p" value="'+ESC(cf.p||"")+'"> de <input type="text" inputmode="numeric" maxlength="2" style="width:64px" placeholder="total" data-fxk="'+k+'" data-fxf="n" value="'+ESC(cf.n||"")+'">':m==="P"?'<input type="text" inputmode="numeric" maxlength="2" style="width:64px" placeholder="vezes" data-fxk="'+k+'" data-fxf="n" value="'+ESC(cf.n||"")+'">':(m==="A"?"1 vez":"12 meses");
-  var ms=m==="M"?"-":(m==="E"&&x.par&&x.par.pm)?ESC(mm(x.par.pm))+'<br><span class="mini">vem da aba 1/2</span>':'<select data-fxk="'+k+'" data-fxf="mes">'+MES.map(function(mn,i){return '<option value="'+(i+1)+'"'+((+cf.mes||1)===i+1?" selected":"")+'>'+mn+'</option>'}).join("")+'</select>';
-  return '<tr><td><input type="checkbox" data-fxk="'+k+'" data-fxf="on"'+(on?" checked":"")+'></td><td>'+ESC(x.n)+'</td><td>'+ESC(CN[x.c])+'</td><td class="r">'+brl(x.v)+'</td><td>'+sel+'</td><td>'+vz+'</td><td data-fxc="'+k+'">'+ESC(fxInfo(x,cf))+'</td><td><input type="text" inputmode="numeric" maxlength="2" style="width:64px" placeholder="dia" data-fxk="'+k+'" data-fxf="dia" value="'+ESC(cf.dia||"")+'"></td><td>'+ms+'</td></tr>'}).join(""):'<tr><td colspan="9" class="mini">Preencha as despesas nas abas 1 e 2 para elas aparecerem aqui.</td></tr>';
-}
-function fxSet(e){var t=e.target;if(!t.hasAttribute||!t.hasAttribute("data-fxk"))return;S.fx=S.fx||{};var k=t.getAttribute("data-fxk"),f=t.getAttribute("data-fxf");S.fx[k]=S.fx[k]||{};S.fx[k][f]=f==="on"?t.checked:t.value;salvar();
- if(f==="mod"&&e.type==="change")fxRender();
- else if(f==="n"||f==="p"){fxItens().forEach(function(x){if(x.key===k){var cells=$("mvFx").querySelectorAll("[data-fxc]");for(var i=0;i<cells.length;i++)if(cells[i].getAttribute("data-fxc")===k)cells[i].textContent=fxInfo(x,fxC(x))}})}}
-$("mvFxConta").addEventListener("change",fxRender);$("mvFx").addEventListener("input",fxSet);$("mvFx").addEventListener("change",fxSet);
-$("mvFxGo").addEventListener("click",function(){
- var ano=+$("mvFxAno").value,novos=0,pulados=0,faltam=[],fx=S.fx||{};
- fxItens().forEach(function(it){var cf=fxC(it);if(cf.on===false)return;
-  var m=fxMod(it,cf),dia=parseInt(cf.dia,10),mes=+cf.mes||1,lista=[];
-  if(m==="M"){for(var i=1;i<=12;i++)lista.push({cm:ano+"-"+("0"+i).slice(-2),v:it.v})}
-  else if(m==="A"){lista.push({cm:ano+"-"+("0"+mes).slice(-2),v:it.v})}
-  else if(m==="E"){var n=fxN(cf),pp=parseInt(cf.p,10);if(!n||!(pp>=1&&pp<=n)){faltam.push(it.n);return}var st=(it.par&&it.par.pm)?it.par.pm:ano+"-"+("0"+mes).slice(-2);for(var j=0;j<=n-pp;j++){var cm0=addM(st,j);if(cm0<ano+"-01")continue;lista.push({cm:cm0,v:it.v,p:pp+j,q:n})}}
-  else{var n=fxN(cf);if(!n){faltam.push(it.n);return}var q=fxPar(it.v,n);for(var j=0;j<n;j++)lista.push({cm:addM(ano+"-"+("0"+mes).slice(-2),j),v:j===n-1?q.u:q.b,p:j+1,q:n})}
-  lista.forEach(function(x){var g="fx|"+it.key+"|"+x.cm;
-   if(S.mov.some(function(y){return y.g===g})){pulados++;return}
-   var d="";if(dia>=1&&dia<=31){var ys=+x.cm.slice(0,4),ms=+x.cm.slice(5,7);d=x.cm+"-"+("0"+Math.min(dia,new Date(ys,ms,0).getDate())).slice(-2)}
-   var e={id:uid(),cm:x.cm,d:d,pd:"",c:it.c,t:"S",k:fxCat(it.c,it.n),v:x.v,n:it.n,o:"Despesa fixa",a:[],g:g};if(x.q){e.p=x.p;e.q=x.q}
-   S.mov.push(e);novos++})});
- salvar();movIni();
- var el=$("mvFxMsg"),ok=novos>0&&!faltam.length;el.style.color=ok?"#0b7a55":"#B42318";
- el.textContent=(novos?("Criados "+novos+" lançamentos pendentes"+(pulados?" ("+pulados+" já existiam e foram pulados)":"")+". Veja na lista abaixo e clique em Paga quando pagar. "):(pulados&&!faltam.length?"Nada novo: esses lançamentos já foram criados. ":(faltam.length?"":"Nenhuma despesa marcada para criar. ")))+(faltam.length?"Faltou informar as parcelas: "+faltam.join(", ")+".":"");
- clearTimeout(el._t);el._t=setTimeout(function(){el.textContent=""},9000)});
-
+function pad2(n){return ("0"+n).slice(-2)}
+function fxExpected(ano){var out=[];
+ [["PJ",S.pj],["PF",S.pf]].forEach(function(z){var c=z[0];z[1].forEach(function(x){
+  var v=cent(x.v),n=String(x.n||"").trim();if(!(v>0&&n))return;
+  var per=x.per==="A"?"A":"M",pr=parOk(x),pmv=/^\d{4}-(0[1-9]|1[0-2])$/.test(x.pm||"")?x.pm:"",dia=parseInt(x.dia,10),bk=String(x.bk||""),list=[];
+  if(pr){var q=pr.t,base=per==="A"?fxPar(v,q):null,st=pmv||(ano+"-01");
+   for(var j=0;j<=q-pr.a;j++){var cm=addM(st,j);if(cm<ano+"-01")continue;list.push({cm:cm,v:per==="A"?(pr.a+j===q?base.u:base.b):v,p:pr.a+j,q:q})}}
+  else if(per==="A"){list.push({cm:ano+"-"+(pmv?pmv.slice(5,7):"01"),v:v})}
+  else for(var i=1;i<=12;i++)list.push({cm:ano+"-"+pad2(i),v:v});
+  list.forEach(function(e){var d="";if(dia>=1&&dia<=31){var ys=+e.cm.slice(0,4),ms=+e.cm.slice(5,7);d=e.cm+"-"+pad2(Math.min(dia,new Date(ys,ms,0).getDate()))}
+   out.push({g:"fx|"+c+"|"+n+"|"+e.cm,key:c+"|"+n,c:c,n:n,k:fxCat(c,n),v:e.v,cm:e.cm,d:d,b:bk,p:e.p,q:e.q})})})});
+ return out}
+function fxSync(ano){S.fxDel=S.fxDel||[];var exp=fxExpected(ano),seen={},keys={},nv=0,up=0,rm=0,gi={};
+ exp.forEach(function(e){seen[e.g]=1;keys[e.key]=1});
+ S.mov.forEach(function(m){if(m.g)gi[m.g]=m});
+ exp.forEach(function(e){var m=gi[e.g];
+  if(!m){if(S.fxDel.indexOf(e.g)>=0)return;var o={id:uid(),cm:e.cm,d:e.d,pd:"",c:e.c,t:"S",k:e.k,v:e.v,n:e.n,o:"Despesa fixa",b:e.b,a:[],g:e.g};if(e.q){o.p=e.p;o.q=e.q}S.mov.push(o);nv++;return}
+  if(m.pd||m.man)return;
+  if(m.v!==e.v||(m.d||"")!==e.d||(m.b||"")!==e.b||m.p!==e.p||m.q!==e.q||m.k!==e.k){m.v=e.v;m.d=e.d;m.b=e.b;m.k=e.k;if(e.q){m.p=e.p;m.q=e.q}else{delete m.p;delete m.q}up++}});
+ var keep=[];S.mov.forEach(function(m){if(m.g&&!m.pd&&!m.man&&!(m.a&&m.a.length)&&!seen[m.g]){var key=m.g.slice(3,m.g.length-8);if(m.cm.slice(0,4)===String(ano)||!keys[key]){rm++;return}}keep.push(m)});
+ S.mov=keep;if(nv||up||rm)salvar();return {nv:nv,up:up,rm:rm}}
+function fxAnoRender(){var ya=$("mvFxAno").value;$("mvFxAno").innerHTML=anos().map(function(y){return '<option>'+y+'</option>'}).join("");$("mvFxAno").value=ya&&anos().indexOf(+ya)>=0?ya:"2027"}
+function fxAuto(manual){var r=fxSync(+$("mvFxAno").value||2027),el=$("mvFxMsg"),t=[];
+ if(r.nv)t.push("criei "+r.nv+" lançamento(s) pendente(s)");if(r.up)t.push("corrigi "+r.up+" pendente(s)");if(r.rm)t.push("tirei "+r.rm+" que não existem mais nas abas 1 e 2");
+ el.style.color="#0b7a55";el.textContent=t.length?("Atualizado: "+t.join(", ")+"."):(manual?"Tudo em dia: nada para criar ou corrigir.":"");
+ clearTimeout(el._t);el._t=setTimeout(function(){el.textContent=""},12000)}
+$("mvFxGo").addEventListener("click",function(){fxAuto(true);mvRender()});
+$("mvFxAno").addEventListener("change",function(){fxAuto(false);mvRender()});
 /* ===== PDF das entradas e saídas (papel timbrado) ===== */
 $("mvPdf").addEventListener("click",function(){
  try{
@@ -653,6 +651,7 @@ $("mvPdf").addEventListener("click",function(){
 
 /* ===== bancos, saldo inicial e saldo de cada lugar ===== */
 var BK0={PJ:["Asaas","C6","Nubank","Dinheiro","Reserva"],PF:["Mercado Pago","Nubank","Asaas","Inter","Sicoob","Dinheiro","Reserva"]};
+function locMsg(id,m,ok){var e=$(id);e.textContent=m;e.style.color=ok?"#0b7a55":"#B42318";clearTimeout(e._t);e._t=setTimeout(function(){e.textContent=""},9000)}
 function bkInit(){S.si=S.si||[];S.tr=S.tr||[];if(!S.bk){S.bk={PJ:BK0.PJ.slice(),PF:BK0.PF.slice()};S.bkv=2}S.bk.PJ=S.bk.PJ||[];S.bk.PF=S.bk.PF||[];if(!S.bkv){S.bkv=2;["PJ","PF"].forEach(function(c){if(!S.bk[c].some(function(x){return x.toLowerCase()==="reserva"}))S.bk[c].push("Reserva")})}}
 function bkOpts(el,c,atual,vazio){bkInit();var l=S.bk[c].slice();if(atual&&l.map(function(x){return x.toLowerCase()}).indexOf(String(atual).toLowerCase())<0)l.push(atual);el.innerHTML=(vazio?'<option value="">(não informar)</option>':"")+l.map(function(n){return '<option>'+ESC(n)+'</option>'}).join("");if(atual)el.value=atual}
 function mvBcarrega(atual){bkOpts($("mvB"),$("mvC").value,atual===undefined?$("mvB").value:atual,true)}
@@ -686,23 +685,23 @@ function mvBancoRender(){
 $("siC").addEventListener("change",function(){bkOpts($("siB"),$("siC").value,"",false)});
 $("trC").addEventListener("change",function(){bkOpts($("trDe"),$("trC").value,"",false);bkOpts($("trPara"),$("trC").value,"",false)});
 $("trAdd").addEventListener("click",function(){bkInit();var c=$("trC").value,de=$("trDe").value,pa=$("trPara").value,d=$("trD").value,v=cent($("trV").value);
- if(!de||!pa){mvAviso("Escolha o banco de origem e o de destino.");return}
- if(de.toLowerCase()===pa.toLowerCase()){mvAviso("A origem e o destino não podem ser o mesmo banco.");return}
- if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){mvAviso("Informe a data da transferência.");return}
- if(!(v>0)){mvAviso("Informe o valor, maior que zero.");return}
- S.tr.push({id:uid(),c:c,de:de,para:pa,d:d,v:v});salvar();$("trV").value="";mvRender();mvAviso("Transferência registrada.",true)});
+ if(!de||!pa){locMsg("trMsg","Escolha o banco de origem e o de destino.");return}
+ if(de.toLowerCase()===pa.toLowerCase()){locMsg("trMsg","A origem e o destino não podem ser o mesmo banco.");return}
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){locMsg("trMsg","Informe a data da transferência.");return}
+ if(!(v>0)){locMsg("trMsg","Informe o valor, maior que zero.");return}
+ S.tr.push({id:uid(),c:c,de:de,para:pa,d:d,v:v});salvar();$("trV").value="";mvRender();locMsg("trMsg","Transferência registrada.",true)});
 $("mvTransf").addEventListener("click",function(e){var b=e.target.closest("button");if(!b||!b.hasAttribute("data-trdel"))return;var id=b.getAttribute("data-trdel");armar(b,"Confirmar?",function(){S.tr=S.tr.filter(function(t){return t.id!==id});salvar();mvRender();mvAviso("Transferência excluída.",true)})});
 $("bkAdd").addEventListener("click",function(){bkInit();var c=$("bkC").value,n=$("bkN").value.trim();
- if(!n){mvAviso("Digite o nome do banco.");return}
- if(S.bk[c].some(function(x){return x.toLowerCase()===n.toLowerCase()})){mvAviso("Esse banco já está cadastrado nessa conta.");return}
- S.bk[c].push(n);salvar();$("bkN").value="";mvBcarrega();mvRender();mvAviso("Banco cadastrado.",true)});
+ if(!n){locMsg("bkMsg","Digite o nome do banco.");return}
+ if(S.bk[c].some(function(x){return x.toLowerCase()===n.toLowerCase()})){locMsg("bkMsg","Esse banco já está cadastrado nessa conta.");return}
+ S.bk[c].push(n);salvar();$("bkN").value="";if($("mvConta").value!=="X"&&$("mvConta").value!==c)$("mvConta").value=c;mvBcarrega();mvRender();locMsg("bkMsg","Banco "+n+" cadastrado ("+(c==="PJ"?"Escritório":"Pessoal")+"). Ele já aparece na tabela abaixo e nos formulários.",true)});
 $("siAdd").addEventListener("click",function(){bkInit();var c=$("siC").value,b=$("siB").value.trim(),d=$("siD").value,raw=$("siV").value.trim(),neg=/^-/.test(raw),v=cent(raw.replace(/^-/,""));
- if(!b){mvAviso("Escolha o banco.");return}
- if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){mvAviso("Informe a data do saldo inicial.");return}
- if(!raw||!/\d/.test(raw)){mvAviso("Informe o valor do saldo inicial.");return}
+ if(!b){locMsg("siMsg","Escolha o banco.");return}
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){locMsg("siMsg","Informe a data do saldo inicial.");return}
+ if(!raw||!/\d/.test(raw)){locMsg("siMsg","Informe o valor do saldo inicial.");return}
  var ex=S.si.filter(function(s){return s.c===c&&s.b.toLowerCase()===b.toLowerCase()})[0];
  if(ex){ex.b=b;ex.d=d;ex.v=neg?-v:v}else S.si.push({id:uid(),c:c,b:b,d:d,v:neg?-v:v});
- salvar();$("siV").value="";mvRender();mvAviso("Saldo inicial salvo.",true)});
+ salvar();$("siV").value="";mvRender();locMsg("siMsg","Saldo inicial salvo.",true)});
 $("mvBanco").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
  if(b.hasAttribute("data-sid")){var id=b.getAttribute("data-sid");armar(b,"Confirmar?",function(){S.si=S.si.filter(function(s){return s.id!==id});salvar();mvRender();mvAviso("Saldo inicial excluído.",true)});return}
  if(b.hasAttribute("data-bkdel")){var pp=b.getAttribute("data-bkdel").split("|"),c=pp[0],n=pp.slice(1).join("|");
