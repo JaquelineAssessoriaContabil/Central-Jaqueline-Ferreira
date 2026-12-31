@@ -156,7 +156,7 @@ input[type=file]{width:100%;font:inherit;font-size:12px}
 <section id="p-pj">
   <div class="card"><h2>Despesas fixas do escritório (PJ)</h2>
     <p class="mini">Coloque tudo o que o escritório paga. Anual vira parcela mensal (÷ 12). Linhas em branco contam zero.</p>
-    <table class="tbl"><thead><tr><th>Despesa</th><th style="width:150px">Valor (R$)</th><th style="width:110px">Periodicidade</th><th class="r" style="width:120px">Por mês</th><th style="width:44px"></th></tr></thead><tbody id="rowsPJ"></tbody></table>
+    <table class="tbl"><thead><tr><th>Despesa</th><th style="width:150px">Valor (R$)</th><th style="width:110px">Periodicidade</th><th style="width:210px">Parcelas (atual de total)</th><th class="r" style="width:120px">Por mês</th><th style="width:44px"></th></tr></thead><tbody id="rowsPJ"></tbody></table>
     <div class="row" style="margin-top:8px"><button class="btn sec2" id="addPJ" type="button">+ Adicionar despesa</button><span class="mini">Total por mês: <b id="totPJ">R$ 0,00</b></span></div>
   </div>
 </section>
@@ -164,7 +164,7 @@ input[type=file]{width:100%;font:inherit;font-size:12px}
 <section id="p-pf" hidden>
   <div class="card"><h2>Minhas despesas pessoais (PF)</h2>
     <p class="mini">Quanto você precisa receber, líquido, para viver. Linhas em branco contam zero.</p>
-    <table class="tbl"><thead><tr><th>Despesa</th><th style="width:150px">Valor por mês (R$)</th><th style="width:44px"></th></tr></thead><tbody id="rowsPF"></tbody></table>
+    <table class="tbl"><thead><tr><th>Despesa</th><th style="width:150px">Valor por mês (R$)</th><th style="width:230px">Parcelas (atual de total)</th><th style="width:44px"></th></tr></thead><tbody id="rowsPF"></tbody></table>
     <div class="row" style="margin-top:8px"><button class="btn sec2" id="addPF" type="button">+ Adicionar despesa</button><span class="mini">Total por mês: <b id="totPF">R$ 0,00</b></span></div>
   </div>
   <div class="card"><h2>Metas pessoais por mês</h2>
@@ -411,15 +411,21 @@ function render(){
   }else mh='<p class="mini">Digite a receita recebida no mês e preencha as abas 1 a 3.</p>';
   $("mesRes").innerHTML=mh;
 }
-function linhasPJ(){$("rowsPJ").innerHTML=S.pj.map(function(x,i){return '<tr><td><input type="text" data-k="pj" data-i="'+i+'" data-f="n" value="'+ESC(x.n)+'"></td><td><input type="text" inputmode="decimal" data-k="pj" data-i="'+i+'" data-f="v" value="'+ESC(x.v)+'" placeholder="0,00"></td><td><select data-k="pj" data-i="'+i+'" data-f="per"><option value="M"'+(x.per==="M"?" selected":"")+'>Mensal</option><option value="A"'+(x.per==="A"?" selected":"")+'>Anual</option></select></td><td class="r" data-pjm="'+i+'"></td><td><button class="btn perigo" type="button" data-del="pj" data-i="'+i+'" aria-label="Remover despesa" style="padding:5px 9px">×</button></td></tr>'}).join("")}
-function linhasPF(){$("rowsPF").innerHTML=S.pf.map(function(x,i){return '<tr><td><input type="text" data-k="pf" data-i="'+i+'" data-f="n" value="'+ESC(x.n)+'"></td><td><input type="text" inputmode="decimal" data-k="pf" data-i="'+i+'" data-f="v" value="'+ESC(x.v)+'" placeholder="0,00"></td><td><button class="btn perigo" type="button" data-del="pf" data-i="'+i+'" aria-label="Remover despesa" style="padding:5px 9px">×</button></td></tr>'}).join("")}
+function linhasPJ(){$("rowsPJ").innerHTML=S.pj.map(function(x,i){return '<tr><td><input type="text" data-k="pj" data-i="'+i+'" data-f="n" value="'+ESC(x.n)+'"></td><td><input type="text" inputmode="decimal" data-k="pj" data-i="'+i+'" data-f="v" value="'+ESC(x.v)+'" placeholder="0,00"></td><td><select data-k="pj" data-i="'+i+'" data-f="per"><option value="M"'+(x.per==="M"?" selected":"")+'>Mensal</option><option value="A"'+(x.per==="A"?" selected":"")+'>Anual</option></select></td><td><input type="text" inputmode="numeric" maxlength="3" style="width:62px" placeholder="atual" title="Número da parcela que vai pagar agora" data-k="pj" data-i="'+i+'" data-f="pa" value="'+ESC(x.pa||"")+'"> de <input type="text" inputmode="numeric" maxlength="3" style="width:62px" placeholder="total" data-k="pj" data-i="'+i+'" data-f="pt" value="'+ESC(x.pt||"")+'"><div class="mini" data-pinf="pj|'+i+'"></div></td><td class="r" data-pjm="'+i+'"></td><td><button class="btn perigo" type="button" data-del="pj" data-i="'+i+'" aria-label="Remover despesa" style="padding:5px 9px">×</button></td></tr>'}).join("")}
+function linhasPF(){$("rowsPF").innerHTML=S.pf.map(function(x,i){return '<tr><td><input type="text" data-k="pf" data-i="'+i+'" data-f="n" value="'+ESC(x.n)+'"></td><td><input type="text" inputmode="decimal" data-k="pf" data-i="'+i+'" data-f="v" value="'+ESC(x.v)+'" placeholder="0,00"></td><td><input type="text" inputmode="numeric" maxlength="3" style="width:62px" placeholder="atual" title="Número da parcela que vai pagar agora" data-k="pf" data-i="'+i+'" data-f="pa" value="'+ESC(x.pa||"")+'"> de <input type="text" inputmode="numeric" maxlength="3" style="width:62px" placeholder="total" data-k="pf" data-i="'+i+'" data-f="pt" value="'+ESC(x.pt||"")+'"><div class="mini" data-pinf="pf|'+i+'"></div></td><td><button class="btn perigo" type="button" data-del="pf" data-i="'+i+'" aria-label="Remover despesa" style="padding:5px 9px">×</button></td></tr>'}).join("")}
 function linhasCli(){$("rowsCli").innerHTML=S.cli.map(function(x,i){return '<tr><td><input type="text" data-k="cli" data-i="'+i+'" data-f="n" value="'+ESC(x.n)+'" placeholder="Nome do cliente"></td><td><input type="text" inputmode="decimal" data-k="cli" data-i="'+i+'" data-f="v" value="'+ESC(x.v)+'" placeholder="0,00"></td><td><input type="text" inputmode="decimal" data-k="cli" data-i="'+i+'" data-f="h" value="'+ESC(x.h)+'" placeholder="0"></td><td class="r" data-cv="'+i+'"></td><td></td><td><button class="btn perigo" type="button" data-del="cli" data-i="'+i+'" aria-label="Remover cliente" style="padding:5px 9px">×</button></td></tr>'}).join("")}
 function params(){[].slice.call(document.querySelectorAll("[data-p]")).forEach(function(e){var k=e.getAttribute("data-p");if(e.type==="checkbox")e.checked=!!S.p[k];else e.value=S.p[k]==null?"":S.p[k]})}
-function tudo(){linhasPJ();linhasPF();linhasCli();params();render();if(window.movIni)movIni()}
+function parOk(x){var a=parseInt(x.pa,10),t=parseInt(x.pt,10);return a>=1&&t>=2&&a<=t&&t<=120?{a:a,t:t}:null}
+function pinfos(){[["pj",S.pj],["pf",S.pf]].forEach(function(z){z[1].forEach(function(x,i){var el=document.querySelector('[data-pinf="'+z[0]+'|'+i+'"]');if(!el)return;var pr=parOk(x);
+ if(!x.pa&&!x.pt){el.textContent="";return}
+ if(!pr){el.textContent="Informe a parcela atual e o total (ex.: 3 de 10).";el.style.color="#B42318";return}
+ el.style.color="";el.textContent="Faltam "+(pr.t-pr.a+1)+" parcelas"+(cent(x.v)>0?" ("+brl((pr.t-pr.a+1)*cent(x.v))+")":"")+"."})})}
+function tudo(){linhasPJ();linhasPF();linhasCli();params();pinfos();render();if(window.movIni)movIni()}
 document.addEventListener("input",function(e){var t=e.target;
   if(t.hasAttribute("data-k")){var k=t.getAttribute("data-k"),i=+t.getAttribute("data-i"),f=t.getAttribute("data-f");if(S[k]&&S[k][i])S[k][i][f]=t.value}
   else if(t.hasAttribute("data-p")){var p=t.getAttribute("data-p");S.p[p]=t.type==="checkbox"?t.checked:t.value}
   else return;
+  pinfos();
   salvar();render();
 });
 document.addEventListener("change",function(e){var t=e.target;if(t.hasAttribute("data-k")||t.hasAttribute("data-p")){var ev=new Event("input",{bubbles:true});t.dispatchEvent(ev)}});
@@ -562,8 +568,8 @@ $("mvRest").addEventListener("change",function(e){var f=e.target.files[0];if(!f)
 
 /* ===== despesas fixas -> lançamentos pendentes ===== */
 function fxItens(){var r=[];
- S.pj.forEach(function(x){var v=cent(x.v),n=String(x.n||"").trim();if(v>0&&n)r.push({c:"PJ",n:n,v:v,per:x.per==="A"?"A":"M",key:"PJ|"+n})});
- S.pf.forEach(function(x){var v=cent(x.v),n=String(x.n||"").trim();if(v>0&&n)r.push({c:"PF",n:n,v:v,per:"M",key:"PF|"+n})});
+ S.pj.forEach(function(x){var v=cent(x.v),n=String(x.n||"").trim();if(v>0&&n)r.push({c:"PJ",n:n,v:v,per:x.per==="A"?"A":"M",par:x.per==="A"?null:parOk(x),key:"PJ|"+n})});
+ S.pf.forEach(function(x){var v=cent(x.v),n=String(x.n||"").trim();if(v>0&&n)r.push({c:"PF",n:n,v:v,per:"M",par:parOk(x),key:"PF|"+n})});
  var fc=$("mvFxConta")?$("mvFxConta").value:"X";return fc==="X"?r:r.filter(function(x){return x.c===fc})}
 function fxCat(c,nome){var n=nome.toLowerCase(),R=c==="PJ"?[
  [/dom[ií]nio|sistema cont/,"Sistema contábil (Domínio)"],[/certificado/,"Certificado digital"],[/internet|telefone/,"Internet e telefone"],[/crc|anuidade/,"Anuidade do CRC"],
@@ -571,6 +577,7 @@ function fxCat(c,nome){var n=nome.toLowerCase(),R=c==="PJ"?[
  [/curso|capacita/,"Cursos e capacitação"],[/marketing|site/,"Marketing e site"],[/aluguel|coworking|energia/,"Aluguel, coworking ou energia"],[/tarifa|banc/,"Tarifas bancárias"],[/das\b|imposto/,"Impostos do escritório (DAS)"],[/terceiro|parceir/,"Serviços de terceiros ou parceiros"]
  ]:[[/moradia|aluguel|condom|luz|água|agua|energia/,"Moradia"],[/aliment|mercado/,"Alimentação"],[/saúde|saude|plano|m[eé]dic|farm/,"Saúde"],[/transporte|combust|carro/,"Transporte"],[/educa|escola|faculdade|curso/,"Educação"],[/lazer/,"Lazer"],[/parcela|d[ií]vid|cart[aã]o/,"Parcelas e dívidas"],[/reserva|invest|previd/,"Reserva ou investimento"],[/imposto|ipva|iptu|ir\b/,"Impostos pessoais"]];
  for(var i=0;i<R.length;i++)if(R[i][0].test(n))return R[i][1];return "Outras despesas"}
+function fxC(x){var c=(S.fx||{})[x.key]||{};return {on:c.on,dia:c.dia,mes:c.mes,mod:c.mod||(x.par?"E":x.per),p:c.p||(x.par?String(x.par.a):""),n:c.n||(x.par?String(x.par.t):"")}}
 function fxMod(it,cf){return cf.mod||it.per}
 function fxN(cf){var n=parseInt(cf.n,10);return n>=2&&n<=60?n:0}
 function fxPar(v,n){var b=Math.floor(v/n);return {b:b,u:v-b*(n-1)}}
@@ -578,7 +585,7 @@ function fxInfo(it,cf){var m=fxMod(it,cf);if(m==="M")return "12 x "+brl(it.v);if
 function fxRender(){
  var ya=$("mvFxAno").value;$("mvFxAno").innerHTML=anos().map(function(y){return '<option>'+y+'</option>'}).join("");$("mvFxAno").value=ya&&anos().indexOf(+ya)>=0?ya:"2027";
  S.fx=S.fx||{};var it=fxItens(),fcv=$("mvFxConta").value;$("mvFxGo").textContent="Criar os lançamentos pendentes"+(fcv==="PJ"?" (só do escritório)":fcv==="PF"?" (só pessoais)":" (os dois)");
- $("mvFx").innerHTML=it.length?it.map(function(x){var cf=S.fx[x.key]||{},on=cf.on!==false,k=ESC(x.key),m=fxMod(x,cf);
+ $("mvFx").innerHTML=it.length?it.map(function(x){var cf=fxC(x),on=cf.on!==false,k=ESC(x.key),m=fxMod(x,cf);
   var sel='<select data-fxk="'+k+'" data-fxf="mod"><option value="M"'+(m==="M"?" selected":"")+'>Mensal</option><option value="A"'+(m==="A"?" selected":"")+'>Anual</option><option value="P"'+(m==="P"?" selected":"")+'>Parcelado (novo)</option><option value="E"'+(m==="E"?" selected":"")+'>Já parcelado (em andamento)</option></select>';
   var vz=m==="E"?'<input type="text" inputmode="numeric" maxlength="2" style="width:64px" placeholder="parcela atual" title="Número da próxima parcela a pagar" data-fxk="'+k+'" data-fxf="p" value="'+ESC(cf.p||"")+'"> de <input type="text" inputmode="numeric" maxlength="2" style="width:64px" placeholder="total" data-fxk="'+k+'" data-fxf="n" value="'+ESC(cf.n||"")+'">':m==="P"?'<input type="text" inputmode="numeric" maxlength="2" style="width:64px" placeholder="vezes" data-fxk="'+k+'" data-fxf="n" value="'+ESC(cf.n||"")+'">':(m==="A"?"1 vez":"12 meses");
   var ms=m==="M"?"-":'<select data-fxk="'+k+'" data-fxf="mes">'+MES.map(function(mn,i){return '<option value="'+(i+1)+'"'+((+cf.mes||1)===i+1?" selected":"")+'>'+mn+'</option>'}).join("")+'</select>';
@@ -586,11 +593,11 @@ function fxRender(){
 }
 function fxSet(e){var t=e.target;if(!t.hasAttribute||!t.hasAttribute("data-fxk"))return;S.fx=S.fx||{};var k=t.getAttribute("data-fxk"),f=t.getAttribute("data-fxf");S.fx[k]=S.fx[k]||{};S.fx[k][f]=f==="on"?t.checked:t.value;salvar();
  if(f==="mod"&&e.type==="change")fxRender();
- else if(f==="n"||f==="p"){fxItens().forEach(function(x){if(x.key===k){var cells=$("mvFx").querySelectorAll("[data-fxc]");for(var i=0;i<cells.length;i++)if(cells[i].getAttribute("data-fxc")===k)cells[i].textContent=fxInfo(x,S.fx[k])}})}}
+ else if(f==="n"||f==="p"){fxItens().forEach(function(x){if(x.key===k){var cells=$("mvFx").querySelectorAll("[data-fxc]");for(var i=0;i<cells.length;i++)if(cells[i].getAttribute("data-fxc")===k)cells[i].textContent=fxInfo(x,fxC(x))}})}}
 $("mvFxConta").addEventListener("change",fxRender);$("mvFx").addEventListener("input",fxSet);$("mvFx").addEventListener("change",fxSet);
 $("mvFxGo").addEventListener("click",function(){
  var ano=+$("mvFxAno").value,novos=0,pulados=0,faltam=[],fx=S.fx||{};
- fxItens().forEach(function(it){var cf=fx[it.key]||{};if(cf.on===false)return;
+ fxItens().forEach(function(it){var cf=fxC(it);if(cf.on===false)return;
   var m=fxMod(it,cf),dia=parseInt(cf.dia,10),mes=+cf.mes||1,lista=[];
   if(m==="M"){for(var i=1;i<=12;i++)lista.push({cm:ano+"-"+("0"+i).slice(-2),v:it.v})}
   else if(m==="A"){lista.push({cm:ano+"-"+("0"+mes).slice(-2),v:it.v})}
