@@ -239,6 +239,12 @@ input[type=file]{width:100%;font:inherit;font-size:12px}
     <table class="tbl"><thead><tr><th>Cliente</th><th style="width:140px">Honorário (R$)</th><th style="width:110px">Horas/mês</th><th class="r" style="width:120px">R$ por hora</th><th style="width:190px">Situação</th><th style="width:44px"></th></tr></thead><tbody id="rowsCli"></tbody></table>
     <div class="row" style="margin-top:8px"><button class="btn sec2" id="addCli" type="button">+ Adicionar cliente</button></div>
     <p class="mini" id="cliNota"></p>
+    <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Colar uma lista de clientes</summary>
+      <p class="mini">Uma linha por cliente: <code>nome; honorário; horas por mês</code>. As horas são opcionais (você preenche depois). Quem já está na lista é ignorado.</p>
+      <textarea id="colaCli" rows="6" style="width:100%;max-width:640px" placeholder="Nome; honorário; horas"></textarea>
+      <div class="row" style="margin-top:6px"><button class="btn sec2" id="colaCliGo" type="button">Adicionar clientes</button></div>
+      <div id="colaCliMsg" class="mini" role="status" style="margin-top:6px;min-height:18px"></div>
+    </details>
   </div>
 </section>
 
@@ -497,6 +503,12 @@ $("addRPJ").addEventListener("click",function(){rInit();S.rpj.push({n:"",v:"",pe
 $("addRPF").addEventListener("click",function(){rInit();S.rpf.push({n:"",v:"",per:"M"});salvar();linhasR("rpf");render()});
 $("impCli").addEventListener("click",function(){rInit();var n=0;S.rpj=S.rpj.filter(function(x){return String(x.n||"").trim()||cent(x.v)>0||(x.pa||x.pt)});S.cli.forEach(function(c){var nm=String(c.n||"").trim();if(!nm||!(cent(c.v)>0))return;if(S.rpj.some(function(x){return String(x.n||"").trim().toLowerCase()===nm.toLowerCase()}))return;S.rpj.push({n:nm,v:c.v,per:"M"});n++});
  salvar();linhasR("rpj");render();locMsg("impMsg",n?(n+" cliente(s) trazido(s) da aba 4. Agora preencha o dia em que cada um paga e a forma de pagamento."):"Nenhum cliente novo na aba 4 (ou todos já estão aqui).",!!n)});
+$("colaCliGo").addEventListener("click",function(){var n=0,ig=0;
+ S.cli=S.cli.filter(function(x){return String(x.n||"").trim()||cent(x.v)>0||String(x.h||"").trim()});
+ String($("colaCli").value||"").split(/\r?\n/).forEach(function(l){var q=l.split(/;|\t/).map(function(s){return s.trim()}),nm=q[0];if(!nm)return;if(!(cent(q[1])>0)){ig++;return}
+  if(S.cli.some(function(x){return String(x.n||"").trim().toLowerCase()===nm.toLowerCase()})){ig++;return}
+  S.cli.push({n:nm.slice(0,80),v:q[1],h:q[2]||""});n++});
+ salvar();linhasCli();render();$("colaCli").value="";locMsg("colaCliMsg",n+" cliente(s) adicionado(s)"+(ig?", "+ig+" linha(s) ignorada(s) (sem valor ou já existente)":"")+".",n>0)});
 $("colaGo").addEventListener("click",function(){rInit();var n=0,ig=0;S.rpj=S.rpj.filter(function(x){return String(x.n||"").trim()||cent(x.v)>0||(x.pa||x.pt)});
  String($("colaLista").value||"").split(/\r?\n/).forEach(function(l){var q=l.split(/;|\t/).map(function(s){return s.trim()}),nm=q[0];if(!nm)return;if(!(cent(q[1])>0)){ig++;return}
   if(S.rpj.some(function(x){return String(x.n||"").trim().toLowerCase()===nm.toLowerCase()})){ig++;return}
