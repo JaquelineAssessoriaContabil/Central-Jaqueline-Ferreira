@@ -116,7 +116,7 @@ body[data-tab="proposta"] #impressao{display:block}
 .tbl td{padding:4px 6px;border-bottom:1px solid var(--linha);vertical-align:middle}
 .tbl td.r,.tbl th.r{text-align:right}
 .tbl input,.tbl select{padding:6px 8px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:12px}
+.segbar{position:sticky;top:0;z-index:5;background:#fff;border:1px solid var(--rose);border-radius:14px;padding:10px 12px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;box-shadow:0 2px 8px rgba(142,111,107,.15)}.segbar b{font-size:13px;margin-right:4px}.segbar button{border:1px solid var(--rose-escuro);background:#fff;color:var(--rose-escuro);border-radius:999px;padding:9px 18px;font:inherit;font-weight:600;cursor:pointer}.segbar button.on{background:var(--rose-escuro);color:#fff}table.comp th,table.comp td{padding:8px 10px}table.comp td.r,table.comp th.r{text-align:right}.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:12px}
 .kpi{background:var(--rose-claro);border-left:4px solid var(--dourado);border-radius:10px;padding:10px 12px}
 .kpi small{display:block;color:var(--cinza);font-size:11.5px}
 .kpi b{font-size:21px;color:#000}
@@ -228,6 +228,8 @@ input[type=file]{width:100%;font:inherit;font-size:12px}
 </section>
 
 <section id="p-mov" hidden>
+  <div class="segbar" id="mvSeg" role="group" aria-label="O que você quer ver"><b>Ver:</b><button type="button" data-v="PJ">Escritório</button><button type="button" data-v="PF">Pessoal</button><button type="button" data-v="X">Escritório × Pessoal</button></div>
+  <div class="card" id="mvCompCard" hidden><h2>Visão geral: Escritório × Pessoal</h2><div class="rolar"><table class="tbl comp" id="mvComp"></table></div><p class="mini">Soma do período escolhido (ano e mês abaixo). Só o que já foi pago ou recebido entra em Entrou, Saiu e Resultado; o que falta aparece em Pendente.</p></div>
   <div class="card"><h2 id="mvTitulo">Lançar entrada ou saída</h2>
     <p class="mini">Registre o que entrou e o que saiu, na hora. O dinheiro fica em centavos exatos. Anexe o comprovante, a nota ou o boleto quando tiver.</p>
     <div class="grid">
@@ -256,7 +258,7 @@ input[type=file]{width:100%;font:inherit;font-size:12px}
     <div id="mvFxMsg" class="mini" role="status" style="margin-top:8px;min-height:18px"></div>
   </div>
   <div class="card"><h2>Resumo</h2>
-    <div class="grid" style="max-width:720px"><div><label for="mvAno">Ano</label><select id="mvAno"></select></div><div><label for="mvMes">Mês</label><select id="mvMes"></select></div><div><label for="mvConta">Ver</label><select id="mvConta"><option value="PJ">Escritório (PJ)</option><option value="PF">Pessoal (PF)</option><option value="X">Os dois juntos</option></select></div></div>
+    <div class="grid" style="max-width:720px"><div><label for="mvAno">Ano</label><select id="mvAno"></select></div><div><label for="mvMes">Mês</label><select id="mvMes"></select></div><div style="display:none"><label for="mvConta">Ver</label><select id="mvConta"><option value="PJ">Escritório (PJ)</option><option value="PF">Pessoal (PF)</option><option value="X">Os dois juntos</option></select></div></div>
     <div class="kpis" id="mvKpis" style="margin-top:10px"></div>
     <div class="rolar"><table class="tbl" id="mvAnual"></table></div>
     <p class="mini">O resumo soma por mês (competência) só o que já foi pago ou recebido. O que ainda não foi pago aparece à parte, como pendente. Um pró-labore ou retirada aparece como saída do Escritório e como entrada na conta Pessoal.</p>
@@ -492,6 +494,11 @@ function soma(lista){var r={PJ:{E:0,S:0},PF:{E:0,S:0},pend:{E:0,S:0}};lista.forE
 function mvRender(){mvBancoRender();
  var ano=$("mvAno").value,mes=+$("mvMes").value;
  var cont=$("mvConta").value;function okc(m){return cont==="X"||m.c===cont}
+ document.querySelectorAll("#mvSeg button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-v")===cont)});
+ $("mvCompCard").hidden=cont!=="X";
+ if(cont==="X"){var selX=S.mov.filter(function(m){return mk(m).slice(0,4)===ano&&(mes===0||+mk(m).slice(5,7)===mes)}),tj=soma(selX.filter(function(m){return m.c==="PJ"})),tp=soma(selX.filter(function(m){return m.c==="PF"})),sb={PJ:0,PF:0};mvBancoCalc("X").forEach(function(g){sb[g.c]+=g.sal});
+  function cl(a,b,n,neg){return '<tr><td>'+n+'</td><td class="r">'+brl(a)+'</td><td class="r">'+brl(b)+'</td><td class="r"><b>'+brl(a+b)+'</b></td></tr>'}
+  $("mvComp").innerHTML='<thead><tr><th></th><th class="r">Escritório</th><th class="r">Pessoal</th><th class="r">Total</th></tr></thead><tbody>'+cl(tj.PJ.E,tp.PF.E,"Entrou")+cl(tj.PJ.S,tp.PF.S,"Saiu")+cl(tj.PJ.E-tj.PJ.S,tp.PF.E-tp.PF.S,"<b>Resultado</b>")+cl(tj.pend.E,tp.pend.E,"Ainda a receber (pendente)")+cl(tj.pend.S,tp.pend.S,"Ainda a pagar (pendente)")+cl(sb.PJ,sb.PF,"Saldo nos bancos agora")+'</tbody>'}
  var doAno=S.mov.filter(function(m){return mk(m).slice(0,4)===ano&&okc(m)});
  var sel=doAno.filter(function(m){return mes===0||+mk(m).slice(5,7)===mes});
  var t=soma(sel);
@@ -548,7 +555,7 @@ function mvSalvar(){
 $("mvC").addEventListener("change",function(){mvCats();mvBcarrega("")});$("mvT").addEventListener("change",mvCats);
 $("mvSalvar").addEventListener("click",mvSalvar);$("mvHoje").addEventListener("click",function(){$("mvPd").value=hojeISO()});
 $("mvCancel").addEventListener("click",function(){mvLimpaForm();mvAviso("Alteração cancelada.",true)});
-$("mvAno").addEventListener("change",mvRender);$("mvConta").addEventListener("change",function(){if($("mvConta").value!=="X"&&!mvEd){$("mvC").value=$("mvConta").value;if(window.mvCats)mvCats();mvBcarrega("");var vc=$("mvConta").value;["siC","trC","bkC"].forEach(function(id){$(id).value=vc});bkOpts($("siB"),vc,"",false);bkOpts($("trDe"),vc,"",false);bkOpts($("trPara"),vc,"",false)}mvRender()});$("mvMes").addEventListener("change",mvRender);
+document.querySelectorAll("#mvSeg button").forEach(function(b){b.addEventListener("click",function(){$("mvConta").value=b.getAttribute("data-v");$("mvConta").dispatchEvent(new Event("change"))})});$("mvAno").addEventListener("change",mvRender);$("mvConta").addEventListener("change",function(){if($("mvConta").value!=="X"&&!mvEd){$("mvC").value=$("mvConta").value;if(window.mvCats)mvCats();mvBcarrega("");var vc=$("mvConta").value;["siC","trC","bkC"].forEach(function(id){$(id).value=vc});bkOpts($("siB"),vc,"",false);bkOpts($("trDe"),vc,"",false);bkOpts($("trPara"),vc,"",false)}mvRender()});$("mvMes").addEventListener("change",mvRender);
 $("mvLista").addEventListener("click",function(e){
  var b=e.target.closest("button");if(!b)return;
  if(b.hasAttribute("data-ver")){var w=window.open("about:blank","_blank");dbGet(b.getAttribute("data-ver")).then(function(o){if(!o){if(w)w.close();mvAviso("Anexo não encontrado neste navegador.");return}var u=URL.createObjectURL(o.blob);if(w){w.location.href=u}else{var a=document.createElement("a");a.href=u;a.download=o.nome;document.body.appendChild(a);a.click();a.remove()}}).catch(function(){if(w)w.close();mvAviso("Não foi possível abrir o anexo.")});return}
