@@ -250,7 +250,7 @@ input[type=file]{width:100%;font:inherit;font-size:12px}
     <div id="mvFxMsg" class="mini" role="status" style="margin-top:8px;min-height:18px"></div>
   </div>
   <div class="card"><h2>Resumo</h2>
-    <div class="grid" style="max-width:480px"><div><label for="mvAno">Ano</label><select id="mvAno"></select></div><div><label for="mvMes">Mês</label><select id="mvMes"></select></div></div>
+    <div class="grid" style="max-width:720px"><div><label for="mvAno">Ano</label><select id="mvAno"></select></div><div><label for="mvMes">Mês</label><select id="mvMes"></select></div><div><label for="mvConta">Ver</label><select id="mvConta"><option value="PJ">Escritório (PJ)</option><option value="PF">Pessoal (PF)</option><option value="X">Os dois juntos</option></select></div></div>
     <div class="kpis" id="mvKpis" style="margin-top:10px"></div>
     <div class="rolar"><table class="tbl" id="mvAnual"></table></div>
     <p class="mini">O resumo soma por mês (competência) só o que já foi pago ou recebido. O que ainda não foi pago aparece à parte, como pendente. Um pró-labore ou retirada aparece como saída do Escritório e como entrada na conta Pessoal.</p>
@@ -455,27 +455,24 @@ function movIni(){
 function soma(lista){var r={PJ:{E:0,S:0},PF:{E:0,S:0},pend:{E:0,S:0}};lista.forEach(function(m){if(!r[m.c]||r[m.c][m.t]==null)return;if(m.pd)r[m.c][m.t]+=m.v;else r.pend[m.t]+=m.v});return r}
 function mvRender(){
  var ano=$("mvAno").value,mes=+$("mvMes").value;
- var doAno=S.mov.filter(function(m){return mk(m).slice(0,4)===ano});
+ var cont=$("mvConta").value;function okc(m){return cont==="X"||m.c===cont}
+ var doAno=S.mov.filter(function(m){return mk(m).slice(0,4)===ano&&okc(m)});
  var sel=doAno.filter(function(m){return mes===0||+mk(m).slice(5,7)===mes});
  var t=soma(sel);
  function res(c){return t[c].E-t[c].S}
- $("mvKpis").innerHTML=
-  '<div class="kpi"><small>Escritório: entrou</small><b>'+brl(t.PJ.E)+'</b></div>'+
-  '<div class="kpi"><small>Escritório: saiu</small><b>'+brl(t.PJ.S)+'</b></div>'+
-  '<div class="kpi dest"><small>Escritório: resultado</small><b>'+brl(res("PJ"))+'</b></div>'+
-  '<div class="kpi"><small>Pessoal: entrou</small><b>'+brl(t.PF.E)+'</b></div>'+
-  '<div class="kpi"><small>Pessoal: saiu</small><b>'+brl(t.PF.S)+'</b></div>'+
-  '<div class="kpi dest"><small>Pessoal: resultado</small><b>'+brl(res("PF"))+'</b></div>'+
+ function kp(c,n){return '<div class="kpi"><small>'+n+': entrou</small><b>'+brl(t[c].E)+'</b></div><div class="kpi"><small>'+n+': saiu</small><b>'+brl(t[c].S)+'</b></div><div class="kpi dest"><small>'+n+': resultado</small><b>'+brl(res(c))+'</b></div>'}
+ $("mvKpis").innerHTML=(cont!=="PF"?kp("PJ","Escritório"):"")+(cont!=="PJ"?kp("PF","Pessoal"):"")+
   '<div class="kpi"><small>Ainda a receber (pendente)</small><b>'+brl(t.pend.E)+'</b></div>'+
   '<div class="kpi"><small>Ainda a pagar (pendente)</small><b>'+brl(t.pend.S)+'</b></div>';
- var h='<thead><tr><th>Mês</th><th class="r">Escritório entrou</th><th class="r">Escritório saiu</th><th class="r">Resultado</th><th class="r">Pessoal entrou</th><th class="r">Pessoal saiu</th><th class="r">Resultado</th></tr></thead><tbody>';
+ var cols=cont==="X"?["PJ","PF"]:[cont],NM={PJ:"Escritório",PF:"Pessoal"};
+ var h='<thead><tr><th>Mês</th>'+cols.map(function(c){return '<th class="r">'+NM[c]+' entrou</th><th class="r">'+NM[c]+' saiu</th><th class="r">Resultado</th>'}).join("")+'</tr></thead><tbody>';
+ function lin(s,b){return cols.map(function(c){var a=brl(s[c].E),d=brl(s[c].S),r=brl(s[c].E-s[c].S);return b?'<td class="r"><b>'+a+'</b></td><td class="r"><b>'+d+'</b></td><td class="r"><b>'+r+'</b></td>':'<td class="r">'+a+'</td><td class="r">'+d+'</td><td class="r"><b>'+r+'</b></td>'}).join("")}
  var tot=soma(doAno);
- for(var i=1;i<=12;i++){var s=soma(doAno.filter(function(m){return +mk(m).slice(5,7)===i}));
-  h+='<tr><td>'+MES[i-1]+'</td><td class="r">'+brl(s.PJ.E)+'</td><td class="r">'+brl(s.PJ.S)+'</td><td class="r"><b>'+brl(s.PJ.E-s.PJ.S)+'</b></td><td class="r">'+brl(s.PF.E)+'</td><td class="r">'+brl(s.PF.S)+'</td><td class="r"><b>'+brl(s.PF.E-s.PF.S)+'</b></td></tr>'}
- h+='<tr><td><b>Total '+ESC(ano)+'</b></td><td class="r"><b>'+brl(tot.PJ.E)+'</b></td><td class="r"><b>'+brl(tot.PJ.S)+'</b></td><td class="r"><b>'+brl(tot.PJ.E-tot.PJ.S)+'</b></td><td class="r"><b>'+brl(tot.PF.E)+'</b></td><td class="r"><b>'+brl(tot.PF.S)+'</b></td><td class="r"><b>'+brl(tot.PF.E-tot.PF.S)+'</b></td></tr></tbody>';
+ for(var i=1;i<=12;i++){var s=soma(doAno.filter(function(m){return +mk(m).slice(5,7)===i}));h+='<tr><td>'+MES[i-1]+'</td>'+lin(s,false)+'</tr>'}
+ h+='<tr><td><b>Total '+ESC(ano)+'</b></td>'+lin(tot,true)+'</tr></tbody>';
  $("mvAnual").innerHTML=h;
  var ord=sel.slice().sort(function(a,b){var x=mk(a)+(a.d||""),y=mk(b)+(b.d||"");return x<y?1:x>y?-1:(a.id<b.id?1:-1)});
- var pk={};S.mov.forEach(function(m){if(!m.q||m.t!=="S")return;var k=[m.c,m.k,String(m.n||"").toLowerCase(),m.q].join("|");var g=pk[k]||(pk[k]={m:m,pagas:0,pend:[]});if(m.pd)g.pagas++;else g.pend.push(m)});
+ var pk={};S.mov.forEach(function(m){if(!m.q||m.t!=="S"||!okc(m))return;var k=[m.c,m.k,String(m.n||"").toLowerCase(),m.q].join("|");var g=pk[k]||(pk[k]={m:m,pagas:0,pend:[]});if(m.pd)g.pagas++;else g.pend.push(m)});
  var pl=Object.keys(pk).map(function(k){return pk[k]}).filter(function(g){return g.pend.length>0}),pt=0;
  pl.forEach(function(g){g.pend.sort(function(a,b){return mk(a)<mk(b)?-1:1})});
  pl.sort(function(a,b){return mk(a.pend[0])<mk(b.pend[0])?-1:1});
@@ -515,7 +512,7 @@ function mvSalvar(){
 $("mvC").addEventListener("change",mvCats);$("mvT").addEventListener("change",mvCats);
 $("mvSalvar").addEventListener("click",mvSalvar);$("mvHoje").addEventListener("click",function(){$("mvPd").value=hojeISO()});
 $("mvCancel").addEventListener("click",function(){mvLimpaForm();mvAviso("Alteração cancelada.",true)});
-$("mvAno").addEventListener("change",mvRender);$("mvMes").addEventListener("change",mvRender);
+$("mvAno").addEventListener("change",mvRender);$("mvConta").addEventListener("change",function(){if($("mvConta").value!=="X"&&!mvEd){$("mvC").value=$("mvConta").value;if(window.mvCats)mvCats()}mvRender()});$("mvMes").addEventListener("change",mvRender);
 $("mvLista").addEventListener("click",function(e){
  var b=e.target.closest("button");if(!b)return;
  if(b.hasAttribute("data-ver")){var w=window.open("about:blank","_blank");dbGet(b.getAttribute("data-ver")).then(function(o){if(!o){if(w)w.close();mvAviso("Anexo não encontrado neste navegador.");return}var u=URL.createObjectURL(o.blob);if(w){w.location.href=u}else{var a=document.createElement("a");a.href=u;a.download=o.nome;document.body.appendChild(a);a.click();a.remove()}}).catch(function(){if(w)w.close();mvAviso("Não foi possível abrir o anexo.")});return}
@@ -528,7 +525,7 @@ $("mvLista").addEventListener("click",function(e){
 function csvc(s){s=String(s==null?"":s);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
 $("mvCsv").addEventListener("click",function(){
  try{var ano=$("mvAno").value,mes=+$("mvMes").value;
-  var l=S.mov.filter(function(m){return mk(m).slice(0,4)===ano&&(mes===0||+mk(m).slice(5,7)===mes)}).sort(function(a,b){var x=mk(a)+(a.d||""),y=mk(b)+(b.d||"");return x<y?-1:x>y?1:0});
+  var cc=$("mvConta").value;var l=S.mov.filter(function(m){return (cc==="X"||m.c===cc)&&mk(m).slice(0,4)===ano&&(mes===0||+mk(m).slice(5,7)===mes)}).sort(function(a,b){var x=mk(a)+(a.d||""),y=mk(b)+(b.d||"");return x<y?-1:x>y?1:0});
   var rows=[["Mês","Vencimento","Paga em","Conta","Tipo","Categoria","Descrição","Cliente ou observação","Valor","Parcela","Anexos"]].concat(l.map(function(m){var v=Math.abs(m.v);return [mm(mk(m)),m.d?dbr(m.d):"",m.pd?dbr(m.pd):"",CN[m.c],TN[m.t],m.k,m.n||"",m.o||"",(m.t==="S"?"-":"")+Math.floor(v/100)+","+("0"+(v%100)).slice(-2),m.q?m.p+"/"+m.q:"",(m.a||[]).map(function(a){return a.nome}).join(" | ")]}));
   var txt="\ufeff"+rows.map(function(r){return r.map(function(c,i){return i===8&&r!==rows[0]?String(c):csvc(c)}).join(";")}).join("\r\n");
   var b=new Blob([txt],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="entradas-saidas-"+ano+(mes?"-"+("0"+mes).slice(-2):"")+".csv";document.body.appendChild(a);a.click();a.remove();mvAviso("Planilha baixada.",true)}catch(x){mvAviso("Não foi possível baixar.")}});
