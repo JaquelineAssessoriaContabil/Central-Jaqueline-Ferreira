@@ -193,7 +193,7 @@ input[type=file]{width:100%;font:inherit;font-size:12px}
 
 <section id="p-rec" hidden>
   <div class="segbar" id="rSeg" role="group" aria-label="O que você quer ver"><b>Ver:</b><button type="button" data-v="PJ">Pessoa Jurídica</button><button type="button" data-v="PF">Pessoa Física</button><button type="button" data-v="X">PJ × PF</button><span class="sitmes"><label for="sitMesR">Mês a marcar:</label><input type="month" id="sitMesR" min="2027-01"></span></div>
-  <div id="rPJ"><div class="card"><h2>Receitas fixas — Pessoa Jurídica</h2>
+  <div id="rPJ"><div class="card" id="siPJ"></div><div class="card"><h2>Receitas fixas — Pessoa Jurídica</h2>
     <p class="mini">Coloque tudo o que o escritório recebe todo mês ou todo ano (honorários, por exemplo). Anual vira valor mensal (÷ 12). Cada linha aparece sozinha na aba 6 como entrada <b>a receber</b>; você só marca <b>Recebida</b>. Valores avulsos (um serviço só) você lança direto na aba 6.</p>
     <table class="tbl"><thead><tr><th>Receita</th><th style="width:150px">Valor (R$)</th><th style="width:110px">Periodicidade</th><th style="width:210px">Parcelas (atual de total)</th><th style="width:80px">Recebe dia</th><th style="width:150px">Encerra em</th><th style="width:170px">Forma de pagamento</th><th class="r" style="width:120px">Por mês</th><th style="width:120px">Este mês</th><th style="width:44px"></th></tr></thead><tbody id="rowsRPJ"></tbody></table>
     <div class="row" style="margin-top:8px"><button class="btn sec2" id="addRPJ" type="button">+ Adicionar receita</button><button class="btn sec2" id="impCli" type="button">Trazer meus clientes (aba 4)</button><span class="mini">Total por mês: <b id="totRPJ">R$ 0,00</b></span></div>
@@ -204,7 +204,7 @@ input[type=file]{width:100%;font:inherit;font-size:12px}
     </details>
     <div id="impMsg" class="mini" role="status" style="margin-top:6px;min-height:18px"></div>
   </div></div>
-  <div id="rPF"><div class="card"><h2>Receitas — Pessoa Física</h2>
+  <div id="rPF"><div class="card" id="siPF"></div><div class="card"><h2>Receitas — Pessoa Física</h2>
     <p class="mini">Pró-labore ou retirada do escritório e qualquer outra entrada pessoal. Mesma regra: aparece na aba 6 como <b>a receber</b>. Lembre de colocar o mesmo valor como despesa da Pessoa Jurídica na aba 1 (retirada para a PF).</p>
     <table class="tbl"><thead><tr><th>Receita</th><th style="width:150px">Valor (R$)</th><th style="width:110px">Periodicidade</th><th style="width:210px">Parcelas (atual de total)</th><th style="width:80px">Recebe dia</th><th style="width:150px">Encerra em</th><th style="width:170px">Forma de pagamento</th><th class="r" style="width:120px">Por mês</th><th style="width:120px">Este mês</th><th style="width:44px"></th></tr></thead><tbody id="rowsRPF"></tbody></table>
     <div class="row" style="margin-top:8px"><button class="btn sec2" id="addRPF" type="button">+ Adicionar receita</button><span class="mini">Total por mês: <b id="totRPF">R$ 0,00</b></span></div>
@@ -486,6 +486,15 @@ function pinfos(){rInit();[["pj",S.pj],["pf",S.pf],["rpj",S.rpj],["rpf",S.rpf]].
  else txt="Faltam "+qtd+(cp>0?" ("+brl(qtd*cp)+")":"");
  txt+=pmv?" · última em "+mm(addM(pmv,pr.t-pr.a)):" · informe o mês da parcela";
  el.textContent=txt})})}
+function siRender(){bkInit();[["PJ","siPJ","Pessoa Jurídica"],["PF","siPF","Pessoa Física"]].forEach(function(z){var c=z[0],el=$(z[1]);if(!el)return;
+ el.innerHTML='<h2>Saldo que tenho em conta no dia 01/01/2027 — '+z[2]+'</h2><p class="mini">Digite quanto tem em cada conta ou forma de pagamento neste dia. Saldo negativo: coloque - na frente. Deixe em branco o que não usa. Para cadastrar outra conta, use a aba 6 (Formas de pagamento e contas).</p><div class="grid" style="max-width:760px">'+S.bk[c].map(function(b,i){var s=S.si.filter(function(x){return x.c===c&&x.b.toLowerCase()===b.toLowerCase()})[0],v=s?(s.v<0?"-":"")+(Math.abs(s.v)/100).toFixed(2).replace(".",","):"";
+  return '<div><label for="si_'+c+i+'">'+ESC(b)+'</label><input type="text" inputmode="decimal" id="si_'+c+i+'" data-sib="'+c+'|'+i+'" value="'+ESC(v)+'" placeholder="0,00" autocomplete="off"></div>'}).join("")+'</div><div id="siMsg_'+c+'" class="mini" role="status" style="min-height:18px;margin-top:6px"></div>'})}
+document.addEventListener("change",function(e){var t=e.target;if(!t.hasAttribute||!t.hasAttribute("data-sib"))return;bkInit();var q=t.getAttribute("data-sib").split("|"),c=q[0],b=S.bk[c]&&S.bk[c][+q[1]];if(!b)return;var raw=t.value.trim(),neg=/^-/.test(raw),v=cent(raw.replace(/^-/,"")),
+ ex=S.si.filter(function(s){return s.c===c&&s.b.toLowerCase()===b.toLowerCase()})[0];
+ if(!raw){if(ex)S.si=S.si.filter(function(s){return s!==ex});salvar();locMsg("siMsg_"+c,"Saldo de "+b+" removido.",true);if(window.mvRender)mvRender();return}
+ if(!/\d/.test(raw)){locMsg("siMsg_"+c,"Valor inválido em "+b+".");return}
+ if(ex){ex.v=neg?-v:v}else S.si.push({id:uid(),c:c,b:b,d:"2027-01-01",v:neg?-v:v});
+ salvar();t.value=(neg?"-":"")+(v/100).toFixed(2).replace(".",",");locMsg("siMsg_"+c,"Saldo de "+b+" salvo: "+brl(neg?-v:v)+".",true);if(window.mvRender)mvRender()});
 var sitMes="";
 function sitIni(){if(sitMes)return;var d=hojeISO().slice(0,7);sitMes=d<"2027-01"?"2027-01":d}
 function sitRefresh(sync){sitIni();$("sitMesD").value=sitMes;$("sitMesR").value=sitMes;
@@ -542,7 +551,7 @@ $("colEntGo").addEventListener("click",function(){var mes=$("colMes").value,ds=$
 $("addPJ").addEventListener("click",function(){S.pj.push({n:"",v:"",per:"M"});salvar();linhasPJ();render()});
 $("addPF").addEventListener("click",function(){S.pf.push({n:"",v:"",per:"M"});salvar();linhasPF();render()});
 $("addCli").addEventListener("click",function(){S.cli.push({n:"",v:"",h:""});salvar();linhasCli();render()});
-$("tabs").addEventListener("click",function(e){var b=e.target.closest("button[data-t]");if(!b)return;var t=b.getAttribute("data-t");try{localStorage.setItem("jf_minhahora_aba",t)}catch(x){}[].slice.call($("tabs").children).forEach(function(x){x.classList.toggle("on",x===b)});["pj","rec","hora","cli","mes","mov","ajuda"].forEach(function(s){$("p-"+s).hidden=s!==t});if(t==="pj"){linhasPJ();linhasPF();pinfos();render();aplicaVis();sitRefresh(true)}if(t==="rec"){linhasR("rpj");linhasR("rpf");pinfos();render();aplicaVis();sitRefresh(true)}if(t==="mov"&&window.movIni)movIni()});
+$("tabs").addEventListener("click",function(e){var b=e.target.closest("button[data-t]");if(!b)return;var t=b.getAttribute("data-t");try{localStorage.setItem("jf_minhahora_aba",t)}catch(x){}[].slice.call($("tabs").children).forEach(function(x){x.classList.toggle("on",x===b)});["pj","rec","hora","cli","mes","mov","ajuda"].forEach(function(s){$("p-"+s).hidden=s!==t});if(t==="pj"){linhasPJ();linhasPF();pinfos();render();aplicaVis();sitRefresh(true)}if(t==="rec"){siRender();linhasR("rpj");linhasR("rpf");pinfos();render();aplicaVis();sitRefresh(true)}if(t==="mov"&&window.movIni)movIni()});
 function msg(m){$("msg").textContent=m;clearTimeout(msg._t);msg._t=setTimeout(function(){$("msg").textContent=""},3500)}
 $("btnExp").addEventListener("click",function(){try{var b=new Blob([JSON.stringify(S)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="minha-hora-backup.json";document.body.appendChild(a);a.click();a.remove();msg("Backup baixado.")}catch(x){msg("Não foi possível baixar.")}});
 $("fileImp").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){try{var o=JSON.parse(rd.result);if(!o||!o.pj||!o.pf||!o.p)throw 0;S=o;S.cli=S.cli||[];S.mov=S.mov||[];salvar();tudo();msg("Backup restaurado.")}catch(x){msg("Arquivo inválido. Nada foi alterado.")}};rd.readAsText(f);e.target.value=""});
@@ -835,7 +844,7 @@ $("mvBanco").addEventListener("click",function(e){var b=e.target.closest("button
   armar(b,"Confirmar?",function(){var usa=S.mov.some(function(m){return m.c===c&&String(m.b||"").toLowerCase()===n.toLowerCase()})||S.si.some(function(s){return s.c===c&&s.b.toLowerCase()===n.toLowerCase()})||S.tr.some(function(t){return t.c===c&&(t.de.toLowerCase()===n.toLowerCase()||t.para.toLowerCase()===n.toLowerCase())});
    if(usa){mvAviso("Essa forma de pagamento já tem lançamento ou saldo inicial. Para tirar do cadastro, primeiro troque a forma desses lançamentos e exclua o saldo inicial.");return}
    S.bk[c]=S.bk[c].filter(function(x){return x.toLowerCase()!==n.toLowerCase()});salvar();mvBcarrega();mvRender();mvAviso("Forma de pagamento tirada do cadastro.",true)})}});
-carregar();tudo();sitRefresh(true);
+carregar();tudo();siRender();sitRefresh(true);
 try{var ab=localStorage.getItem("jf_minhahora_aba"),bt=ab&&document.querySelector('#tabs button[data-t="'+ab+'"]');if(bt&&ab!=="pj")bt.click()}catch(x){}
 </script>
 </body>
