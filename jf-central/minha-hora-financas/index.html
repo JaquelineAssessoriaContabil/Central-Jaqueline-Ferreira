@@ -145,8 +145,8 @@ input[type=file]{width:100%;font:inherit;font-size:12px}
   <div class="tot"><b id="topHora">R$ 0,00</b><span>hora para cobrir tudo (com reserva)</span></div>
 </div>
 <nav class="tabs no-print" id="tabs">
-  <button data-t="pj" class="on">1. Despesas do escritório (PJ)</button>
-  <button data-t="pf">2. Minhas despesas (PF)</button>
+  <button data-t="pj" class="on">1. Despesas</button>
+  <button data-t="rec">2. Receitas</button>
   <button data-t="hora">3. Minha hora</button>
   <button data-t="cli">4. Meus clientes</button>
   <button data-t="mes">5. Divisão do mês</button>
@@ -155,15 +155,16 @@ input[type=file]{width:100%;font:inherit;font-size:12px}
 </nav>
 
 <section id="p-pj">
-  <div class="card"><h2>Despesas fixas do escritório (PJ)</h2>
+  <div class="segbar" id="dSeg" role="group" aria-label="O que você quer ver"><b>Ver:</b><button type="button" data-v="PJ">Pessoa Jurídica</button><button type="button" data-v="PF">Pessoa Física</button><button type="button" data-v="X">PJ × PF</button></div>
+  <div id="dPJ">
+  <div class="card"><h2>Despesas fixas — Pessoa Jurídica</h2>
     <p class="mini">Coloque tudo o que o escritório paga. Anual vira parcela mensal (÷ 12). Linhas em branco contam zero.</p>
     <table class="tbl"><thead><tr><th>Despesa</th><th style="width:150px">Valor (R$)</th><th style="width:110px">Periodicidade</th><th style="width:210px">Parcelas (atual de total)</th><th style="width:80px">Vence dia</th><th style="width:170px">Forma de pagamento</th><th class="r" style="width:120px">Por mês</th><th style="width:44px"></th></tr></thead><tbody id="rowsPJ"></tbody></table>
     <div class="row" style="margin-top:8px"><button class="btn sec2" id="addPJ" type="button">+ Adicionar despesa</button><span class="mini">Total por mês: <b id="totPJ">R$ 0,00</b></span></div>
   </div>
-</section>
-
-<section id="p-pf" hidden>
-  <div class="card"><h2>Minhas despesas pessoais (PF)</h2>
+</div>
+  <div id="dPF">
+  <div class="card"><h2>Despesas — Pessoa Física</h2>
     <p class="mini">Quanto você precisa receber, líquido, para viver. Anual vira parcela mensal (÷ 12). Linhas em branco contam zero.</p>
     <table class="tbl"><thead><tr><th>Despesa</th><th style="width:150px">Valor (R$)</th><th style="width:110px">Periodicidade</th><th style="width:210px">Parcelas (atual de total)</th><th style="width:80px">Vence dia</th><th style="width:170px">Forma de pagamento</th><th class="r" style="width:120px">Por mês</th><th style="width:44px"></th></tr></thead><tbody id="rowsPF"></tbody></table>
     <div class="row" style="margin-top:8px"><button class="btn sec2" id="addPF" type="button">+ Adicionar despesa</button><span class="mini">Total por mês: <b id="totPF">R$ 0,00</b></span></div>
@@ -186,6 +187,22 @@ input[type=file]{width:100%;font:inherit;font-size:12px}
     <p class="mini">Pró-labore líquido: <b id="plLiq">R$ 0,00</b> · Distribuição de lucros necessária: <b id="distr">R$ 0,00</b></p>
     <p class="mini">O pró-labore entra na folha usada no Fator R do escritório. Use a Calculadora de Fator R antes de mudar o valor.</p>
   </div>
+</div>
+</section>
+
+<section id="p-rec" hidden>
+  <div class="segbar" id="rSeg" role="group" aria-label="O que você quer ver"><b>Ver:</b><button type="button" data-v="PJ">Pessoa Jurídica</button><button type="button" data-v="PF">Pessoa Física</button><button type="button" data-v="X">PJ × PF</button></div>
+  <div id="rPJ"><div class="card"><h2>Receitas fixas — Pessoa Jurídica</h2>
+    <p class="mini">Coloque tudo o que o escritório recebe todo mês ou todo ano (honorários, por exemplo). Anual vira valor mensal (÷ 12). Cada linha aparece sozinha na aba 6 como entrada <b>a receber</b>; você só marca <b>Recebida</b>. Valores avulsos (um serviço só) você lança direto na aba 6.</p>
+    <table class="tbl"><thead><tr><th>Receita</th><th style="width:150px">Valor (R$)</th><th style="width:110px">Periodicidade</th><th style="width:210px">Parcelas (atual de total)</th><th style="width:80px">Recebe dia</th><th style="width:170px">Forma de pagamento</th><th class="r" style="width:120px">Por mês</th><th style="width:44px"></th></tr></thead><tbody id="rowsRPJ"></tbody></table>
+    <div class="row" style="margin-top:8px"><button class="btn sec2" id="addRPJ" type="button">+ Adicionar receita</button><button class="btn sec2" id="impCli" type="button">Trazer meus clientes (aba 4)</button><span class="mini">Total por mês: <b id="totRPJ">R$ 0,00</b></span></div>
+    <div id="impMsg" class="mini" role="status" style="margin-top:6px;min-height:18px"></div>
+  </div></div>
+  <div id="rPF"><div class="card"><h2>Receitas — Pessoa Física</h2>
+    <p class="mini">Pró-labore ou retirada do escritório e qualquer outra entrada pessoal. Mesma regra: aparece na aba 6 como <b>a receber</b>. Lembre de colocar o mesmo valor como despesa da Pessoa Jurídica na aba 1 (retirada para a PF).</p>
+    <table class="tbl"><thead><tr><th>Receita</th><th style="width:150px">Valor (R$)</th><th style="width:110px">Periodicidade</th><th style="width:210px">Parcelas (atual de total)</th><th style="width:80px">Recebe dia</th><th style="width:170px">Forma de pagamento</th><th class="r" style="width:120px">Por mês</th><th style="width:44px"></th></tr></thead><tbody id="rowsRPF"></tbody></table>
+    <div class="row" style="margin-top:8px"><button class="btn sec2" id="addRPF" type="button">+ Adicionar receita</button><span class="mini">Total por mês: <b id="totRPF">R$ 0,00</b></span></div>
+  </div></div>
 </section>
 
 <section id="p-hora" hidden>
@@ -228,15 +245,15 @@ input[type=file]{width:100%;font:inherit;font-size:12px}
 </section>
 
 <section id="p-mov" hidden>
-  <div class="segbar" id="mvSeg" role="group" aria-label="O que você quer ver"><b>Ver:</b><button type="button" data-v="PJ">Escritório</button><button type="button" data-v="PF">Pessoal</button><button type="button" data-v="X">Escritório × Pessoal</button></div>
-  <div class="card" id="mvCompCard" hidden><h2>Visão geral: Escritório × Pessoal</h2><div class="rolar"><table class="tbl comp" id="mvComp"></table></div><p class="mini">Soma do período escolhido (ano e mês abaixo). Só o que já foi pago ou recebido entra em Entrou, Saiu e Resultado; o que falta aparece em Pendente.</p></div>
+  <div class="segbar" id="mvSeg" role="group" aria-label="O que você quer ver"><b>Ver:</b><button type="button" data-v="PJ">Pessoa Jurídica</button><button type="button" data-v="PF">Pessoa Física</button><button type="button" data-v="X">PJ × PF</button></div>
+  <div class="card" id="mvCompCard"><h2>Resumo Financeiro PJ × PF</h2><div class="rolar"><table class="tbl comp" id="mvComp"></table></div><p class="mini">Soma do período escolhido (ano e mês abaixo). Só o que já foi pago ou recebido entra em Entrou, Saiu e Resultado; o que falta aparece em Pendente.</p></div>
   <div class="card"><h2 id="mvTitulo">Lançar entrada ou saída</h2>
     <p class="mini">Registre o que entrou e o que saiu, na hora. O dinheiro fica em centavos exatos. Anexe o comprovante, a nota ou o boleto quando tiver.</p>
     <div class="grid">
       <div><label for="mvM">Mês (competência)</label><input type="month" id="mvM"></div>
       <div><label for="mvD">Vencimento (opcional)</label><input type="date" id="mvD"></div>
       <div><label for="mvPd">Paga em (deixe em branco se ainda não pagou)</label><input type="date" id="mvPd"><button class="mini-btn" type="button" id="mvHoje" style="margin-top:4px">Paga hoje</button></div>
-      <div><label for="mvC">Conta</label><select id="mvC"><option value="PJ">Escritório</option><option value="PF">Pessoal</option></select></div>
+      <div><label for="mvC">Conta</label><select id="mvC"><option value="PJ">Pessoa Jurídica</option><option value="PF">Pessoa Física</option></select></div>
       <div><label for="mvT">Tipo</label><select id="mvT"><option value="E">Entrada (recebi)</option><option value="S">Saída (paguei)</option></select></div>
       <div><label for="mvK">Categoria</label><select id="mvK"></select></div>
       <div><label for="mvV">Valor (R$)</label><input type="text" id="mvV" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
@@ -252,16 +269,16 @@ input[type=file]{width:100%;font:inherit;font-size:12px}
     <div id="mvMsg" class="mini" role="status" style="margin-top:8px;min-height:18px"></div>
   </div>
   <div class="card"><h2>Lançamentos automáticos (vêm das abas 1 e 2)</h2>
-    <p class="mini">Tudo o que você cadastrou nas abas 1 e 2 (mensal, anual e parcelado) já aparece na lista abaixo como <b>pendente</b>, com vencimento e forma de pagamento. É só marcar <b>Paga</b> quando pagar. Esta área atualiza sozinha ao abrir a aba: cria o que faltar e corrige o que ainda está pendente. Lançamento já pago nunca muda. Se você editar um lançamento aqui, ele não é mais mexido. Se excluir um, ele não volta.</p>
+    <p class="mini">Tudo o que você cadastrou na aba 1 (despesas) e na aba 2 (receitas) já aparece na lista abaixo como <b>pendente</b>, com vencimento e forma de pagamento. É só marcar <b>Paga</b> (ou <b>Recebida</b>, nas entradas). Esta área atualiza sozinha ao abrir a aba: cria o que faltar e corrige o que ainda está pendente. Lançamento já pago nunca muda. Se você editar um lançamento aqui, ele não é mais mexido. Se excluir um, ele não volta.</p>
     <div class="grid" style="max-width:240px"><div><label for="mvFxAno">Ano</label><select id="mvFxAno"></select></div></div>
     <div class="row" style="margin-top:8px"><button class="btn sec2" id="mvFxGo" type="button">Atualizar agora</button></div>
     <div id="mvFxMsg" class="mini" role="status" style="margin-top:8px;min-height:18px"></div>
   </div>
   <div class="card"><h2>Resumo</h2>
-    <div class="grid" style="max-width:720px"><div><label for="mvAno">Ano</label><select id="mvAno"></select></div><div><label for="mvMes">Mês</label><select id="mvMes"></select></div><div style="display:none"><label for="mvConta">Ver</label><select id="mvConta"><option value="PJ">Escritório (PJ)</option><option value="PF">Pessoal (PF)</option><option value="X">Os dois juntos</option></select></div></div>
+    <div class="grid" style="max-width:720px"><div><label for="mvAno">Ano</label><select id="mvAno"></select></div><div><label for="mvMes">Mês</label><select id="mvMes"></select></div><div style="display:none"><label for="mvConta">Ver</label><select id="mvConta"><option value="PJ">Pessoa Jurídica</option><option value="PF">Pessoa Física</option><option value="X">Os dois juntos</option></select></div></div>
     <div class="kpis" id="mvKpis" style="margin-top:10px"></div>
     <div class="rolar"><table class="tbl" id="mvAnual"></table></div>
-    <p class="mini">O resumo soma por mês (competência) só o que já foi pago ou recebido. O que ainda não foi pago aparece à parte, como pendente. Um pró-labore ou retirada aparece como saída do Escritório e como entrada na conta Pessoal.</p>
+    <p class="mini">O resumo soma por mês (competência) só o que já foi pago ou recebido. O que ainda não foi pago aparece à parte, como pendente. Um pró-labore ou retirada aparece como saída da Pessoa Jurídica e como entrada na Pessoa Física.</p>
   </div>
   <div class="card"><h2>Resumo por forma de pagamento</h2>
     <div class="rolar"><table class="tbl comp" id="mvPorForma"></table></div>
@@ -269,14 +286,14 @@ input[type=file]{width:100%;font:inherit;font-size:12px}
   </div>
   <div class="card"><h2>Formas de pagamento e contas: como está cada uma</h2>
     <p class="mini">Cadastre as formas de pagamento de cada conta (escritório e pessoal): banco, dinheiro, boleto, cartão, reserva... Informe o saldo inicial de cada uma (ex.: 01/01/2027) e a ferramenta mostra o saldo de agora: saldo inicial + o que entrou − o que saiu (só o que está marcado como pago). Saldo negativo: coloque - na frente do valor. A forma de pagamento de cada lançamento você escolhe no formulário de cima.</p>
-    <div class="grid" style="max-width:720px"><div><label for="bkC">Conta</label><select id="bkC"><option value="PJ">Escritório (PJ)</option><option value="PF">Pessoal (PF)</option></select></div><div><label for="bkN">Nova forma de pagamento</label><input type="text" id="bkN" maxlength="40" autocomplete="off" placeholder="Ex.: Sicoob"></div></div>
+    <div class="grid" style="max-width:720px"><div><label for="bkC">Conta</label><select id="bkC"><option value="PJ">Pessoa Jurídica</option><option value="PF">Pessoa Física</option></select></div><div><label for="bkN">Nova forma de pagamento</label><input type="text" id="bkN" maxlength="40" autocomplete="off" placeholder="Ex.: Sicoob"></div></div>
     <div class="row" style="margin:6px 0 14px"><button class="btn sec2" id="bkAdd" type="button">Cadastrar</button></div>
     <div id="bkMsg" class="mini" role="status" style="min-height:18px;margin:-8px 0 10px"></div>
-    <div class="grid"><div><label for="siC">Saldo inicial: conta</label><select id="siC"><option value="PJ">Escritório (PJ)</option><option value="PF">Pessoal (PF)</option></select></div><div><label for="siB">Forma de pagamento</label><select id="siB"></select></div><div><label for="siD">Em</label><input type="date" id="siD" value="2027-01-01"></div><div><label for="siV">Valor (R$)</label><input type="text" id="siV" inputmode="decimal" placeholder="0,00" autocomplete="off"></div></div>
+    <div class="grid"><div><label for="siC">Saldo inicial: conta</label><select id="siC"><option value="PJ">Pessoa Jurídica</option><option value="PF">Pessoa Física</option></select></div><div><label for="siB">Forma de pagamento</label><select id="siB"></select></div><div><label for="siD">Em</label><input type="date" id="siD" value="2027-01-01"></div><div><label for="siV">Valor (R$)</label><input type="text" id="siV" inputmode="decimal" placeholder="0,00" autocomplete="off"></div></div>
     <div class="row" style="margin:6px 0 14px"><button class="btn sec2" id="siAdd" type="button">Salvar saldo inicial</button></div>
     <div id="siMsg" class="mini" role="status" style="min-height:18px;margin:-8px 0 10px"></div>
     <p class="mini" style="margin:4px 0 6px"><b>Guardar na reserva ou passar dinheiro de uma forma de pagamento para outra:</b> a transferência muda o saldo de cada uma, mas não conta como entrada nem saída no resumo. Cadastre uma forma chamada Reserva (já vem pronto) e transfira para ele.</p>
-    <div class="grid"><div><label for="trC">Conta</label><select id="trC"><option value="PJ">Escritório (PJ)</option><option value="PF">Pessoal (PF)</option></select></div><div><label for="trDe">De</label><select id="trDe"></select></div><div><label for="trPara">Para</label><select id="trPara"></select></div><div><label for="trD">Data</label><input type="date" id="trD"></div><div><label for="trV">Valor (R$)</label><input type="text" id="trV" inputmode="decimal" placeholder="0,00" autocomplete="off"></div></div>
+    <div class="grid"><div><label for="trC">Conta</label><select id="trC"><option value="PJ">Pessoa Jurídica</option><option value="PF">Pessoa Física</option></select></div><div><label for="trDe">De</label><select id="trDe"></select></div><div><label for="trPara">Para</label><select id="trPara"></select></div><div><label for="trD">Data</label><input type="date" id="trD"></div><div><label for="trV">Valor (R$)</label><input type="text" id="trV" inputmode="decimal" placeholder="0,00" autocomplete="off"></div></div>
     <div class="row" style="margin:6px 0 10px"><button class="btn sec2" id="trAdd" type="button">Registrar transferência</button></div>
     <div id="trMsg" class="mini" role="status" style="min-height:18px;margin:-4px 0 10px"></div>
     <div class="rolar"><table class="tbl"><thead><tr><th>Data</th><th>Conta</th><th>De</th><th>Para</th><th class="r">Valor</th><th></th></tr></thead><tbody id="mvTransf"></tbody></table></div>
@@ -304,7 +321,7 @@ input[type=file]{width:100%;font:inherit;font-size:12px}
       <li><b>Aba 3:</b> informe a alíquota efetiva do DAS do escritório, a reserva e o seu tempo. Veja as três horas: despesas, salário e completa.</li>
       <li><b>Aba 4:</b> coloque cada cliente com honorário e horas. A ferramenta mostra quem está abaixo do custo da sua hora.</li>
       <li><b>Aba 5:</b> no fim do mês, digite a receita recebida e separe o dinheiro em contas: imposto, despesas, reserva, retirada.</li>
-      <li><b>Aba 6:</b> a partir de 01/01/2027, lance cada entrada e cada saída, no escritório ou no pessoal, com o mês (ex.: 01/2027), o vencimento e o dia em que foi paga. Se ainda não pagou, deixe em branco e depois clique em "Paga". Anexe o comprovante. As despesas das abas 1 e 2 já aparecem aqui sozinhas, como pendentes: só marque "Paga". Use o formulário só para o que não está nas abas 1 e 2 (entradas, compras avulsas). O resumo mostra o mês e o ano. Baixe o backup com anexos todo mês.</li>
+      <li><b>Aba 6:</b> a partir de 01/01/2027, lance cada entrada e cada saída, no escritório ou no pessoal, com o mês (ex.: 01/2027), o vencimento e o dia em que foi paga. Se ainda não pagou, deixe em branco e depois clique em "Paga". Anexe o comprovante. As despesas da aba 1 e as receitas da aba 2 já aparecem aqui sozinhas, como pendentes: só marque "Paga" ou "Recebida". Use o formulário só para o que não está nas abas 1 e 2 (entradas e compras avulsas). O resumo mostra o mês e o ano. Baixe o backup com anexos todo mês.</li>
       <li>Ao mudar preços, volte à Calculadora de Honorários. Esta ferramenta não substitui o planejamento financeiro nem a análise tributária da contadora.</li>
     </ol>
   </div>
@@ -377,6 +394,9 @@ function render(){
   $("necPF").textContent=brl(r.necPF);$("plLiq").textContent=brl(r.plLiq);$("distr").textContent=brl(r.distr);
   [].slice.call(document.querySelectorAll("[data-pjm]")).forEach(function(td){var i=+td.getAttribute("data-pjm"),x=S.pj[i],c=cent(x.v);td.textContent=brl(x.per==="A"?Math.round(c/12):c)});
   [].slice.call(document.querySelectorAll("[data-pfm]")).forEach(function(td){var i=+td.getAttribute("data-pfm"),x=S.pf[i],c=cent(x.v);td.textContent=brl(x.per==="A"?Math.round(c/12):c)});
+  rInit();[].slice.call(document.querySelectorAll("[data-rm]")).forEach(function(td){var q=td.getAttribute("data-rm").split("|"),x=S[q[0]]&&S[q[0]][+q[1]];if(!x)return;var c=cent(x.v);td.textContent=brl(x.per==="A"?Math.round(c/12):c)});
+  function totR(a){return a.reduce(function(s,x){var c=cent(x.v);return s+(x.per==="A"?Math.round(c/12):c)},0)}
+  $("totRPJ").textContent=brl(totR(S.rpj));$("totRPF").textContent=brl(totR(S.rpf));
   $("topHora").textContent=r.ok?brl(r.H3):"R$ 0,00";
   var av="";
   if(!r.ok){
@@ -385,8 +405,8 @@ function render(){
     $("kpisHora").innerHTML="";$("cliRes").innerHTML="";
   }else{
     if(r.t===0)av+='<div class="aviso">A alíquota do DAS está em 0%. Preencha com a alíquota efetiva do seu escritório (do último PGDAS-D), senão a hora fica baixa demais.</div>';
-    if(r.dpj===0)av+='<div class="aviso">Nenhuma despesa do escritório foi preenchida. Vá na aba 1.</div>';
-    if(r.necPF===0)av+='<div class="aviso">Nenhuma despesa pessoal foi preenchida. Vá na aba 2.</div>';
+    if(r.dpj===0)av+='<div class="aviso">Nenhuma despesa da Pessoa Jurídica foi preenchida. Vá na aba 1.</div>';
+    if(r.necPF===0)av+='<div class="aviso">Nenhuma despesa pessoal foi preenchida. Vá na aba 1 e escolha Pessoa Física.</div>';
     if(r.necPF>0&&r.pl===0)av+='<div class="aviso">Sem pró-labore, toda a necessidade pessoal virá de distribuição de lucros. Confira a regra vigente para isso com o INSS e a tributação.</div>';
     $("kpisHora").innerHTML=
       '<div class="kpi"><small>Hora das despesas (só cobre custos e imposto)</small><b>'+brl(r.H1)+'</b></div>'+
@@ -433,7 +453,7 @@ function linhasCli(){$("rowsCli").innerHTML=S.cli.map(function(x,i){return '<tr>
 function params(){[].slice.call(document.querySelectorAll("[data-p]")).forEach(function(e){var k=e.getAttribute("data-p");if(e.type==="checkbox")e.checked=!!S.p[k];else e.value=S.p[k]==null?"":S.p[k]})}
 function parOk(x){var a=parseInt(x.pa,10),t=parseInt(x.pt,10);return a>=1&&t>=2&&a<=t&&t<=120?{a:a,t:t,pm:/^\d{4}-(0[1-9]|1[0-2])$/.test(x.pm||"")?x.pm:""}:null}
 function bkHtml(c,atual){bkInit();var l=S.bk[c].slice();atual=String(atual||"");if(atual&&l.map(function(n){return n.toLowerCase()}).indexOf(atual.toLowerCase())<0)l.push(atual);return '<option value="">(não informar)</option>'+l.map(function(n){return '<option'+(n.toLowerCase()===atual.toLowerCase()?" selected":"")+'>'+ESC(n)+'</option>'}).join("")}
-function pinfos(){[["pj",S.pj],["pf",S.pf]].forEach(function(z){z[1].forEach(function(x,i){var el=document.querySelector('[data-pinf="'+z[0]+'|'+i+'"]');if(!el)return;var pr=parOk(x),cp=cent(x.v),pmv=/^\d{4}-(0[1-9]|1[0-2])$/.test(x.pm||"")?x.pm:"";
+function pinfos(){rInit();[["pj",S.pj],["pf",S.pf],["rpj",S.rpj],["rpf",S.rpf]].forEach(function(z){z[1].forEach(function(x,i){var el=document.querySelector('[data-pinf="'+z[0]+'|'+i+'"]');if(!el)return;var pr=parOk(x),cp=cent(x.v),pmv=/^\d{4}-(0[1-9]|1[0-2])$/.test(x.pm||"")?x.pm:"";
  el.style.color="";
  if(!x.pa&&!x.pt){if(x.per==="A"&&cp>0){el.textContent=pmv?"Lança em "+MES[+pmv.slice(5,7)-1]+".":"Informe o mês do pagamento."}else el.textContent="";return}
  if(!pr){el.textContent="Informe atual e total (ex.: 3 de 10).";el.style.color="#B42318";return}
@@ -442,7 +462,11 @@ function pinfos(){[["pj",S.pj],["pf",S.pf]].forEach(function(z){z[1].forEach(fun
  else txt="Faltam "+qtd+(cp>0?" ("+brl(qtd*cp)+")":"");
  txt+=pmv?" · última em "+mm(addM(pmv,pr.t-pr.a)):" · informe o mês da parcela";
  el.textContent=txt})})}
-function tudo(){linhasPJ();linhasPF();linhasCli();params();pinfos();render();if(window.movIni)movIni()}
+function aplicaVis(){var v=$("mvConta").value||"PJ";document.querySelectorAll(".segbar button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-v")===v)});[["dPJ",v!=="PF"],["dPF",v!=="PJ"],["rPJ",v!=="PF"],["rPF",v!=="PJ"]].forEach(function(z){var e=$(z[0]);if(e)e.hidden=!z[1]})}
+function rInit(){if(!Array.isArray(S.rpj))S.rpj=[{n:"Honorários",v:"",per:"M"},{n:"",v:"",per:"M"},{n:"",v:"",per:"M"}];if(!Array.isArray(S.rpf))S.rpf=[{n:"Pró-labore ou retirada do escritório",v:"",per:"M"},{n:"",v:"",per:"M"}]}
+function linhasR(k){rInit();var c=k==="rpj"?"PJ":"PF";$("rows"+k.toUpperCase()).innerHTML=S[k].map(function(x,i){return '<tr><td><input type="text" data-k="'+k+'" data-i="'+i+'" data-f="n" value="'+ESC(x.n)+'"></td><td><input type="text" inputmode="decimal" data-k="'+k+'" data-i="'+i+'" data-f="v" value="'+ESC(x.v)+'" placeholder="0,00"></td><td><select data-k="'+k+'" data-i="'+i+'" data-f="per"><option value="M"'+(x.per!=="A"?" selected":"")+'>Mensal</option><option value="A"'+(x.per==="A"?" selected":"")+'>Anual</option></select></td><td style="white-space:nowrap"><input type="text" inputmode="numeric" maxlength="3" style="width:56px" placeholder="atual" title="Número da parcela que vai receber agora" data-k="'+k+'" data-i="'+i+'" data-f="pa" value="'+ESC(x.pa||"")+'"> de <input type="text" inputmode="numeric" maxlength="3" style="width:56px" placeholder="total" data-k="'+k+'" data-i="'+i+'" data-f="pt" value="'+ESC(x.pt||"")+'"> <input type="month" style="width:138px" title="Mês da parcela atual (ou mês do recebimento, se anual)" data-k="'+k+'" data-i="'+i+'" data-f="pm" value="'+ESC(x.pm||"")+'"><span class="mini" style="white-space:nowrap;margin-left:8px" data-pinf="'+k+'|'+i+'"></span></td><td><input type="text" inputmode="numeric" maxlength="2" style="width:64px" placeholder="dia" title="Dia em que recebe" data-k="'+k+'" data-i="'+i+'" data-f="dia" value="'+ESC(x.dia||"")+'"></td><td><select data-k="'+k+'" data-i="'+i+'" data-f="bk">'+bkHtml(c,x.bk)+'</select></td><td class="r" data-rm="'+k+'|'+i+'"></td><td><button class="btn perigo" type="button" data-del="'+k+'" data-i="'+i+'" aria-label="Remover receita" style="padding:5px 9px">×</button></td></tr>'}).join("")}
+function fxCatE(c,n){if(c==="PF")return /pr[óo].?labore|retirada|distribui/i.test(n)?"Pró-labore ou retirada do escritório":"Outras receitas";if(/avulso|abertura|altera/i.test(n))return "Serviços avulsos (abertura, alteração)";if(/outr/i.test(n))return "Outras receitas";return "Honorários"}
+function tudo(){rInit();aplicaVis();linhasPJ();linhasPF();linhasR("rpj");linhasR("rpf");linhasCli();params();pinfos();render();if(window.movIni)movIni()}
 document.addEventListener("input",function(e){var t=e.target;
   if(t.hasAttribute("data-k")){var k=t.getAttribute("data-k"),i=+t.getAttribute("data-i"),f=t.getAttribute("data-f");if(S[k]&&S[k][i])S[k][i][f]=t.value}
   else if(t.hasAttribute("data-p")){var p=t.getAttribute("data-p");S.p[p]=t.type==="checkbox"?t.checked:t.value}
@@ -451,11 +475,15 @@ document.addEventListener("input",function(e){var t=e.target;
   salvar();render();
 });
 document.addEventListener("change",function(e){var t=e.target;if(t.hasAttribute("data-k")||t.hasAttribute("data-p")){var ev=new Event("input",{bubbles:true});t.dispatchEvent(ev)}});
-document.addEventListener("click",function(e){var b=e.target.closest("[data-del]");if(!b)return;var k=b.getAttribute("data-del"),i=+b.getAttribute("data-i");S[k].splice(i,1);salvar();if(k==="pj")linhasPJ();else if(k==="pf")linhasPF();else linhasCli();render()});
+document.addEventListener("click",function(e){var b=e.target.closest("[data-del]");if(!b)return;var k=b.getAttribute("data-del"),i=+b.getAttribute("data-i");S[k].splice(i,1);salvar();if(k==="pj")linhasPJ();else if(k==="pf")linhasPF();else if(k==="rpj"||k==="rpf")linhasR(k);else linhasCli();render()});
+$("addRPJ").addEventListener("click",function(){rInit();S.rpj.push({n:"",v:"",per:"M"});salvar();linhasR("rpj");render()});
+$("addRPF").addEventListener("click",function(){rInit();S.rpf.push({n:"",v:"",per:"M"});salvar();linhasR("rpf");render()});
+$("impCli").addEventListener("click",function(){rInit();var n=0;S.rpj=S.rpj.filter(function(x){return String(x.n||"").trim()||cent(x.v)>0||(x.pa||x.pt)});S.cli.forEach(function(c){var nm=String(c.n||"").trim();if(!nm||!(cent(c.v)>0))return;if(S.rpj.some(function(x){return String(x.n||"").trim().toLowerCase()===nm.toLowerCase()}))return;S.rpj.push({n:nm,v:c.v,per:"M"});n++});
+ salvar();linhasR("rpj");render();locMsg("impMsg",n?(n+" cliente(s) trazido(s) da aba 4. Agora preencha o dia em que cada um paga e a forma de pagamento."):"Nenhum cliente novo na aba 4 (ou todos já estão aqui).",!!n)});
 $("addPJ").addEventListener("click",function(){S.pj.push({n:"",v:"",per:"M"});salvar();linhasPJ();render()});
 $("addPF").addEventListener("click",function(){S.pf.push({n:"",v:"",per:"M"});salvar();linhasPF();render()});
 $("addCli").addEventListener("click",function(){S.cli.push({n:"",v:"",h:""});salvar();linhasCli();render()});
-$("tabs").addEventListener("click",function(e){var b=e.target.closest("button[data-t]");if(!b)return;var t=b.getAttribute("data-t");[].slice.call($("tabs").children).forEach(function(x){x.classList.toggle("on",x===b)});["pj","pf","hora","cli","mes","mov","ajuda"].forEach(function(s){$("p-"+s).hidden=s!==t});if(t==="pj"){linhasPJ();pinfos();render()}if(t==="pf"){linhasPF();pinfos();render()}if(t==="mov"&&window.movIni)movIni()});
+$("tabs").addEventListener("click",function(e){var b=e.target.closest("button[data-t]");if(!b)return;var t=b.getAttribute("data-t");[].slice.call($("tabs").children).forEach(function(x){x.classList.toggle("on",x===b)});["pj","rec","hora","cli","mes","mov","ajuda"].forEach(function(s){$("p-"+s).hidden=s!==t});if(t==="pj"){linhasPJ();linhasPF();pinfos();render();aplicaVis()}if(t==="rec"){linhasR("rpj");linhasR("rpf");pinfos();render();aplicaVis()}if(t==="mov"&&window.movIni)movIni()});
 function msg(m){$("msg").textContent=m;clearTimeout(msg._t);msg._t=setTimeout(function(){$("msg").textContent=""},3500)}
 $("btnExp").addEventListener("click",function(){try{var b=new Blob([JSON.stringify(S)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="minha-hora-backup.json";document.body.appendChild(a);a.click();a.remove();msg("Backup baixado.")}catch(x){msg("Não foi possível baixar.")}});
 $("fileImp").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){try{var o=JSON.parse(rd.result);if(!o||!o.pj||!o.pf||!o.p)throw 0;S=o;S.cli=S.cli||[];S.mov=S.mov||[];salvar();tudo();msg("Backup restaurado.")}catch(x){msg("Arquivo inválido. Nada foi alterado.")}};rd.readAsText(f);e.target.value=""});
@@ -468,7 +496,7 @@ var CATS={
  PJ_S:["Impostos do escritório (DAS)","Sistema contábil (Domínio)","Certificado digital","Anuidade do CRC","Internet e telefone","Marketing e site","Ferramentas e assinaturas","Serviços de terceiros ou parceiros","Aluguel, coworking ou energia","Tarifas bancárias","Combustível","Material de escritório","Alvará e taxas","Cursos e capacitação","Pró-labore ou retirada para a PF","Outras despesas"],
  PF_E:["Pró-labore ou retirada do escritório","Outras receitas"],
  PF_S:["Moradia","Alimentação","Saúde","Transporte","Educação","Lazer","Parcelas e dívidas","Reserva ou investimento","Impostos pessoais","Outras despesas"]};
-var CN={PJ:"Escritório",PF:"Pessoal"},TN={E:"Entrada",S:"Saída"};
+var CN={PJ:"Pessoa Jurídica",PF:"Pessoa Física"},TN={E:"Entrada",S:"Saída"};
 var mvEd=null,mvIni=false,_db=null;
 function uid(){return "a"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 function hojeISO(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
@@ -500,20 +528,19 @@ function soma(lista){var r={PJ:{E:0,S:0},PF:{E:0,S:0},pend:{E:0,S:0}};lista.forE
 function mvRender(){mvBancoRender();
  var ano=$("mvAno").value,mes=+$("mvMes").value;
  var cont=$("mvConta").value;function okc(m){return cont==="X"||m.c===cont}
- document.querySelectorAll("#mvSeg button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-v")===cont)});
- $("mvCompCard").hidden=cont!=="X";
- if(cont==="X"){var selX=S.mov.filter(function(m){return mk(m).slice(0,4)===ano&&(mes===0||+mk(m).slice(5,7)===mes)}),tj=soma(selX.filter(function(m){return m.c==="PJ"})),tp=soma(selX.filter(function(m){return m.c==="PF"})),sb={PJ:0,PF:0};mvBancoCalc("X").forEach(function(g){sb[g.c]+=g.sal});
+ aplicaVis();
+ {var selX=S.mov.filter(function(m){return mk(m).slice(0,4)===ano&&(mes===0||+mk(m).slice(5,7)===mes)}),tj=soma(selX.filter(function(m){return m.c==="PJ"})),tp=soma(selX.filter(function(m){return m.c==="PF"})),sb={PJ:0,PF:0};mvBancoCalc("X").forEach(function(g){sb[g.c]+=g.sal});
   function cl(a,b,n,neg){return '<tr><td>'+n+'</td><td class="r">'+brl(a)+'</td><td class="r">'+brl(b)+'</td><td class="r"><b>'+brl(a+b)+'</b></td></tr>'}
-  $("mvComp").innerHTML='<thead><tr><th></th><th class="r">Escritório</th><th class="r">Pessoal</th><th class="r">Total</th></tr></thead><tbody>'+cl(tj.PJ.E,tp.PF.E,"Entrou")+cl(tj.PJ.S,tp.PF.S,"Saiu")+cl(tj.PJ.E-tj.PJ.S,tp.PF.E-tp.PF.S,"<b>Resultado</b>")+cl(tj.pend.E,tp.pend.E,"Ainda a receber (pendente)")+cl(tj.pend.S,tp.pend.S,"Ainda a pagar (pendente)")+cl(sb.PJ,sb.PF,"Saldo agora (bancos, dinheiro, reserva)")+'</tbody>'}
+  $("mvComp").innerHTML='<thead><tr><th></th><th class="r">Pessoa Jurídica</th><th class="r">Pessoa Física</th><th class="r">Total</th></tr></thead><tbody>'+cl(tj.PJ.E,tp.PF.E,"Entrou")+cl(tj.PJ.S,tp.PF.S,"Saiu")+cl(tj.PJ.E-tj.PJ.S,tp.PF.E-tp.PF.S,"<b>Resultado</b>")+cl(tj.pend.E,tp.pend.E,"Ainda a receber (pendente)")+cl(tj.pend.S,tp.pend.S,"Ainda a pagar (pendente)")+cl(sb.PJ,sb.PF,"Saldo agora (bancos, dinheiro, reserva)")+'</tbody>'}
  var doAno=S.mov.filter(function(m){return mk(m).slice(0,4)===ano&&okc(m)});
  var sel=doAno.filter(function(m){return mes===0||+mk(m).slice(5,7)===mes});
  var t=soma(sel);
  function res(c){return t[c].E-t[c].S}
  function kp(c,n){return '<div class="kpi"><small>'+n+': entrou</small><b>'+brl(t[c].E)+'</b></div><div class="kpi"><small>'+n+': saiu</small><b>'+brl(t[c].S)+'</b></div><div class="kpi dest"><small>'+n+': resultado</small><b>'+brl(res(c))+'</b></div>'}
- $("mvKpis").innerHTML=(cont!=="PF"?kp("PJ","Escritório"):"")+(cont!=="PJ"?kp("PF","Pessoal"):"")+
+ $("mvKpis").innerHTML=(cont!=="PF"?kp("PJ","Pessoa Jurídica"):"")+(cont!=="PJ"?kp("PF","Pessoa Física"):"")+
   '<div class="kpi"><small>Ainda a receber (pendente)</small><b>'+brl(t.pend.E)+'</b></div>'+
   '<div class="kpi"><small>Ainda a pagar (pendente)</small><b>'+brl(t.pend.S)+'</b></div>';
- var cols=cont==="X"?["PJ","PF"]:[cont],NM={PJ:"Escritório",PF:"Pessoal"};
+ var cols=cont==="X"?["PJ","PF"]:[cont],NM={PJ:"Pessoa Jurídica",PF:"Pessoa Física"};
  var h='<thead><tr><th>Mês</th>'+cols.map(function(c){return '<th class="r">'+NM[c]+' entrou</th><th class="r">'+NM[c]+' saiu</th><th class="r">Resultado</th>'}).join("")+'</tr></thead><tbody>';
  function lin(s,b){return cols.map(function(c){var a=brl(s[c].E),d=brl(s[c].S),r=brl(s[c].E-s[c].S);return b?'<td class="r"><b>'+a+'</b></td><td class="r"><b>'+d+'</b></td><td class="r"><b>'+r+'</b></td>':'<td class="r">'+a+'</td><td class="r">'+d+'</td><td class="r"><b>'+r+'</b></td>'}).join("")}
  var tot=soma(doAno);
@@ -578,7 +605,7 @@ function mvSalvar(){
 $("mvC").addEventListener("change",function(){mvCats();mvBcarrega("")});$("mvT").addEventListener("change",mvCats);
 $("mvSalvar").addEventListener("click",mvSalvar);$("mvHoje").addEventListener("click",function(){$("mvPd").value=hojeISO()});
 $("mvCancel").addEventListener("click",function(){mvLimpaForm();mvAviso("Alteração cancelada.",true)});
-["fSit","fTipo","fCat"].forEach(function(i){$(i).addEventListener("change",mvRender)});$("fBusca").addEventListener("input",mvRender);document.querySelectorAll("#mvSeg button").forEach(function(b){b.addEventListener("click",function(){$("mvConta").value=b.getAttribute("data-v");$("mvConta").dispatchEvent(new Event("change"))})});$("mvAno").addEventListener("change",mvRender);$("mvConta").addEventListener("change",function(){if($("mvConta").value!=="X"&&!mvEd){$("mvC").value=$("mvConta").value;if(window.mvCats)mvCats();mvBcarrega("");var vc=$("mvConta").value;["siC","trC","bkC"].forEach(function(id){$(id).value=vc});bkOpts($("siB"),vc,"",false);bkOpts($("trDe"),vc,"",false);bkOpts($("trPara"),vc,"",false)}mvRender()});$("mvMes").addEventListener("change",mvRender);
+["fSit","fTipo","fCat"].forEach(function(i){$(i).addEventListener("change",mvRender)});$("fBusca").addEventListener("input",mvRender);document.querySelectorAll(".segbar button").forEach(function(b){b.addEventListener("click",function(){var v=b.getAttribute("data-v");$("mvConta").value=v;$("mvConta").dispatchEvent(new Event("change"));aplicaVis()})});$("mvAno").addEventListener("change",mvRender);$("mvConta").addEventListener("change",function(){if($("mvConta").value!=="X"&&!mvEd){$("mvC").value=$("mvConta").value;if(window.mvCats)mvCats();mvBcarrega("");var vc=$("mvConta").value;["siC","trC","bkC"].forEach(function(id){$(id).value=vc});bkOpts($("siB"),vc,"",false);bkOpts($("trDe"),vc,"",false);bkOpts($("trPara"),vc,"",false)}mvRender()});$("mvMes").addEventListener("change",mvRender);
 $("mvLista").addEventListener("click",function(e){
  var b=e.target.closest("button");if(!b)return;
  if(b.hasAttribute("data-ver")){var w=window.open("about:blank","_blank");dbGet(b.getAttribute("data-ver")).then(function(o){if(!o){if(w)w.close();mvAviso("Anexo não encontrado neste navegador.");return}var u=URL.createObjectURL(o.blob);if(w){w.location.href=u}else{var a=document.createElement("a");a.href=u;a.download=o.nome;document.body.appendChild(a);a.click();a.remove()}}).catch(function(){if(w)w.close();mvAviso("Não foi possível abrir o anexo.")});return}
@@ -620,7 +647,7 @@ function fxCat(c,nome){var n=nome.toLowerCase(),R=c==="PJ"?[
 function fxPar(v,n){var b=Math.floor(v/n);return {b:b,u:v-b*(n-1)}}
 function pad2(n){return ("0"+n).slice(-2)}
 function fxExpected(ano){var out=[];
- [["PJ",S.pj],["PF",S.pf]].forEach(function(z){var c=z[0];z[1].forEach(function(x){
+ rInit();[["PJ",S.pj,"S"],["PF",S.pf,"S"],["PJ",S.rpj,"E"],["PF",S.rpf,"E"]].forEach(function(z){var c=z[0],tp=z[2],pre=tp==="E"?"@":"";z[1].forEach(function(x){
   var v=cent(x.v),n=String(x.n||"").trim();if(!(v>0&&n))return;
   var per=x.per==="A"?"A":"M",pr=parOk(x),pmv=/^\d{4}-(0[1-9]|1[0-2])$/.test(x.pm||"")?x.pm:"",dia=parseInt(x.dia,10),bk=String(x.bk||""),list=[];
   if(pr){var q=pr.t,base=per==="A"?fxPar(v,q):null,st=pmv||(ano+"-01");
@@ -628,13 +655,13 @@ function fxExpected(ano){var out=[];
   else if(per==="A"){list.push({cm:ano+"-"+(pmv?pmv.slice(5,7):"01"),v:v})}
   else for(var i=1;i<=12;i++)list.push({cm:ano+"-"+pad2(i),v:v});
   list.forEach(function(e){var d="";if(dia>=1&&dia<=31){var ys=+e.cm.slice(0,4),ms=+e.cm.slice(5,7);d=e.cm+"-"+pad2(Math.min(dia,new Date(ys,ms,0).getDate()))}
-   out.push({g:"fx|"+c+"|"+n+"|"+e.cm,key:c+"|"+n,c:c,n:n,k:fxCat(c,n),v:e.v,cm:e.cm,d:d,b:bk,p:e.p,q:e.q})})})});
+   out.push({g:"fx|"+c+"|"+pre+n+"|"+e.cm,key:c+"|"+pre+n,c:c,t:tp,n:n,k:tp==="E"?fxCatE(c,n):fxCat(c,n),v:e.v,cm:e.cm,d:d,b:bk,p:e.p,q:e.q})})})});
  return out}
 function fxSync(ano){S.fxDel=S.fxDel||[];var exp=fxExpected(ano),seen={},keys={},nv=0,up=0,rm=0,gi={};
  exp.forEach(function(e){seen[e.g]=1;keys[e.key]=1});
  S.mov.forEach(function(m){if(m.g)gi[m.g]=m});
  exp.forEach(function(e){var m=gi[e.g];
-  if(!m){if(S.fxDel.indexOf(e.g)>=0)return;var o={id:uid(),cm:e.cm,d:e.d,pd:"",c:e.c,t:"S",k:e.k,v:e.v,n:e.n,o:"Despesa fixa",b:e.b,a:[],g:e.g};if(e.q){o.p=e.p;o.q=e.q}S.mov.push(o);nv++;return}
+  if(!m){if(S.fxDel.indexOf(e.g)>=0)return;var o={id:uid(),cm:e.cm,d:e.d,pd:"",c:e.c,t:e.t||"S",k:e.k,v:e.v,n:e.n,o:e.t==="E"?"Receita fixa":"Despesa fixa",b:e.b,a:[],g:e.g};if(e.q){o.p=e.p;o.q=e.q}S.mov.push(o);nv++;return}
   if(m.pd||m.man)return;
   if(m.v!==e.v||(m.d||"")!==e.d||(m.b||"")!==e.b||m.p!==e.p||m.q!==e.q||m.k!==e.k){m.v=e.v;m.d=e.d;m.b=e.b;m.k=e.k;if(e.q){m.p=e.p;m.q=e.q}else{delete m.p;delete m.q}up++}});
  var keep=[];S.mov.forEach(function(m){if(m.g&&!m.pd&&!m.man&&!(m.a&&m.a.length)&&!seen[m.g]){var key=m.g.slice(3,m.g.length-8);if(m.cm.slice(0,4)===String(ano)||!keys[key]){rm++;return}}keep.push(m)});
@@ -654,8 +681,8 @@ $("mvPdf").addEventListener("click",function(){
   var doAno=S.mov.filter(function(m){return mk(m).slice(0,4)===ano&&okc(m)});
   var sel=doAno.filter(function(m){return mes===0||+mk(m).slice(5,7)===mes}).sort(function(a,b){var x=mk(a)+(a.d||""),y=mk(b)+(b.d||"");return x<y?-1:x>y?1:0});
   if(!sel.length){mvAviso("Não há lançamentos neste período para o PDF.");return}
-  var t=soma(sel),NM={PJ:"Escritório",PF:"Pessoal"},cols=cc==="X"?["PJ","PF"]:[cc];
-  var per=(mes?MES[mes-1]+" de ":"Ano ")+ano,ct=cc==="X"?"Escritório e pessoal":NM[cc];
+  var t=soma(sel),NM={PJ:"Pessoa Jurídica",PF:"Pessoa Física"},cols=cc==="X"?["PJ","PF"]:[cc];
+  var per=(mes?MES[mes-1]+" de ":"Ano ")+ano,ct=cc==="X"?"Pessoa Jurídica e Pessoa Física":NM[cc];
   var r='<h2>Entradas e saídas</h2><p class="peq">'+ESC(per)+' · '+ESC(ct)+' · Emitido em '+ESC(dbr(hojeISO()))+'</p>';
   r+='<h3>Resumo (só o que já foi pago ou recebido)</h3><table><thead><tr><th>Conta</th><th>Entrou</th><th>Saiu</th><th>Resultado</th></tr></thead><tbody>'+cols.map(function(c){return '<tr><td>'+NM[c]+'</td><td>'+brl(t[c].E)+'</td><td>'+brl(t[c].S)+'</td><td><b>'+brl(t[c].E-t[c].S)+'</b></td></tr>'}).join("")+'</tbody></table>';
   r+='<p>Ainda a receber (pendente): <b>'+brl(t.pend.E)+'</b> · Ainda a pagar (pendente): <b>'+brl(t.pend.S)+'</b></p>';
@@ -694,7 +721,7 @@ function mvBancoCalc(cont){bkInit();var L={};
  var r=Object.keys(L).map(function(k){var g=L[k];g.ini=g.si?g.si.v:0;g.sal=g.ini+g.E-g.S+g.T;return g});
  r.sort(function(a,b){return a.c<b.c?-1:a.c>b.c?1:(a.sem-b.sem)||(a.b.toLowerCase()<b.b.toLowerCase()?-1:1)});return r}
 function mvBancoRender(){
- var cont=$("mvConta").value,r=mvBancoCalc(cont),hj=hojeISO(),NMc={PJ:"Escritório",PF:"Pessoal"};
+ var cont=$("mvConta").value,r=mvBancoCalc(cont),hj=hojeISO(),NMc={PJ:"Pessoa Jurídica",PF:"Pessoa Física"};
  bkOpts($("siB"),$("siC").value,$("siB").value,false);bkOpts($("trDe"),$("trC").value,$("trDe").value,false);bkOpts($("trPara"),$("trC").value,$("trPara").value,false);
  var tl=S.tr.filter(function(t){return cont==="X"||t.c===cont}).sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:0});
  $("mvTransf").innerHTML=tl.length?tl.map(function(t){return '<tr><td>'+ESC(dbr(t.d))+'</td><td>'+ESC(CN[t.c]||"")+'</td><td>'+ESC(t.de)+'</td><td>'+ESC(t.para)+'</td><td class="r">'+brl(t.v)+'</td><td><button class="mini-btn perigo" type="button" data-trdel="'+ESC(t.id)+'">Excluir</button></td></tr>'}).join(""):'<tr><td colspan="6" class="mini">Nenhuma transferência registrada.</td></tr>';
@@ -724,7 +751,7 @@ $("mvTransf").addEventListener("click",function(e){var b=e.target.closest("butto
 $("bkAdd").addEventListener("click",function(){bkInit();var c=$("bkC").value,n=$("bkN").value.trim();
  if(!n){locMsg("bkMsg","Digite o nome da forma de pagamento (ex.: Boleto).");return}
  if(S.bk[c].some(function(x){return x.toLowerCase()===n.toLowerCase()})){locMsg("bkMsg","Essa forma de pagamento já está cadastrada nessa conta.");return}
- S.bk[c].push(n);salvar();$("bkN").value="";if($("mvConta").value!=="X"&&$("mvConta").value!==c)$("mvConta").value=c;mvBcarrega();mvRender();locMsg("bkMsg",n+" cadastrada ("+(c==="PJ"?"Escritório":"Pessoal")+"). Ela já aparece na tabela abaixo e nos formulários.",true)});
+ S.bk[c].push(n);salvar();$("bkN").value="";if($("mvConta").value!=="X"&&$("mvConta").value!==c)$("mvConta").value=c;mvBcarrega();mvRender();locMsg("bkMsg",n+" cadastrada ("+(c==="PJ"?"Pessoa Jurídica":"Pessoa Física")+"). Ela já aparece na tabela abaixo e nos formulários.",true)});
 $("siAdd").addEventListener("click",function(){bkInit();var c=$("siC").value,b=$("siB").value.trim(),d=$("siD").value,raw=$("siV").value.trim(),neg=/^-/.test(raw),v=cent(raw.replace(/^-/,""));
  if(!b){locMsg("siMsg","Escolha a forma de pagamento.");return}
  if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){locMsg("siMsg","Informe a data do saldo inicial.");return}
