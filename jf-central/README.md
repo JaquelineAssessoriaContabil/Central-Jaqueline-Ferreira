@@ -5,6 +5,7 @@ Cada simulador é um arquivo único (`index.html`), sem servidor e sem enviar da
 
 | Pasta | Simulador |
 |---|---|
+| `relatorio-retorno-cliente/` | Relatório de Retorno ao Cliente: lista item a item o que foi encontrado errado, como deve ficar, base legal e o que conversar. Modelos de erro, PDF e texto para WhatsApp. |
 | `manual-ferramentas/` | Manual das Ferramentas: lista tudo o que existe no menu, para que serve, quando usar, o que preencher e a ordem sugerida nas rotinas (emitir nota, fechar o mês, cliente novo, reforma 2027, 5x2). Com busca e PDF. |
 | `fator-r/` | Calculadora de Fator R (Simples Nacional) |
 | `jornadas-remuneracao/` | Jornadas e Remuneração (v12, 23/11/2026) |
