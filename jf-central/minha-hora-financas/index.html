@@ -123,6 +123,12 @@ body[data-tab="proposta"] #impressao{display:block}
 .tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:11.5px;font-weight:700}
 .t-ok{background:#E8F7F1;color:#0b7a55}.t-md{background:#FFF8E7;color:#8a6a1d}.t-ru{background:#FDECEA;color:#b42318}
 @media print{nav.tabs,.no-print{display:none!important}.card{break-inside:avoid}}
+
+input[type=date]{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--linha);border-radius:8px;background:#fff;color:#000}
+input[type=file]{width:100%;font:inherit;font-size:12px}
+.rolar{overflow-x:auto}
+.mini-btn{border:1px solid var(--rose-escuro);background:#fff;color:var(--rose-escuro);border-radius:6px;padding:2px 8px;font:inherit;font-size:12px;cursor:pointer;margin:0 4px 4px 0}
+.mini-btn.perigo{border-color:var(--vermelho);color:var(--vermelho)}
 </style>
 <!--JFLAY--><style>@media screen{.app,.wrap{max-width:1640px!important}}</style><!--/JFLAY--></head>
 <body>
@@ -138,6 +144,7 @@ body[data-tab="proposta"] #impressao{display:block}
   <button data-t="hora">3. Minha hora</button>
   <button data-t="cli">4. Meus clientes</button>
   <button data-t="mes">5. Divisão do mês</button>
+  <button data-t="mov">6. Entradas e saídas</button>
   <button data-t="ajuda">Passo a passo</button>
 </nav>
 
@@ -214,6 +221,35 @@ body[data-tab="proposta"] #impressao{display:block}
   </div>
 </section>
 
+<section id="p-mov" hidden>
+  <div class="card"><h2 id="mvTitulo">Lançar entrada ou saída</h2>
+    <p class="mini">Registre o que entrou e o que saiu, na hora. O dinheiro fica em centavos exatos. Anexe o comprovante, a nota ou o boleto quando tiver.</p>
+    <div class="grid">
+      <div><label for="mvD">Data</label><input type="date" id="mvD"></div>
+      <div><label for="mvC">Conta</label><select id="mvC"><option value="PJ">Escritório</option><option value="PF">Pessoal</option></select></div>
+      <div><label for="mvT">Tipo</label><select id="mvT"><option value="E">Entrada (recebi)</option><option value="S">Saída (paguei)</option></select></div>
+      <div><label for="mvK">Categoria</label><select id="mvK"></select></div>
+      <div><label for="mvV">Valor (R$)</label><input type="text" id="mvV" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+      <div><label for="mvN">Descrição</label><input type="text" id="mvN" maxlength="120" autocomplete="off"></div>
+      <div><label for="mvO">Cliente ou observação</label><input type="text" id="mvO" maxlength="120" autocomplete="off"></div>
+      <div><label for="mvA">Anexos (PDF ou foto, até 10 MB cada)</label><input type="file" id="mvA" accept="application/pdf,image/*" multiple></div>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="mvSalvar" type="button">Lançar</button><button class="btn sec2" id="mvCancel" type="button" hidden>Cancelar alteração</button></div>
+    <div id="mvMsg" class="mini" role="status" style="margin-top:8px;min-height:18px"></div>
+  </div>
+  <div class="card"><h2>Resumo</h2>
+    <div class="grid" style="max-width:480px"><div><label for="mvAno">Ano</label><select id="mvAno"></select></div><div><label for="mvMes">Mês</label><select id="mvMes"></select></div></div>
+    <div class="kpis" id="mvKpis" style="margin-top:10px"></div>
+    <div class="rolar"><table class="tbl" id="mvAnual"></table></div>
+    <p class="mini">Um pró-labore ou retirada aparece como saída do Escritório e como entrada na conta Pessoal. Confira nas duas.</p>
+  </div>
+  <div class="card"><h2>Lançamentos do período</h2>
+    <div class="rolar"><table class="tbl"><thead><tr><th>Data</th><th>Conta</th><th>Tipo</th><th>Categoria</th><th>Descrição</th><th class="r">Valor</th><th>Anexos</th><th></th></tr></thead><tbody id="mvLista"></tbody></table></div>
+    <div class="row" style="margin-top:10px"><button class="btn sec2" id="mvCsv" type="button">Baixar planilha (CSV)</button><button class="btn sec2" id="mvBkp" type="button">Backup com anexos</button><label class="btn sec2" style="margin:0">Restaurar backup com anexos<input type="file" id="mvRest" accept="application/json,.json" hidden></label></div>
+    <p class="mini">Atenção: os lançamentos e os anexos ficam só neste navegador, neste aparelho. O celular e o computador não se misturam. Se limpar os dados do navegador, perde. Baixe o backup com anexos uma vez por mês e guarde na pasta do escritório. Nada é enviado para a internet.</p>
+  </div>
+</section>
+
 <section id="p-ajuda" hidden>
   <div class="card passos"><b>Passo a passo</b>
     <ol>
@@ -222,6 +258,7 @@ body[data-tab="proposta"] #impressao{display:block}
       <li><b>Aba 3:</b> informe a alíquota efetiva do DAS do escritório, a reserva e o seu tempo. Veja as três horas: despesas, salário e completa.</li>
       <li><b>Aba 4:</b> coloque cada cliente com honorário e horas. A ferramenta mostra quem está abaixo do custo da sua hora.</li>
       <li><b>Aba 5:</b> no fim do mês, digite a receita recebida e separe o dinheiro em contas: imposto, despesas, reserva, retirada.</li>
+      <li><b>Aba 6:</b> a partir de 01/01/2027, lance cada entrada e cada saída na hora, no escritório ou no pessoal, e anexe o comprovante. O resumo mostra o mês e o ano. Baixe o backup com anexos todo mês.</li>
       <li>Ao mudar preços, volte à Calculadora de Honorários. Esta ferramenta não substitui o planejamento financeiro nem a análise tributária da contadora.</li>
     </ol>
   </div>
@@ -244,10 +281,10 @@ var ESC=function(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":
 var KEY="jf_minhahora_v1";
 var PJ0=["Sistema contábil (Domínio)","Certificado digital","Internet e telefone","Anuidade do CRC","Contador ou serviços de terceiros","Marketing e site","Ferramentas e assinaturas (incluindo IA)","Aluguel, coworking ou energia","Outras despesas"];
 var PF0=["Moradia","Alimentação","Saúde","Transporte","Educação","Lazer","Parcelas e dívidas","Outras despesas"];
-function novo(){return {pj:PJ0.map(function(n){return {n:n,v:"",per:"M"}}),pf:PF0.map(function(n){return {n:n,v:""}}),cli:[],
+function novo(){return {pj:PJ0.map(function(n){return {n:n,v:"",per:"M"}}),pf:PF0.map(function(n){return {n:n,v:""}}),cli:[],mov:[],
  p:{metaRes:"",previd:"",prolabore:"",inss:"11",tetoInss:"",irrf:"",aliq:"",reserva:"",horasDia:"8",dias:"21",fat:"60",prov:true,clientes:"",ticket:"",recMes:""}}}
 var S=novo();
-function carregar(){try{var t=localStorage.getItem(KEY);if(t){var o=JSON.parse(t);if(o&&o.pj&&o.pf&&o.p){S=o;S.cli=S.cli||[]}}}catch(e){}}
+function carregar(){try{var t=localStorage.getItem(KEY);if(t){var o=JSON.parse(t);if(o&&o.pj&&o.pf&&o.p){S=o;S.cli=S.cli||[];S.mov=S.mov||[]}}}catch(e){}}
 function salvar(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 /* dinheiro em centavos inteiros */
 function cent(v){var s=String(v==null?"":v).replace(/[^\d,.]/g,"");if(!s)return 0;var i=s.lastIndexOf(","),a,f="";if(i>=0){a=s.slice(0,i).replace(/\./g,"");f=s.slice(i+1).replace(/\./g,"")}else{a=s.replace(/\./g,"")}f=(f+"00").slice(0,2);var n=parseInt((a||"0")+f,10);return isNaN(n)?0:n}
@@ -346,7 +383,7 @@ function linhasPJ(){$("rowsPJ").innerHTML=S.pj.map(function(x,i){return '<tr><td
 function linhasPF(){$("rowsPF").innerHTML=S.pf.map(function(x,i){return '<tr><td><input type="text" data-k="pf" data-i="'+i+'" data-f="n" value="'+ESC(x.n)+'"></td><td><input type="text" inputmode="decimal" data-k="pf" data-i="'+i+'" data-f="v" value="'+ESC(x.v)+'" placeholder="0,00"></td><td><button class="btn perigo" type="button" data-del="pf" data-i="'+i+'" aria-label="Remover despesa" style="padding:5px 9px">×</button></td></tr>'}).join("")}
 function linhasCli(){$("rowsCli").innerHTML=S.cli.map(function(x,i){return '<tr><td><input type="text" data-k="cli" data-i="'+i+'" data-f="n" value="'+ESC(x.n)+'" placeholder="Nome do cliente"></td><td><input type="text" inputmode="decimal" data-k="cli" data-i="'+i+'" data-f="v" value="'+ESC(x.v)+'" placeholder="0,00"></td><td><input type="text" inputmode="decimal" data-k="cli" data-i="'+i+'" data-f="h" value="'+ESC(x.h)+'" placeholder="0"></td><td class="r" data-cv="'+i+'"></td><td></td><td><button class="btn perigo" type="button" data-del="cli" data-i="'+i+'" aria-label="Remover cliente" style="padding:5px 9px">×</button></td></tr>'}).join("")}
 function params(){[].slice.call(document.querySelectorAll("[data-p]")).forEach(function(e){var k=e.getAttribute("data-p");if(e.type==="checkbox")e.checked=!!S.p[k];else e.value=S.p[k]==null?"":S.p[k]})}
-function tudo(){linhasPJ();linhasPF();linhasCli();params();render()}
+function tudo(){linhasPJ();linhasPF();linhasCli();params();render();if(window.movIni)movIni()}
 document.addEventListener("input",function(e){var t=e.target;
   if(t.hasAttribute("data-k")){var k=t.getAttribute("data-k"),i=+t.getAttribute("data-i"),f=t.getAttribute("data-f");if(S[k]&&S[k][i])S[k][i][f]=t.value}
   else if(t.hasAttribute("data-p")){var p=t.getAttribute("data-p");S.p[p]=t.type==="checkbox"?t.checked:t.value}
@@ -358,11 +395,120 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-del]
 $("addPJ").addEventListener("click",function(){S.pj.push({n:"",v:"",per:"M"});salvar();linhasPJ();render()});
 $("addPF").addEventListener("click",function(){S.pf.push({n:"",v:""});salvar();linhasPF();render()});
 $("addCli").addEventListener("click",function(){S.cli.push({n:"",v:"",h:""});salvar();linhasCli();render()});
-$("tabs").addEventListener("click",function(e){var b=e.target.closest("button[data-t]");if(!b)return;var t=b.getAttribute("data-t");[].slice.call($("tabs").children).forEach(function(x){x.classList.toggle("on",x===b)});["pj","pf","hora","cli","mes","ajuda"].forEach(function(s){$("p-"+s).hidden=s!==t})});
+$("tabs").addEventListener("click",function(e){var b=e.target.closest("button[data-t]");if(!b)return;var t=b.getAttribute("data-t");[].slice.call($("tabs").children).forEach(function(x){x.classList.toggle("on",x===b)});["pj","pf","hora","cli","mes","mov","ajuda"].forEach(function(s){$("p-"+s).hidden=s!==t})});
 function msg(m){$("msg").textContent=m;clearTimeout(msg._t);msg._t=setTimeout(function(){$("msg").textContent=""},3500)}
 $("btnExp").addEventListener("click",function(){try{var b=new Blob([JSON.stringify(S)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="minha-hora-backup.json";document.body.appendChild(a);a.click();a.remove();msg("Backup baixado.")}catch(x){msg("Não foi possível baixar.")}});
-$("fileImp").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){try{var o=JSON.parse(rd.result);if(!o||!o.pj||!o.pf||!o.p)throw 0;S=o;S.cli=S.cli||[];salvar();tudo();msg("Backup restaurado.")}catch(x){msg("Arquivo inválido. Nada foi alterado.")}};rd.readAsText(f);e.target.value=""});
+$("fileImp").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){try{var o=JSON.parse(rd.result);if(!o||!o.pj||!o.pf||!o.p)throw 0;S=o;S.cli=S.cli||[];S.mov=S.mov||[];salvar();tudo();msg("Backup restaurado.")}catch(x){msg("Arquivo inválido. Nada foi alterado.")}};rd.readAsText(f);e.target.value=""});
 var lc=0;$("btnLimpar").addEventListener("click",function(){var b=$("btnLimpar");if(!lc){lc=setTimeout(function(){lc=0;b.textContent="Limpar tudo"},3000);b.textContent="Clique de novo para apagar tudo";return}clearTimeout(lc);lc=0;b.textContent="Limpar tudo";S=novo();salvar();tudo();msg("Dados apagados.")});
+
+/* ===== Entradas e saídas (controle a partir de 01/2027) ===== */
+var MES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+var CATS={
+ PJ_E:["Honorários","Serviços avulsos (abertura, alteração)","Outras receitas"],
+ PJ_S:["Impostos do escritório (DAS)","Sistema contábil (Domínio)","Certificado digital","Anuidade do CRC","Internet e telefone","Marketing e site","Ferramentas e assinaturas","Serviços de terceiros ou parceiros","Aluguel, coworking ou energia","Tarifas bancárias","Pró-labore ou retirada para a PF","Outras despesas"],
+ PF_E:["Pró-labore ou retirada do escritório","Outras receitas"],
+ PF_S:["Moradia","Alimentação","Saúde","Transporte","Educação","Lazer","Parcelas e dívidas","Reserva ou investimento","Impostos pessoais","Outras despesas"]};
+var CN={PJ:"Escritório",PF:"Pessoal"},TN={E:"Entrada",S:"Saída"};
+var mvEd=null,mvIni=false,_db=null;
+function uid(){return "a"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function hojeISO(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function dbr(i){var p=String(i).split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:""}
+function dbA(){return new Promise(function(res,rej){if(_db)return res(_db);if(!window.indexedDB)return rej(new Error("sem"));var r=indexedDB.open("jf_minhahora_anexos",1);r.onupgradeneeded=function(){r.result.createObjectStore("f",{keyPath:"id"})};r.onsuccess=function(){_db=r.result;res(_db)};r.onerror=function(){rej(r.error)}})}
+function dbPut(o){return dbA().then(function(d){return new Promise(function(res,rej){var t=d.transaction("f","readwrite");t.objectStore("f").put(o);t.oncomplete=function(){res()};t.onerror=function(){rej(t.error)}})})}
+function dbGet(id){return dbA().then(function(d){return new Promise(function(res,rej){var q=d.transaction("f","readonly").objectStore("f").get(id);q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}})})}
+function dbDel(id){return dbA().then(function(d){return new Promise(function(res){var t=d.transaction("f","readwrite");t.objectStore("f").delete(id);t.oncomplete=function(){res()};t.onerror=function(){res()}})}).catch(function(){})}
+function mvAviso(m,ok){var e=$("mvMsg");e.textContent=m;e.style.color=ok?"#0b7a55":"#B42318";clearTimeout(mvAviso._t);mvAviso._t=setTimeout(function(){e.textContent=""},6000)}
+function mvCats(){var k=$("mvC").value+"_"+$("mvT").value,atual=$("mvK").value;$("mvK").innerHTML=CATS[k].map(function(c){return '<option>'+ESC(c)+'</option>'}).join("");if(CATS[k].indexOf(atual)>=0)$("mvK").value=atual}
+function armar(b,texto,fn){if(b.getAttribute("data-arm")){clearTimeout(+b.getAttribute("data-arm"));b.removeAttribute("data-arm");b.textContent=b.getAttribute("data-t0");fn();return}
+ b.setAttribute("data-t0",b.textContent);b.textContent=texto;b.setAttribute("data-arm",setTimeout(function(){b.removeAttribute("data-arm");b.textContent=b.getAttribute("data-t0")},3000))}
+function anos(){var mx=2030;S.mov.forEach(function(m){var y=+String(m.d).slice(0,4);if(y>mx)mx=y});var a=[];for(var y=2027;y<=mx;y++)a.push(y);return a}
+function movIni(){
+ var ya=$("mvAno").value,ma=$("mvMes").value;
+ $("mvAno").innerHTML=anos().map(function(y){return '<option>'+y+'</option>'}).join("");
+ $("mvAno").value=ya&&anos().indexOf(+ya)>=0?ya:"2027";
+ $("mvMes").innerHTML='<option value="0">Ano inteiro</option>'+MES.map(function(m,i){return '<option value="'+(i+1)+'">'+m+'</option>'}).join("");
+ $("mvMes").value=ma||"0";
+ if(!$("mvD").value)$("mvD").value=hojeISO();
+ mvCats();mvRender();
+ if(!mvIni){mvIni=true;try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}}
+}
+function soma(lista){var r={PJ:{E:0,S:0},PF:{E:0,S:0}};lista.forEach(function(m){if(r[m.c]&&r[m.c][m.t]!=null)r[m.c][m.t]+=m.v});return r}
+function mvRender(){
+ var ano=$("mvAno").value,mes=+$("mvMes").value;
+ var doAno=S.mov.filter(function(m){return String(m.d).slice(0,4)===ano});
+ var sel=doAno.filter(function(m){return mes===0||+String(m.d).slice(5,7)===mes});
+ var t=soma(sel);
+ function res(c){return t[c].E-t[c].S}
+ $("mvKpis").innerHTML=
+  '<div class="kpi"><small>Escritório: entrou</small><b>'+brl(t.PJ.E)+'</b></div>'+
+  '<div class="kpi"><small>Escritório: saiu</small><b>'+brl(t.PJ.S)+'</b></div>'+
+  '<div class="kpi dest"><small>Escritório: resultado</small><b>'+brl(res("PJ"))+'</b></div>'+
+  '<div class="kpi"><small>Pessoal: entrou</small><b>'+brl(t.PF.E)+'</b></div>'+
+  '<div class="kpi"><small>Pessoal: saiu</small><b>'+brl(t.PF.S)+'</b></div>'+
+  '<div class="kpi dest"><small>Pessoal: resultado</small><b>'+brl(res("PF"))+'</b></div>';
+ var h='<thead><tr><th>Mês</th><th class="r">Escritório entrou</th><th class="r">Escritório saiu</th><th class="r">Resultado</th><th class="r">Pessoal entrou</th><th class="r">Pessoal saiu</th><th class="r">Resultado</th></tr></thead><tbody>';
+ var tot=soma(doAno);
+ for(var i=1;i<=12;i++){var s=soma(doAno.filter(function(m){return +String(m.d).slice(5,7)===i}));
+  h+='<tr><td>'+MES[i-1]+'</td><td class="r">'+brl(s.PJ.E)+'</td><td class="r">'+brl(s.PJ.S)+'</td><td class="r"><b>'+brl(s.PJ.E-s.PJ.S)+'</b></td><td class="r">'+brl(s.PF.E)+'</td><td class="r">'+brl(s.PF.S)+'</td><td class="r"><b>'+brl(s.PF.E-s.PF.S)+'</b></td></tr>'}
+ h+='<tr><td><b>Total '+ESC(ano)+'</b></td><td class="r"><b>'+brl(tot.PJ.E)+'</b></td><td class="r"><b>'+brl(tot.PJ.S)+'</b></td><td class="r"><b>'+brl(tot.PJ.E-tot.PJ.S)+'</b></td><td class="r"><b>'+brl(tot.PF.E)+'</b></td><td class="r"><b>'+brl(tot.PF.S)+'</b></td><td class="r"><b>'+brl(tot.PF.E-tot.PF.S)+'</b></td></tr></tbody>';
+ $("mvAnual").innerHTML=h;
+ var ord=sel.slice().sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:(a.id<b.id?1:-1)});
+ $("mvLista").innerHTML=ord.length?ord.map(function(m){
+  var an=(m.a||[]).map(function(a){return '<button class="mini-btn" type="button" data-ver="'+ESC(a.id)+'">'+ESC(a.nome)+'</button><button class="mini-btn perigo" type="button" data-rma="'+ESC(m.id)+'" data-aid="'+ESC(a.id)+'" title="Remover anexo">x</button>'}).join("");
+  return '<tr><td>'+ESC(dbr(m.d))+'</td><td>'+ESC(CN[m.c]||"")+'</td><td><span class="tag '+(m.t==="E"?"t-ok":"t-ru")+'">'+ESC(TN[m.t]||"")+'</span></td><td>'+ESC(m.k)+'</td><td>'+ESC(m.n||"")+(m.o?'<br><span class="mini">'+ESC(m.o)+'</span>':"")+'</td><td class="r"><b>'+brl(m.v)+'</b></td><td>'+an+'</td><td><button class="mini-btn" type="button" data-ed="'+ESC(m.id)+'">Editar</button><button class="mini-btn perigo" type="button" data-dl="'+ESC(m.id)+'">Excluir</button></td></tr>'}).join(""):'<tr><td colspan="8" class="mini">Nenhum lançamento neste período.</td></tr>';
+}
+function mvLimpaForm(){mvEd=null;$("mvV").value="";$("mvN").value="";$("mvO").value="";$("mvA").value="";$("mvSalvar").textContent="Lançar";$("mvCancel").hidden=true;$("mvTitulo").textContent="Lançar entrada ou saída"}
+function mvSalvar(){
+ var d=$("mvD").value,c=$("mvC").value,t=$("mvT").value,k=$("mvK").value,v=cent($("mvV").value);
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){mvAviso("Informe a data.");return}
+ if(!(v>0)){mvAviso("Informe o valor, maior que zero.");return}
+ if(!k){mvAviso("Escolha a categoria.");return}
+ var fs=[].slice.call($("mvA").files||[]);
+ for(var i=0;i<fs.length;i++){
+  if(fs[i].size>10*1024*1024){mvAviso("O arquivo "+fs[i].name+" passa de 10 MB. Nada foi salvo.");return}
+  if(!(fs[i].type==="application/pdf"||/^image\//.test(fs[i].type))){mvAviso("Só PDF ou foto. O arquivo "+fs[i].name+" não serve. Nada foi salvo.");return}
+ }
+ var novos=fs.map(function(f){return {id:uid(),nome:f.name.slice(0,80),tipo:f.type,blob:f}});
+ var gravar=novos.reduce(function(p,a){return p.then(function(){return dbPut({id:a.id,nome:a.nome,tipo:a.tipo,blob:a.blob})})},Promise.resolve());
+ gravar.then(function(){
+  var ref=novos.map(function(a){return {id:a.id,nome:a.nome,tipo:a.tipo}});
+  if(mvEd){var m=S.mov.filter(function(x){return x.id===mvEd})[0];if(m){m.d=d;m.c=c;m.t=t;m.k=k;m.v=v;m.n=$("mvN").value.trim();m.o=$("mvO").value.trim();m.a=(m.a||[]).concat(ref)}}
+  else S.mov.push({id:uid(),d:d,c:c,t:t,k:k,v:v,n:$("mvN").value.trim(),o:$("mvO").value.trim(),a:ref});
+  salvar();var edit=!!mvEd;mvLimpaForm();movIni();mvAviso(edit?"Alteração salva.":"Lançamento salvo.",true);
+ }).catch(function(){mvAviso("Não foi possível guardar o anexo neste navegador. O lançamento não foi salvo.")});
+}
+$("mvC").addEventListener("change",mvCats);$("mvT").addEventListener("change",mvCats);
+$("mvSalvar").addEventListener("click",mvSalvar);
+$("mvCancel").addEventListener("click",function(){mvLimpaForm();mvAviso("Alteração cancelada.",true)});
+$("mvAno").addEventListener("change",mvRender);$("mvMes").addEventListener("change",mvRender);
+$("mvLista").addEventListener("click",function(e){
+ var b=e.target.closest("button");if(!b)return;
+ if(b.hasAttribute("data-ver")){var w=window.open("about:blank","_blank");dbGet(b.getAttribute("data-ver")).then(function(o){if(!o){if(w)w.close();mvAviso("Anexo não encontrado neste navegador.");return}var u=URL.createObjectURL(o.blob);if(w){w.location.href=u}else{var a=document.createElement("a");a.href=u;a.download=o.nome;document.body.appendChild(a);a.click();a.remove()}}).catch(function(){if(w)w.close();mvAviso("Não foi possível abrir o anexo.")});return}
+ if(b.hasAttribute("data-rma")){var mid=b.getAttribute("data-rma"),aid=b.getAttribute("data-aid");armar(b,"Confirmar?",function(){var m=S.mov.filter(function(x){return x.id===mid})[0];if(m){m.a=(m.a||[]).filter(function(a){return a.id!==aid});salvar()}dbDel(aid).then(function(){mvRender();mvAviso("Anexo removido.",true)})});return}
+ if(b.hasAttribute("data-dl")){var id=b.getAttribute("data-dl");armar(b,"Confirmar exclusão?",function(){var m=S.mov.filter(function(x){return x.id===id})[0];S.mov=S.mov.filter(function(x){return x.id!==id});salvar();Promise.all(((m&&m.a)||[]).map(function(a){return dbDel(a.id)})).then(function(){mvRender();mvAviso("Lançamento excluído.",true)})});return}
+ if(b.hasAttribute("data-ed")){var m2=S.mov.filter(function(x){return x.id===b.getAttribute("data-ed")})[0];if(!m2)return;mvEd=m2.id;$("mvD").value=m2.d;$("mvC").value=m2.c;$("mvT").value=m2.t;mvCats();$("mvK").value=m2.k;$("mvV").value=(m2.v/100).toFixed(2).replace(".",",");$("mvN").value=m2.n||"";$("mvO").value=m2.o||"";$("mvSalvar").textContent="Salvar alteração";$("mvCancel").hidden=false;$("mvTitulo").textContent="Alterar lançamento (os anexos já existentes ficam; você pode juntar mais)";$("p-mov").scrollIntoView({behavior:"smooth"});return}
+});
+function csvc(s){s=String(s==null?"":s);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
+$("mvCsv").addEventListener("click",function(){
+ try{var ano=$("mvAno").value,mes=+$("mvMes").value;
+  var l=S.mov.filter(function(m){return String(m.d).slice(0,4)===ano&&(mes===0||+String(m.d).slice(5,7)===mes)}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});
+  var rows=[["Data","Conta","Tipo","Categoria","Descrição","Cliente ou observação","Valor","Anexos"]].concat(l.map(function(m){var v=Math.abs(m.v);return [dbr(m.d),CN[m.c],TN[m.t],m.k,m.n||"",m.o||"",(m.t==="S"?"-":"")+Math.floor(v/100)+","+("0"+(v%100)).slice(-2),(m.a||[]).map(function(a){return a.nome}).join(" | ")]}));
+  var txt="\ufeff"+rows.map(function(r){return r.map(function(c,i){return i===6&&r!==rows[0]?String(c):csvc(c)}).join(";")}).join("\r\n");
+  var b=new Blob([txt],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="entradas-saidas-"+ano+(mes?"-"+("0"+mes).slice(-2):"")+".csv";document.body.appendChild(a);a.click();a.remove();mvAviso("Planilha baixada.",true)}catch(x){mvAviso("Não foi possível baixar.")}});
+function b64(blob){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(",")[1]||"")};r.onerror=function(){rej(r.error)};r.readAsDataURL(blob)})}
+$("mvBkp").addEventListener("click",function(){
+ var ids=[];S.mov.forEach(function(m){(m.a||[]).forEach(function(a){ids.push(a)})});
+ mvAviso("Preparando o backup...",true);
+ Promise.all(ids.map(function(a){return dbGet(a.id).then(function(o){return o?b64(o.blob).then(function(d){return {id:a.id,nome:o.nome,tipo:o.tipo,b64:d}}):null})})).then(function(an){
+  var pacote={S:S,anexos:an.filter(Boolean)};
+  var b=new Blob([JSON.stringify(pacote)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="minha-hora-backup-com-anexos.json";document.body.appendChild(a);a.click();a.remove();mvAviso("Backup baixado: "+pacote.anexos.length+" anexo(s).",true)}).catch(function(){mvAviso("Não foi possível gerar o backup.")});
+});
+function deb64(d,tipo){var s=atob(d),n=s.length,u=new Uint8Array(n);for(var i=0;i<n;i++)u[i]=s.charCodeAt(i);return new Blob([u],{type:tipo})}
+$("mvRest").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();
+ rd.onload=function(){try{var o=JSON.parse(rd.result);if(!o||!o.S||!o.S.pj||!o.S.pf||!o.S.p||!Array.isArray(o.anexos))throw 0;
+  var gr=o.anexos.reduce(function(p,a){return p.then(function(){return dbPut({id:String(a.id),nome:String(a.nome).slice(0,80),tipo:String(a.tipo),blob:deb64(a.b64,String(a.tipo))})})},Promise.resolve());
+  gr.then(function(){S=o.S;S.cli=S.cli||[];S.mov=S.mov||[];salvar();tudo();mvAviso("Backup restaurado.",true)}).catch(function(){mvAviso("Não foi possível guardar os anexos. Nada foi alterado.")})
+ }catch(x){mvAviso("Arquivo inválido. Nada foi alterado.")}};rd.readAsText(f);e.target.value=""});
 carregar();tudo();
 </script>
 </body>
