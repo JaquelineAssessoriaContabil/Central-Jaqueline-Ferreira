@@ -613,13 +613,13 @@ function itensDoMes(y,m){
 }
 var MODO={parcicms:"pag",parcmei:"pag",dasmei:"pag",darfinss:"pag",darfpis:"pag",fgts:"pag",darfirpj:"pag",pgdas:"both",iss:"both"};
 function modoDe(key){return MODO[String(key).split("|")[1]]||"ent"}
-function entFeito(st,m){return m==="pag"||st.s==="ok"||st.s==="na"}
+function entFeito(st,m){return m==="pag"||st.s==="ok"||st.s==="na"||(m==="both"&&st.p==="ok")}
 function pagFeito(st,m){return m==="ent"||st.p==="ok"||st.p==="na"}
 function migraPag(){var ch=false;Object.keys(S.status).forEach(function(k){var st=S.status[k];if(modoDe(k)==="pag"&&!st.p&&(st.s==="ok"||st.s==="na")){st.p=st.s;if(st.dt)st.pdt=st.dt;ch=true}});if(ch)save()}
 function stOf(key){return S.status[key]||{s:"pend",p:"pend",obs:""}}
 function selSt(k,cls,v,lbl){return '<select data-k="'+esc(k)+'" class="'+cls+'"><option value="pend"'+(v==="ok"||v==="na"?"":" selected")+'>Pendente</option><option value="ok"'+(v==="ok"?" selected":"")+'>'+lbl+'</option><option value="na"'+(v==="na"?" selected":"")+'>Não se aplica</option></select>'}
 function sq(k,w,v,nome){var c=v==="ok"?"ok":(v==="na"?"na":"pend"),t=c==="ok"?"✔":(c==="na"?"–":"");return '<button type="button" class="sq '+c+'" data-k="'+esc(k)+'" data-w="'+w+'" title="'+nome+': '+(c==="ok"?"feito":(c==="na"?"não se aplica":"pendente"))+'. Clique para mudar." aria-label="'+nome+' '+c+'">'+t+'</button>'}
-function celEnt(k,st){return modoDe(k)==="pag"?'<span class="nota">–</span>':sq(k,"s",st.s,"Entregue")}
+function celEnt(k,st){var m=modoDe(k);if(m==="pag")return'<span class="nota">–</span>';if(m==="both"&&st.p==="ok"&&st.s!=="ok"&&st.s!=="na")return'<span class="sq ok" title="Entregue: guia paga, então a entrega foi feita pelo escritório" style="cursor:default">✔</span>';return sq(k,"s",st.s,"Entregue")}
 function celPag(k,st){return modoDe(k)==="ent"?'<span class="nota">–</span>':sq(k,"p",st.p,"Paga")}
 function hoje(){var n=new Date();return D(n.getFullYear(),n.getMonth(),n.getDate())}
 
@@ -647,7 +647,7 @@ function renderCal(){
   var nPend=0,nAtr=0,nOk=0,nEnt=0,nPg=0,rows="";
   lista.forEach(function(i){
     var st=stOf(i.key),m=modoDe(i.key),eF=entFeito(st,m),pF=pagFeito(st,m),feito=eF&&pF;
-    if(m!=="pag"&&(st.s==="ok"))nEnt++;if(m!=="ent"&&(st.p==="ok"))nPg++;
+    if(m!=="pag"&&(st.s==="ok"||entFeito(st,m)&&st.s!=="na"))nEnt++;if(m!=="ent"&&(st.p==="ok"))nPg++;
     if(feito)nOk++;else{nPend++;if(i.data<h)nAtr++}
     if(fs==="pend"&&feito)return;if(fs==="ok"&&!feito)return;if(fs==="ent"&&eF)return;if(fs==="pag"&&pF)return;
     var cls=feito?"feito":(i.data<h?"atraso":((i.data-h)/864e5<=7?"prox":""));
@@ -824,6 +824,7 @@ function colunas(tipo){if(tipo==="pag")return CP;return R.filter(function(r){ret
 function dm(iso){var a=/^\d{4}-(\d{2})-(\d{2})$/.exec(iso||"");return a?a[2]+"/"+a[1]:""}
 function sitCel(i,tipo){
   var st=stOf(i.key),v=tipo==="pag"?st.p:st.s,h=hoje();
+  if(tipo!=="pag"&&v!=="ok"&&v!=="na"&&st.p==="ok"&&modoDe(i.key)==="both")return["fe","Entregue","pela guia paga"];
   if(v==="ok")return["fe",tipo==="pag"?"Paga":"Entregue",dm(tipo==="pag"?st.pdt:st.dt)];
   if(v==="na")return["na","Não se aplica",""];
   if(!i.data)return["cf","Conferir","sem data fixa"];
