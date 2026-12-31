@@ -157,7 +157,7 @@ table.pt{border-collapse:separate;border-spacing:0;table-layout:auto}
 .cel.fe{background:#e1f0e6;color:#1b5e38}.cel.at{background:#b3261e;color:#fff}.cel.bv{background:#fbe9bd;color:#5c3d00}.cel.fu{background:#f4f1f0;color:#4d4543}.cel.na{background:none;color:#6f6360;font-weight:400}.cel.cf{background:#fff;border:1.5px dashed #a08a86;color:#4d4543}
 .cel:hover{filter:brightness(.95)}.cel:focus-visible,.pt .en:focus-visible,.seg button:focus-visible,.pres button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
 .pt.ano .cel{min-width:62px;font-size:14px;padding:4px 2px}.pt.ano td:first-child{min-width:190px;font-weight:600}
-.pt .vz{color:#cbbab7}
+.pt .vz{color:#8E6F6B;font-weight:700;font-size:18px}
 .pdica{color:var(--muted);font-size:14px;margin:12px 0 0}
 .gav{position:fixed;inset:0 0 0 auto;width:min(440px,100vw);background:#fff;border-left:4px solid var(--gold);box-shadow:-8px 0 30px rgba(0,0,0,.2);padding:20px 22px;overflow:auto;z-index:30}
 .gav[hidden]{display:none}
@@ -853,13 +853,13 @@ function renderPn(){
   if(ano){
     h='<thead><tr><th>Obrigação</th>'+MESES.map(function(m){return '<th>'+m.slice(0,3)+'</th>'}).join("")+'</tr></thead><tbody>';var tem=false;
     cols.forEach(function(c){var l=it.filter(function(i){return c[2].indexOf(i.r.id)>=0});if(!l.length||!passa(l))return;tem=true;
-      h+='<tr><td>'+esc(c[1])+'</td>';for(var m=1;m<=12;m++){var x=l.filter(function(i){return refYM(i.comp)===PN.y*12+m});h+='<td>'+(x.length?x.map(function(i){return celBtn(i,PN.tipo,true)}).join(""):'<span class="vz">·</span>')+'</td>'}h+='</tr>'});
+      h+='<tr><td>'+esc(c[1])+'</td>';for(var m=1;m<=12;m++){var x=l.filter(function(i){return refYM(i.comp)===PN.y*12+m});h+='<td>'+(x.length?x.map(function(i){return celBtn(i,PN.tipo,true)}).join(""):'<span class="vz" title="A empresa não tem esta obrigação">—</span>')+'</td>'}h+='</tr>'});
     if(!tem)h+='<tr><td colspan="13" class="vazio">Nada para mostrar.</td></tr>'
   }else{
     cols=cols.filter(function(c){return it.some(function(i){return c[2].indexOf(i.r.id)>=0})});
     h='<thead><tr><th>Empresa</th>'+cols.map(function(c){return '<th>'+esc(c[1])+'</th>'}).join("")+'</tr></thead><tbody>';var n=0;
     S.empresas.forEach(function(em){if(em.inativa)return;var l=it.filter(function(i){return i.e.id===em.id});if(!l.length||!passa(l))return;n++;
-      h+='<tr><td><button type="button" class="en" data-emp="'+esc(em.id)+'" title="Ver o ano desta empresa">'+esc(em.nome)+'</button>'+cnpjBtn(em)+'</td>'+cols.map(function(c){var x=l.filter(function(i){return c[2].indexOf(i.r.id)>=0});return '<td>'+(x.length?x.map(function(i){return celBtn(i,PN.tipo)}).join(""):'<span class="vz">·</span>')+'</td>'}).join("")+'</tr>'});
+      h+='<tr><td><button type="button" class="en" data-emp="'+esc(em.id)+'" title="Ver o ano desta empresa">'+esc(em.nome)+'</button>'+cnpjBtn(em)+'</td>'+cols.map(function(c){var x=l.filter(function(i){return c[2].indexOf(i.r.id)>=0});return '<td>'+(x.length?x.map(function(i){return celBtn(i,PN.tipo)}).join(""):'<span class="vz" title="A empresa não tem esta obrigação">—</span>')+'</td>'}).join("")+'</tr>'});
     if(!n)h+='<tr><td colspan="'+(cols.length+1)+'" class="vazio">Nenhuma empresa '+(PN.fil?"nesta situação.":"com obrigação neste mês.")+'</td></tr>'}
   T.innerHTML=h+'</tbody>';
   $("pnDica").textContent=ano?"Clique em um mês para ver os detalhes ou mudar a situação.":"O mês é o de competência. Clique na situação para ver os detalhes ou mudar; clique no nome para ver o ano da empresa."}
