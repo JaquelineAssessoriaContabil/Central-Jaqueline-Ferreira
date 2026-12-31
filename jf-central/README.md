@@ -5,6 +5,7 @@ Cada simulador é um arquivo único (`index.html`), sem servidor e sem enviar da
 
 | Pasta | Simulador |
 |---|---|
+| `manual-ferramentas/` | Manual das Ferramentas: lista tudo o que existe no menu, para que serve, quando usar, o que preencher e a ordem sugerida nas rotinas (emitir nota, fechar o mês, cliente novo, reforma 2027, 5x2). Com busca e PDF. |
 | `fator-r/` | Calculadora de Fator R (Simples Nacional) |
 | `jornadas-remuneracao/` | Jornadas e Remuneração (v12, 23/11/2026) |
 | `papelada-5x2/` | Papelada da Jornada 5x2: por funcionário, gera termo aditivo (2 vias), comunicado, recibo de ciência, acordo de banco de horas e contrato de experiência na jornada de 42 h; e, para a empresa, comunicado do mural, quadro de horário e resumo para o eSocial. Confere 42 h, 8h24, 2 folgas, intervalo e 11 h entre jornadas. |
