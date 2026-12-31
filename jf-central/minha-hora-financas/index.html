@@ -525,7 +525,7 @@ $("colEntGo").addEventListener("click",function(){var mes=$("colMes").value,ds=$
 $("addPJ").addEventListener("click",function(){S.pj.push({n:"",v:"",per:"M"});salvar();linhasPJ();render()});
 $("addPF").addEventListener("click",function(){S.pf.push({n:"",v:"",per:"M"});salvar();linhasPF();render()});
 $("addCli").addEventListener("click",function(){S.cli.push({n:"",v:"",h:""});salvar();linhasCli();render()});
-$("tabs").addEventListener("click",function(e){var b=e.target.closest("button[data-t]");if(!b)return;var t=b.getAttribute("data-t");[].slice.call($("tabs").children).forEach(function(x){x.classList.toggle("on",x===b)});["pj","rec","hora","cli","mes","mov","ajuda"].forEach(function(s){$("p-"+s).hidden=s!==t});if(t==="pj"){linhasPJ();linhasPF();pinfos();render();aplicaVis()}if(t==="rec"){linhasR("rpj");linhasR("rpf");pinfos();render();aplicaVis()}if(t==="mov"&&window.movIni)movIni()});
+$("tabs").addEventListener("click",function(e){var b=e.target.closest("button[data-t]");if(!b)return;var t=b.getAttribute("data-t");try{localStorage.setItem("jf_minhahora_aba",t)}catch(x){}[].slice.call($("tabs").children).forEach(function(x){x.classList.toggle("on",x===b)});["pj","rec","hora","cli","mes","mov","ajuda"].forEach(function(s){$("p-"+s).hidden=s!==t});if(t==="pj"){linhasPJ();linhasPF();pinfos();render();aplicaVis()}if(t==="rec"){linhasR("rpj");linhasR("rpf");pinfos();render();aplicaVis()}if(t==="mov"&&window.movIni)movIni()});
 function msg(m){$("msg").textContent=m;clearTimeout(msg._t);msg._t=setTimeout(function(){$("msg").textContent=""},3500)}
 $("btnExp").addEventListener("click",function(){try{var b=new Blob([JSON.stringify(S)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="minha-hora-backup.json";document.body.appendChild(a);a.click();a.remove();msg("Backup baixado.")}catch(x){msg("Não foi possível baixar.")}});
 $("fileImp").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){try{var o=JSON.parse(rd.result);if(!o||!o.pj||!o.pf||!o.p)throw 0;S=o;S.cli=S.cli||[];S.mov=S.mov||[];salvar();tudo();msg("Backup restaurado.")}catch(x){msg("Arquivo inválido. Nada foi alterado.")}};rd.readAsText(f);e.target.value=""});
@@ -819,6 +819,7 @@ $("mvBanco").addEventListener("click",function(e){var b=e.target.closest("button
    if(usa){mvAviso("Essa forma de pagamento já tem lançamento ou saldo inicial. Para tirar do cadastro, primeiro troque a forma desses lançamentos e exclua o saldo inicial.");return}
    S.bk[c]=S.bk[c].filter(function(x){return x.toLowerCase()!==n.toLowerCase()});salvar();mvBcarrega();mvRender();mvAviso("Forma de pagamento tirada do cadastro.",true)})}});
 carregar();tudo();
+try{var ab=localStorage.getItem("jf_minhahora_aba"),bt=ab&&document.querySelector('#tabs button[data-t="'+ab+'"]');if(bt&&ab!=="pj")bt.click()}catch(x){}
 </script>
 </body>
 </html>
