@@ -263,6 +263,10 @@ input[type=file]{width:100%;font:inherit;font-size:12px}
     <div class="rolar"><table class="tbl" id="mvAnual"></table></div>
     <p class="mini">O resumo soma por mês (competência) só o que já foi pago ou recebido. O que ainda não foi pago aparece à parte, como pendente. Um pró-labore ou retirada aparece como saída do Escritório e como entrada na conta Pessoal.</p>
   </div>
+  <div class="card"><h2>Resumo por forma de pagamento</h2>
+    <div class="rolar"><table class="tbl comp" id="mvPorForma"></table></div>
+    <p class="mini">Soma do período escolhido (ano e mês acima) e da conta escolhida na barra do topo. Entrou e Saiu são só o que já foi recebido ou pago; o que falta fica em "A pagar" e "A receber". O saldo de cada uma, com saldo inicial e transferências, está no quadro logo abaixo.</p>
+  </div>
   <div class="card"><h2>Formas de pagamento e contas: como está cada uma</h2>
     <p class="mini">Cadastre as formas de pagamento de cada conta (escritório e pessoal): banco, dinheiro, boleto, cartão, reserva... Informe o saldo inicial de cada uma (ex.: 01/01/2027) e a ferramenta mostra o saldo de agora: saldo inicial + o que entrou − o que saiu (só o que está marcado como pago). Saldo negativo: coloque - na frente do valor. A forma de pagamento de cada lançamento você escolhe no formulário de cima.</p>
     <div class="grid" style="max-width:720px"><div><label for="bkC">Conta</label><select id="bkC"><option value="PJ">Escritório (PJ)</option><option value="PF">Pessoal (PF)</option></select></div><div><label for="bkN">Nova forma de pagamento</label><input type="text" id="bkN" maxlength="40" autocomplete="off" placeholder="Ex.: Sicoob"></div></div>
@@ -516,6 +520,9 @@ function mvRender(){mvBancoRender();
  for(var i=1;i<=12;i++){var s=soma(doAno.filter(function(m){return +mk(m).slice(5,7)===i}));h+='<tr><td>'+MES[i-1]+'</td>'+lin(s,false)+'</tr>'}
  h+='<tr><td><b>Total '+ESC(ano)+'</b></td>'+lin(tot,true)+'</tr></tbody>';
  $("mvAnual").innerHTML=h;
+ var pf={};sel.forEach(function(m){var f=String(m.b||"").trim()||"Sem forma de pagamento",k=m.c+"|"+f.toLowerCase(),g=pf[k]||(pf[k]={c:m.c,f:f,E:0,S:0,pE:0,pS:0});if(m.pd){if(m.t==="E")g.E+=m.v;else g.S+=m.v}else{if(m.t==="E")g.pE+=m.v;else g.pS+=m.v}});
+ var pfl=Object.keys(pf).map(function(k){return pf[k]}).sort(function(a,b){return a.c<b.c?-1:a.c>b.c?1:(a.f.toLowerCase()<b.f.toLowerCase()?-1:1)}),pt={E:0,S:0,pE:0,pS:0};
+ $("mvPorForma").innerHTML=pfl.length?'<thead><tr><th>Forma de pagamento</th>'+(cont==="X"?'<th>Conta</th>':'')+'<th class="r">Entrou</th><th class="r">Saiu</th><th class="r">Resultado</th><th class="r">A receber</th><th class="r">A pagar</th></tr></thead><tbody>'+pfl.map(function(g){pt.E+=g.E;pt.S+=g.S;pt.pE+=g.pE;pt.pS+=g.pS;return '<tr><td>'+ESC(g.f)+'</td>'+(cont==="X"?'<td>'+ESC(CN[g.c]||"")+'</td>':'')+'<td class="r">'+brl(g.E)+'</td><td class="r">'+brl(g.S)+'</td><td class="r"><b>'+brl(g.E-g.S)+'</b></td><td class="r">'+brl(g.pE)+'</td><td class="r">'+brl(g.pS)+'</td></tr>'}).join("")+'<tr><td colspan="'+(cont==="X"?2:1)+'"><b>Total</b></td><td class="r"><b>'+brl(pt.E)+'</b></td><td class="r"><b>'+brl(pt.S)+'</b></td><td class="r"><b>'+brl(pt.E-pt.S)+'</b></td><td class="r"><b>'+brl(pt.pE)+'</b></td><td class="r"><b>'+brl(pt.pS)+'</b></td></tr></tbody>':'<tbody><tr><td class="mini">Nenhum lançamento neste período.</td></tr></tbody>';
  var ord=sel.slice().sort(function(a,b){var x=mk(a)+(a.d||""),y=mk(b)+(b.d||"");return x<y?-1:x>y?1:(a.id<b.id?-1:1)});
  var fcOld=$("fCat").value,cs={};ord.forEach(function(m){cs[m.k||""]=1});
  $("fCat").innerHTML='<option value="">Todas</option>'+Object.keys(cs).filter(Boolean).sort().map(function(k){return '<option>'+ESC(k)+'</option>'}).join("");
