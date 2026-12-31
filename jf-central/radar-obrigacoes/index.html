@@ -86,6 +86,7 @@ button.sq:hover{filter:brightness(1.1)}button.sq:focus-visible{outline:3px solid
 .s{font-weight:700}.s.sim{color:var(--ok)}.s.cf{color:var(--warn)}.s.nao{color:#c9bcb9}
 .leg{font-size:13px;color:var(--muted);margin:8px 0}
 .nota{font-size:13px;color:var(--muted)}
+.cnpjc{font:inherit;font-size:12.5px;color:var(--muted);background:none;border:0;border-bottom:1px dotted var(--muted);padding:0;cursor:pointer;letter-spacing:.3px}.cnpjc:hover{color:#000}.cnpjc.ok{color:#1e6b3a;font-weight:700;border-bottom-color:transparent}
 .printhead,.printfoot,.obsP{display:none}
 .vazio{padding:18px;color:var(--muted);text-align:center}
 a{color:var(--rose-d)}
@@ -676,7 +677,7 @@ function renderMx(){
   R.forEach(function(r){h+='<th class="v"><span>'+esc(r.curto)+'</span></th>'});
   h+='</tr></thead><tbody>';
   S.empresas.forEach(function(e){
-    h+='<tr><td class="e">'+esc(e.nome)+'<br><span class="nota">'+esc(REGN[e.reg]||"")+(e.inativa?" • pausada":"")+(e.ini?" • começa em "+esc(e.ini.slice(5)+"/"+e.ini.slice(0,4)):"")+'</span></td>';
+    h+='<tr><td class="e">'+esc(e.nome)+cnpjBtn(e)+'<br><span class="nota">'+esc(REGN[e.reg]||"")+(e.inativa?" • pausada":"")+(e.ini?" • começa em "+esc(e.ini.slice(5)+"/"+e.ini.slice(0,4)):"")+'</span></td>';
     R.forEach(function(r){var q=r.q(e);var s=e.inativa?"nao":q[0];var ch=s==="sim"?"●":s==="confirmar"?"?":"–";var cl=s==="sim"?"sim":s==="confirmar"?"cf":"nao";
       h+='<td><span class="s '+cl+'" title="'+esc(q[1]||"")+'">'+ch+'</span></td>'});
     h+='</tr>'});
@@ -689,6 +690,12 @@ function montaChecks(){
   var h="";FLAGS.forEach(function(f){h+='<label><input type="checkbox" data-f="'+f[0]+'"><span>'+esc(f[1])+(f[2]?'<small>'+esc(f[2])+'</small>':"")+'</span></label>'});
   h+='<label><input type="checkbox" data-f="inativa"><span>Pausar esta empresa<small>(baixa, suspensão ou cliente que saiu: some do calendário, sem apagar)</small></span></label>';
   $("eChecks").innerHTML=h}
+function cnpjBtn(e){var d=String(e&&e.cnpj||"").replace(/\D/g,"");return d?'<br><button type="button" class="cnpjc" data-cp="'+d+'" title="Clique para copiar o CNPJ (só números)">'+d+'</button>':""}
+function copiaCnpj(b){var d=b.getAttribute("data-cp"),t0=b.textContent;
+ function ok(){b.textContent="Copiado!";b.classList.add("ok");setTimeout(function(){b.textContent=t0;b.classList.remove("ok")},1200)}
+ function man(){var ta=document.createElement("textarea");ta.value=d;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");ok()}catch(x){aviso("Não consegui copiar. CNPJ: "+d,"aviso")}document.body.removeChild(ta)}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(d).then(ok,man)}else man()}
+document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("button.cnpjc");if(b){ev.stopPropagation();copiaCnpj(b)}},true);
 function mascCnpj(v){v=v.replace(/\D/g,"").slice(0,14);var o=v;if(v.length>12)o=v.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{0,2})/,"$1.$2.$3/$4-$5");else if(v.length>8)o=v.replace(/(\d{2})(\d{3})(\d{3})(\d{0,4})/,"$1.$2.$3/$4");else if(v.length>5)o=v.replace(/(\d{2})(\d{3})(\d{0,3})/,"$1.$2.$3");else if(v.length>2)o=v.replace(/(\d{2})(\d{0,3})/,"$1.$2");return o}
 function cnpjOk(v){var d=v.replace(/\D/g,"");if(d.length!==14||/^(\d)\1+$/.test(d))return false;function dv(n){var p=n-7,s=0;for(var i=0;i<n;i++){s+=+d[i]*p--;if(p<2)p=9}var r=s%11;return r<2?0:11-r}return dv(12)===+d[12]&&dv(13)===+d[13]}
 function limpaForm(){editId=null;$("eNome").value="";$("eCnpj").value="";$("eReg").value="simples";$("eUF").value="SC";$("eMun").value="Videira";$("eIni").value="";$("ePl").value="";$("ePi1").value="";$("ePi2").value="";document.querySelectorAll("#eChecks input").forEach(function(c){c.checked=false});$("eModo").textContent=""}
@@ -779,7 +786,7 @@ function renderCdig(){
   function sel(key,w,v,ops){return '<select class="dIn" data-k="'+esc(key)+'" data-w="'+w+'" aria-label="'+w+'">'+ops.map(function(o){return '<option value="'+esc(o[0])+'"'+(v===o[0]?" selected":"")+'>'+esc(o[1])+'</option>'}).join("")+'</select>'}
   tit.forEach(function(e){
     var c=(S.cdig||{})[e.id]||{},st=cdSit(c.val);k[st[0]]++;
-    rows+='<tr><td class="emp" title="'+esc(e.nome)+'">'+esc(e.nome)+'</td>'
+    rows+='<tr><td class="emp" title="'+esc(e.nome)+'">'+esc(e.nome)+cnpjBtn(e)+'</td>'
      +'<td>'+sel(e.id,"tipo",c.tipo||"",[["","–"],["a1","A1 (arquivo)"],["a3","A3 (token ou cartão)"],["nuvem","Em nuvem"],["nao","Não tem"]])+'</td>'
      +'<td><span class="cstat '+st[0]+'">'+esc(st[1])+'</span></td>'
      +'<td><input type="date" class="dIn" data-k="'+esc(e.id)+'" data-w="val" value="'+esc(c.val||"")+'" aria-label="Validade do certificado"></td>'
@@ -800,7 +807,7 @@ function renderCert(){
     if(ft&&t[0]!==ft)return;var key=e.id+"|"+t[0],c=S.cert[key]||{},st=cSit(c);
     if(st[0]==="ok")k.ok++;else if(st[0]==="br")k.br++;else if(st[0]==="po")k.po++;else k.ve++;
     if(fm==="prob"&&st[2]===1)return;if(fm==="venc"&&st[0]!=="ve"&&st[0]!=="sem")return;if(fm==="breve"&&st[0]!=="br")return;if(fm==="pos"&&st[0]!=="po")return;
-    rows+='<tr><td class="emp" title="'+esc(e.nome)+'">'+esc(e.nome)+'</td><td>'+esc(t[1])+'</td><td><span class="cstat '+st[0]+'">'+esc(st[1])+'</span></td>'
+    rows+='<tr><td class="emp" title="'+esc(e.nome)+'">'+esc(e.nome)+cnpjBtn(e)+'</td><td>'+esc(t[1])+'</td><td><span class="cstat '+st[0]+'">'+esc(st[1])+'</span></td>'
      +'<td><input type="date" class="cIn" data-k="'+esc(key)+'" data-w="emi" value="'+esc(c.emi||"")+'" aria-label="Data de emissão"></td>'
      +'<td><input type="date" class="cIn" data-k="'+esc(key)+'" data-w="val" value="'+esc(c.val||"")+'" aria-label="Validade"></td>'
      +'<td><input type="text" class="cIn cNum" data-k="'+esc(key)+'" data-w="num" maxlength="60" value="'+esc(c.num||"")+'" placeholder="nº ou código"></td>'
@@ -852,7 +859,7 @@ function renderPn(){
     cols=cols.filter(function(c){return it.some(function(i){return c[2].indexOf(i.r.id)>=0})});
     h='<thead><tr><th>Empresa</th>'+cols.map(function(c){return '<th>'+esc(c[1])+'</th>'}).join("")+'</tr></thead><tbody>';var n=0;
     S.empresas.forEach(function(em){if(em.inativa)return;var l=it.filter(function(i){return i.e.id===em.id});if(!l.length||!passa(l))return;n++;
-      h+='<tr><td><button type="button" class="en" data-emp="'+esc(em.id)+'" title="Ver o ano desta empresa">'+esc(em.nome)+'</button></td>'+cols.map(function(c){var x=l.filter(function(i){return c[2].indexOf(i.r.id)>=0});return '<td>'+(x.length?x.map(function(i){return celBtn(i,PN.tipo)}).join(""):'<span class="vz">·</span>')+'</td>'}).join("")+'</tr>'});
+      h+='<tr><td><button type="button" class="en" data-emp="'+esc(em.id)+'" title="Ver o ano desta empresa">'+esc(em.nome)+'</button>'+cnpjBtn(em)+'</td>'+cols.map(function(c){var x=l.filter(function(i){return c[2].indexOf(i.r.id)>=0});return '<td>'+(x.length?x.map(function(i){return celBtn(i,PN.tipo)}).join(""):'<span class="vz">·</span>')+'</td>'}).join("")+'</tr>'});
     if(!n)h+='<tr><td colspan="'+(cols.length+1)+'" class="vazio">Nenhuma empresa '+(PN.fil?"nesta situação.":"com obrigação neste mês.")+'</td></tr>'}
   T.innerHTML=h+'</tbody>';
   $("pnDica").textContent=ano?"Clique em um mês para ver os detalhes ou mudar a situação.":"O mês é o de competência. Clique na situação para ver os detalhes ou mudar; clique no nome para ver o ano da empresa."}
