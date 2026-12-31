@@ -242,6 +242,13 @@ input[type=file]{width:100%;font:inherit;font-size:12px}
     <div class="row" style="margin-top:10px"><button class="btn" id="mvSalvar" type="button">Lançar</button><button class="btn sec2" id="mvCancel" type="button" hidden>Cancelar alteração</button></div>
     <div id="mvMsg" class="mini" role="status" style="margin-top:8px;min-height:18px"></div>
   </div>
+  <div class="card"><h2>Despesas fixas do ano (vêm da aba 1 e da aba 2)</h2>
+    <p class="mini">Vale para as despesas do escritório (PJ) e as pessoais (PF), cada uma na sua conta. Marque as que quer lançar e escolha como paga: <b>Mensal</b> (12 lançamentos), <b>Anual</b> (1 lançamento com o valor cheio) ou <b>Parcelado</b> (você informa o valor total e em quantas vezes; a ferramenta calcula cada parcela). Informe o dia do vencimento. Tudo entra como pendente. Se clicar de novo, não repete o que já foi criado.</p>
+    <div class="grid" style="max-width:240px"><div><label for="mvFxAno">Ano</label><select id="mvFxAno"></select></div></div>
+    <div class="rolar"><table class="tbl" style="margin-top:8px"><thead><tr><th></th><th>Despesa</th><th>Conta</th><th class="r">Valor</th><th>Como paga</th><th>Vezes</th><th>Cada parcela</th><th>Dia do vencimento</th><th>Mês (anual ou 1ª parcela)</th></tr></thead><tbody id="mvFx"></tbody></table></div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="mvFxGo" type="button">Criar os lançamentos pendentes</button></div>
+    <div id="mvFxMsg" class="mini" role="status" style="margin-top:8px;min-height:18px"></div>
+  </div>
   <div class="card"><h2>Resumo</h2>
     <div class="grid" style="max-width:480px"><div><label for="mvAno">Ano</label><select id="mvAno"></select></div><div><label for="mvMes">Mês</label><select id="mvMes"></select></div></div>
     <div class="kpis" id="mvKpis" style="margin-top:10px"></div>
@@ -267,7 +274,7 @@ input[type=file]{width:100%;font:inherit;font-size:12px}
       <li><b>Aba 3:</b> informe a alíquota efetiva do DAS do escritório, a reserva e o seu tempo. Veja as três horas: despesas, salário e completa.</li>
       <li><b>Aba 4:</b> coloque cada cliente com honorário e horas. A ferramenta mostra quem está abaixo do custo da sua hora.</li>
       <li><b>Aba 5:</b> no fim do mês, digite a receita recebida e separe o dinheiro em contas: imposto, despesas, reserva, retirada.</li>
-      <li><b>Aba 6:</b> a partir de 01/01/2027, lance cada entrada e cada saída, no escritório ou no pessoal, com o mês (ex.: 01/2027), o vencimento e o dia em que foi paga. Se ainda não pagou, deixe em branco e depois clique em "Paga". Anexe o comprovante. Se for parcelado, informe o valor da parcela, o mês e o vencimento da primeira e em quantas vezes: a ferramenta cria todas as parcelas, uma por mês, como pendentes. O resumo mostra o mês e o ano. Baixe o backup com anexos todo mês.</li>
+      <li><b>Aba 6:</b> a partir de 01/01/2027, lance cada entrada e cada saída, no escritório ou no pessoal, com o mês (ex.: 01/2027), o vencimento e o dia em que foi paga. Se ainda não pagou, deixe em branco e depois clique em "Paga". Anexe o comprovante. Para as despesas fixas, use o quadro "Despesas fixas do ano": ele cria os lançamentos a partir das abas 1 e 2. Se for parcelado, informe o valor da parcela, o mês e o vencimento da primeira e em quantas vezes: a ferramenta cria todas as parcelas, uma por mês, como pendentes. O resumo mostra o mês e o ano. Baixe o backup com anexos todo mês.</li>
       <li>Ao mudar preços, volte à Calculadora de Honorários. Esta ferramenta não substitui o planejamento financeiro nem a análise tributária da contadora.</li>
     </ol>
   </div>
@@ -404,7 +411,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-del]
 $("addPJ").addEventListener("click",function(){S.pj.push({n:"",v:"",per:"M"});salvar();linhasPJ();render()});
 $("addPF").addEventListener("click",function(){S.pf.push({n:"",v:""});salvar();linhasPF();render()});
 $("addCli").addEventListener("click",function(){S.cli.push({n:"",v:"",h:""});salvar();linhasCli();render()});
-$("tabs").addEventListener("click",function(e){var b=e.target.closest("button[data-t]");if(!b)return;var t=b.getAttribute("data-t");[].slice.call($("tabs").children).forEach(function(x){x.classList.toggle("on",x===b)});["pj","pf","hora","cli","mes","mov","ajuda"].forEach(function(s){$("p-"+s).hidden=s!==t})});
+$("tabs").addEventListener("click",function(e){var b=e.target.closest("button[data-t]");if(!b)return;var t=b.getAttribute("data-t");[].slice.call($("tabs").children).forEach(function(x){x.classList.toggle("on",x===b)});["pj","pf","hora","cli","mes","mov","ajuda"].forEach(function(s){$("p-"+s).hidden=s!==t});if(t==="mov"&&window.movIni)movIni()});
 function msg(m){$("msg").textContent=m;clearTimeout(msg._t);msg._t=setTimeout(function(){$("msg").textContent=""},3500)}
 $("btnExp").addEventListener("click",function(){try{var b=new Blob([JSON.stringify(S)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="minha-hora-backup.json";document.body.appendChild(a);a.click();a.remove();msg("Backup baixado.")}catch(x){msg("Não foi possível baixar.")}});
 $("fileImp").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){try{var o=JSON.parse(rd.result);if(!o||!o.pj||!o.pf||!o.p)throw 0;S=o;S.cli=S.cli||[];S.mov=S.mov||[];salvar();tudo();msg("Backup restaurado.")}catch(x){msg("Arquivo inválido. Nada foi alterado.")}};rd.readAsText(f);e.target.value=""});
@@ -414,7 +421,7 @@ var lc=0;$("btnLimpar").addEventListener("click",function(){var b=$("btnLimpar")
 var MES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 var CATS={
  PJ_E:["Honorários","Serviços avulsos (abertura, alteração)","Outras receitas"],
- PJ_S:["Impostos do escritório (DAS)","Sistema contábil (Domínio)","Certificado digital","Anuidade do CRC","Internet e telefone","Marketing e site","Ferramentas e assinaturas","Serviços de terceiros ou parceiros","Aluguel, coworking ou energia","Tarifas bancárias","Pró-labore ou retirada para a PF","Outras despesas"],
+ PJ_S:["Impostos do escritório (DAS)","Sistema contábil (Domínio)","Certificado digital","Anuidade do CRC","Internet e telefone","Marketing e site","Ferramentas e assinaturas","Serviços de terceiros ou parceiros","Aluguel, coworking ou energia","Tarifas bancárias","Combustível","Material de escritório","Alvará e taxas","Cursos e capacitação","Pró-labore ou retirada para a PF","Outras despesas"],
  PF_E:["Pró-labore ou retirada do escritório","Outras receitas"],
  PF_S:["Moradia","Alimentação","Saúde","Transporte","Educação","Lazer","Parcelas e dívidas","Reserva ou investimento","Impostos pessoais","Outras despesas"]};
 var CN={PJ:"Escritório",PF:"Pessoal"},TN={E:"Entrada",S:"Saída"};
@@ -442,7 +449,7 @@ function movIni(){
  $("mvMes").innerHTML='<option value="0">Ano inteiro</option>'+MES.map(function(m,i){return '<option value="'+(i+1)+'">'+m+'</option>'}).join("");
  $("mvMes").value=ma||"0";
  if(!$("mvM").value)$("mvM").value=hojeISO().slice(0,7);
- mvCats();mvRender();
+ mvCats();mvRender();fxRender();
  if(!mvIni){mvIni=true;try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}}
 }
 function soma(lista){var r={PJ:{E:0,S:0},PF:{E:0,S:0},pend:{E:0,S:0}};lista.forEach(function(m){if(!r[m.c]||r[m.c][m.t]==null)return;if(m.pd)r[m.c][m.t]+=m.v;else r.pend[m.t]+=m.v});return r}
@@ -468,11 +475,11 @@ function mvRender(){
  h+='<tr><td><b>Total '+ESC(ano)+'</b></td><td class="r"><b>'+brl(tot.PJ.E)+'</b></td><td class="r"><b>'+brl(tot.PJ.S)+'</b></td><td class="r"><b>'+brl(tot.PJ.E-tot.PJ.S)+'</b></td><td class="r"><b>'+brl(tot.PF.E)+'</b></td><td class="r"><b>'+brl(tot.PF.S)+'</b></td><td class="r"><b>'+brl(tot.PF.E-tot.PF.S)+'</b></td></tr></tbody>';
  $("mvAnual").innerHTML=h;
  var ord=sel.slice().sort(function(a,b){var x=mk(a)+(a.d||""),y=mk(b)+(b.d||"");return x<y?1:x>y?-1:(a.id<b.id?1:-1)});
- var pk={};S.mov.forEach(function(m){if(!m.q||m.t!=="S")return;var k=[m.c,m.k,String(m.n||"").toLowerCase(),m.q,m.v].join("|");var g=pk[k]||(pk[k]={m:m,pagas:0,pend:[]});if(m.pd)g.pagas++;else g.pend.push(m)});
+ var pk={};S.mov.forEach(function(m){if(!m.q||m.t!=="S")return;var k=[m.c,m.k,String(m.n||"").toLowerCase(),m.q].join("|");var g=pk[k]||(pk[k]={m:m,pagas:0,pend:[]});if(m.pd)g.pagas++;else g.pend.push(m)});
  var pl=Object.keys(pk).map(function(k){return pk[k]}).filter(function(g){return g.pend.length>0}),pt=0;
  pl.forEach(function(g){g.pend.sort(function(a,b){return mk(a)<mk(b)?-1:1})});
  pl.sort(function(a,b){return mk(a.pend[0])<mk(b.pend[0])?-1:1});
- $("mvParc").innerHTML=pl.length?pl.map(function(g){var r=g.pend.length*g.m.v;pt+=r;return '<tr><td>'+ESC(g.m.n||g.m.k)+'</td><td>'+ESC(CN[g.m.c]||"")+'</td><td>'+g.pagas+' de '+(+g.m.q)+' pagas</td><td class="r">'+g.pend.length+' (próxima: '+ESC(mm(mk(g.pend[0])))+')</td><td class="r">'+brl(g.m.v)+'</td><td class="r"><b>'+brl(r)+'</b></td></tr>'}).join("")+'<tr><td colspan="5"><b>Total a pagar nas parcelas</b></td><td class="r"><b>'+brl(pt)+'</b></td></tr>':'<tr><td colspan="6" class="mini">Nenhuma parcela em aberto.</td></tr>';
+ $("mvParc").innerHTML=pl.length?pl.map(function(g){var r=g.pend.reduce(function(s,x){return s+x.v},0);pt+=r;return '<tr><td>'+ESC(g.m.n||g.m.k)+'</td><td>'+ESC(CN[g.m.c]||"")+'</td><td>'+g.pagas+' de '+(+g.m.q)+' pagas</td><td class="r">'+g.pend.length+' (próxima: '+ESC(mm(mk(g.pend[0])))+')</td><td class="r">'+brl(g.pend[0]?g.pend[0].v:g.m.v)+'</td><td class="r"><b>'+brl(r)+'</b></td></tr>'}).join("")+'<tr><td colspan="5"><b>Total a pagar nas parcelas</b></td><td class="r"><b>'+brl(pt)+'</b></td></tr>':'<tr><td colspan="6" class="mini">Nenhuma parcela em aberto.</td></tr>';
  $("mvLista").innerHTML=ord.length?ord.map(function(m){
   var an=(m.a||[]).map(function(a){return '<button class="mini-btn" type="button" data-ver="'+ESC(a.id)+'">'+ESC(a.nome)+'</button><button class="mini-btn perigo" type="button" data-rma="'+ESC(m.id)+'" data-aid="'+ESC(a.id)+'" title="Remover anexo">x</button>'}).join("");
   var hj=hojeISO(),atr=!m.pd&&m.d&&m.d<hj,pgTxt=m.t==="E"?"Recebida":"Paga",
@@ -539,6 +546,51 @@ $("mvRest").addEventListener("change",function(e){var f=e.target.files[0];if(!f)
   var gr=o.anexos.reduce(function(p,a){return p.then(function(){return dbPut({id:String(a.id),nome:String(a.nome).slice(0,80),tipo:String(a.tipo),blob:deb64(a.b64,String(a.tipo))})})},Promise.resolve());
   gr.then(function(){S=o.S;S.cli=S.cli||[];S.mov=S.mov||[];salvar();tudo();mvAviso("Backup restaurado.",true)}).catch(function(){mvAviso("Não foi possível guardar os anexos. Nada foi alterado.")})
  }catch(x){mvAviso("Arquivo inválido. Nada foi alterado.")}};rd.readAsText(f);e.target.value=""});
+
+/* ===== despesas fixas -> lançamentos pendentes ===== */
+function fxItens(){var r=[];
+ S.pj.forEach(function(x){var v=cent(x.v),n=String(x.n||"").trim();if(v>0&&n)r.push({c:"PJ",n:n,v:v,per:x.per==="A"?"A":"M",key:"PJ|"+n})});
+ S.pf.forEach(function(x){var v=cent(x.v),n=String(x.n||"").trim();if(v>0&&n)r.push({c:"PF",n:n,v:v,per:"M",key:"PF|"+n})});
+ return r}
+function fxCat(c,nome){var n=nome.toLowerCase(),R=c==="PJ"?[
+ [/dom[ií]nio|sistema cont/,"Sistema contábil (Domínio)"],[/certificado/,"Certificado digital"],[/internet|telefone/,"Internet e telefone"],[/crc|anuidade/,"Anuidade do CRC"],
+ [/claude|chatgpt|assinatura|working ?space|ferramenta/,"Ferramentas e assinaturas"],[/combust/,"Combustível"],[/material|materiais/,"Material de escritório"],[/alvar|taxa/,"Alvará e taxas"],
+ [/curso|capacita/,"Cursos e capacitação"],[/marketing|site/,"Marketing e site"],[/aluguel|coworking|energia/,"Aluguel, coworking ou energia"],[/tarifa|banc/,"Tarifas bancárias"],[/das\b|imposto/,"Impostos do escritório (DAS)"],[/terceiro|parceir/,"Serviços de terceiros ou parceiros"]
+ ]:[[/moradia|aluguel|condom|luz|água|agua|energia/,"Moradia"],[/aliment|mercado/,"Alimentação"],[/saúde|saude|plano|m[eé]dic|farm/,"Saúde"],[/transporte|combust|carro/,"Transporte"],[/educa|escola|faculdade|curso/,"Educação"],[/lazer/,"Lazer"],[/parcela|d[ií]vid|cart[aã]o/,"Parcelas e dívidas"],[/reserva|invest|previd/,"Reserva ou investimento"],[/imposto|ipva|iptu|ir\b/,"Impostos pessoais"]];
+ for(var i=0;i<R.length;i++)if(R[i][0].test(n))return R[i][1];return "Outras despesas"}
+function fxMod(it,cf){return cf.mod||it.per}
+function fxN(cf){var n=parseInt(cf.n,10);return n>=2&&n<=60?n:0}
+function fxPar(v,n){var b=Math.floor(v/n);return {b:b,u:v-b*(n-1)}}
+function fxInfo(it,cf){var m=fxMod(it,cf);if(m==="M")return "12 x "+brl(it.v);if(m==="A")return "1 x "+brl(it.v);var n=fxN(cf);if(!n)return "informe as vezes";var q=fxPar(it.v,n);return q.u===q.b?n+" x "+brl(q.b):(n-1)+" x "+brl(q.b)+" + última "+brl(q.u)}
+function fxRender(){
+ var ya=$("mvFxAno").value;$("mvFxAno").innerHTML=anos().map(function(y){return '<option>'+y+'</option>'}).join("");$("mvFxAno").value=ya&&anos().indexOf(+ya)>=0?ya:"2027";
+ S.fx=S.fx||{};var it=fxItens();
+ $("mvFx").innerHTML=it.length?it.map(function(x){var cf=S.fx[x.key]||{},on=cf.on!==false,k=ESC(x.key),m=fxMod(x,cf);
+  var sel='<select data-fxk="'+k+'" data-fxf="mod"><option value="M"'+(m==="M"?" selected":"")+'>Mensal</option><option value="A"'+(m==="A"?" selected":"")+'>Anual</option><option value="P"'+(m==="P"?" selected":"")+'>Parcelado</option></select>';
+  var vz=m==="P"?'<input type="text" inputmode="numeric" maxlength="2" style="width:64px" placeholder="vezes" data-fxk="'+k+'" data-fxf="n" value="'+ESC(cf.n||"")+'">':(m==="A"?"1 vez":"12 meses");
+  var ms=m==="M"?"-":'<select data-fxk="'+k+'" data-fxf="mes">'+MES.map(function(mn,i){return '<option value="'+(i+1)+'"'+((+cf.mes||1)===i+1?" selected":"")+'>'+mn+'</option>'}).join("")+'</select>';
+  return '<tr><td><input type="checkbox" data-fxk="'+k+'" data-fxf="on"'+(on?" checked":"")+'></td><td>'+ESC(x.n)+'</td><td>'+ESC(CN[x.c])+'</td><td class="r">'+brl(x.v)+'</td><td>'+sel+'</td><td>'+vz+'</td><td data-fxc="'+k+'">'+ESC(fxInfo(x,cf))+'</td><td><input type="text" inputmode="numeric" maxlength="2" style="width:64px" placeholder="dia" data-fxk="'+k+'" data-fxf="dia" value="'+ESC(cf.dia||"")+'"></td><td>'+ms+'</td></tr>'}).join(""):'<tr><td colspan="9" class="mini">Preencha as despesas nas abas 1 e 2 para elas aparecerem aqui.</td></tr>';
+}
+function fxSet(e){var t=e.target;if(!t.hasAttribute||!t.hasAttribute("data-fxk"))return;S.fx=S.fx||{};var k=t.getAttribute("data-fxk"),f=t.getAttribute("data-fxf");S.fx[k]=S.fx[k]||{};S.fx[k][f]=f==="on"?t.checked:t.value;salvar();
+ if(f==="mod"&&e.type==="change")fxRender();
+ else if(f==="n"){fxItens().forEach(function(x){if(x.key===k){var cells=$("mvFx").querySelectorAll("[data-fxc]");for(var i=0;i<cells.length;i++)if(cells[i].getAttribute("data-fxc")===k)cells[i].textContent=fxInfo(x,S.fx[k])}})}}
+$("mvFx").addEventListener("input",fxSet);$("mvFx").addEventListener("change",fxSet);
+$("mvFxGo").addEventListener("click",function(){
+ var ano=+$("mvFxAno").value,novos=0,pulados=0,faltam=[],fx=S.fx||{};
+ fxItens().forEach(function(it){var cf=fx[it.key]||{};if(cf.on===false)return;
+  var m=fxMod(it,cf),dia=parseInt(cf.dia,10),mes=+cf.mes||1,lista=[];
+  if(m==="M"){for(var i=1;i<=12;i++)lista.push({cm:ano+"-"+("0"+i).slice(-2),v:it.v})}
+  else if(m==="A"){lista.push({cm:ano+"-"+("0"+mes).slice(-2),v:it.v})}
+  else{var n=fxN(cf);if(!n){faltam.push(it.n);return}var q=fxPar(it.v,n);for(var j=0;j<n;j++)lista.push({cm:addM(ano+"-"+("0"+mes).slice(-2),j),v:j===n-1?q.u:q.b,p:j+1,q:n})}
+  lista.forEach(function(x){var g="fx|"+it.key+"|"+x.cm;
+   if(S.mov.some(function(y){return y.g===g})){pulados++;return}
+   var d="";if(dia>=1&&dia<=31){var ys=+x.cm.slice(0,4),ms=+x.cm.slice(5,7);d=x.cm+"-"+("0"+Math.min(dia,new Date(ys,ms,0).getDate())).slice(-2)}
+   var e={id:uid(),cm:x.cm,d:d,pd:"",c:it.c,t:"S",k:fxCat(it.c,it.n),v:x.v,n:it.n,o:"Despesa fixa",a:[],g:g};if(x.q){e.p=x.p;e.q=x.q}
+   S.mov.push(e);novos++})});
+ salvar();movIni();
+ var el=$("mvFxMsg"),ok=novos>0&&!faltam.length;el.style.color=ok?"#0b7a55":"#B42318";
+ el.textContent=(novos?("Criados "+novos+" lançamentos pendentes"+(pulados?" ("+pulados+" já existiam e foram pulados)":"")+". Veja na lista abaixo e clique em Paga quando pagar. "):(pulados&&!faltam.length?"Nada novo: esses lançamentos já foram criados. ":(faltam.length?"":"Nenhuma despesa marcada para criar. ")))+(faltam.length?"Faltou informar em quantas vezes: "+faltam.join(", ")+".":"");
+ clearTimeout(el._t);el._t=setTimeout(function(){el.textContent=""},9000)});
 carregar();tudo();
 </script>
 </body>
