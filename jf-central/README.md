@@ -28,7 +28,7 @@ Cada simulador é um arquivo único (`index.html`), sem servidor e sem enviar da
 | `calculadora-honorarios/` | Calculadora de Honorários (MEI, Simples, Presumido) |
 | `levantamento-honorarios/` | Levantamento da Empresa para honorários: ficha do cliente, índice de complexidade (pesos de exemplo) e envio dos dados para a Calculadora |
 | `proposta-revisao-2027/` | Proposta de Revisão para 2027 (Simples e Lucro Presumido), no papel timbrado |
-| `minha-hora-financas/` | Minha Hora e Finanças: custo da hora, despesas do escritório (PJ) e pessoais (PF) |
+| `minha-hora-financas/` | Minha Hora e Finanças: custo da hora, despesas do escritório (PJ) e pessoais (PF) e controle de entradas e saídas com anexos (a partir de 01/2027) |
 | `contrato-proposta/` | Contrato e Proposta de Prestação de Serviços (inclui contrato de parceria com outro contador, serviço fiscal estadual SC) |
 | `declaracoes-dp/` | Gerador de Declarações DP (inclui Termo de escala de trabalho 5x2, que recebe os dados da aba Escala semanal de Jornadas; cancelamento de término de experiência, orientação de demissão sem justa causa, termo de ciência e responsabilidade de não retirada de pró-labore) |
 | `checklist-fechamento-mensal/` | Checklist de Fechamento Mensal |
