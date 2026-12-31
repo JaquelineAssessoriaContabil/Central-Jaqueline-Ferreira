@@ -196,6 +196,11 @@ input[type=file]{width:100%;font:inherit;font-size:12px}
     <p class="mini">Coloque tudo o que o escritório recebe todo mês ou todo ano (honorários, por exemplo). Anual vira valor mensal (÷ 12). Cada linha aparece sozinha na aba 6 como entrada <b>a receber</b>; você só marca <b>Recebida</b>. Valores avulsos (um serviço só) você lança direto na aba 6.</p>
     <table class="tbl"><thead><tr><th>Receita</th><th style="width:150px">Valor (R$)</th><th style="width:110px">Periodicidade</th><th style="width:210px">Parcelas (atual de total)</th><th style="width:80px">Recebe dia</th><th style="width:150px">Encerra em</th><th style="width:170px">Forma de pagamento</th><th class="r" style="width:120px">Por mês</th><th style="width:44px"></th></tr></thead><tbody id="rowsRPJ"></tbody></table>
     <div class="row" style="margin-top:8px"><button class="btn sec2" id="addRPJ" type="button">+ Adicionar receita</button><button class="btn sec2" id="impCli" type="button">Trazer meus clientes (aba 4)</button><span class="mini">Total por mês: <b id="totRPJ">R$ 0,00</b></span></div>
+    <details style="margin-top:8px"><summary class="mini" style="cursor:pointer"><b>Colar uma lista de clientes</b> (nome; valor; dia)</summary>
+      <p class="mini">Uma linha por cliente, separando com ponto e vírgula. O dia é opcional. Exemplo (valores de exemplo): <code>Cliente Exemplo; 300,00; 10</code></p>
+      <textarea id="colaLista" rows="6" style="width:100%;max-width:640px" placeholder="Nome; valor; dia"></textarea>
+      <div class="row" style="margin-top:6px"><button class="btn sec2" id="colaGo" type="button">Adicionar à lista</button></div>
+    </details>
     <div id="impMsg" class="mini" role="status" style="margin-top:6px;min-height:18px"></div>
   </div></div>
   <div id="rPF"><div class="card"><h2>Receitas — Pessoa Física</h2>
@@ -481,6 +486,11 @@ $("addRPJ").addEventListener("click",function(){rInit();S.rpj.push({n:"",v:"",pe
 $("addRPF").addEventListener("click",function(){rInit();S.rpf.push({n:"",v:"",per:"M"});salvar();linhasR("rpf");render()});
 $("impCli").addEventListener("click",function(){rInit();var n=0;S.rpj=S.rpj.filter(function(x){return String(x.n||"").trim()||cent(x.v)>0||(x.pa||x.pt)});S.cli.forEach(function(c){var nm=String(c.n||"").trim();if(!nm||!(cent(c.v)>0))return;if(S.rpj.some(function(x){return String(x.n||"").trim().toLowerCase()===nm.toLowerCase()}))return;S.rpj.push({n:nm,v:c.v,per:"M"});n++});
  salvar();linhasR("rpj");render();locMsg("impMsg",n?(n+" cliente(s) trazido(s) da aba 4. Agora preencha o dia em que cada um paga e a forma de pagamento."):"Nenhum cliente novo na aba 4 (ou todos já estão aqui).",!!n)});
+$("colaGo").addEventListener("click",function(){rInit();var n=0,ig=0;S.rpj=S.rpj.filter(function(x){return String(x.n||"").trim()||cent(x.v)>0||(x.pa||x.pt)});
+ String($("colaLista").value||"").split(/\r?\n/).forEach(function(l){var q=l.split(/;|\t/).map(function(s){return s.trim()}),nm=q[0];if(!nm)return;if(!(cent(q[1])>0)){ig++;return}
+  if(S.rpj.some(function(x){return String(x.n||"").trim().toLowerCase()===nm.toLowerCase()})){ig++;return}
+  var d=parseInt(q[2],10);S.rpj.push({n:nm.slice(0,80),v:q[1],per:"M",dia:(d>=1&&d<=31)?String(d):""});n++});
+ salvar();linhasR("rpj");render();$("colaLista").value="";locMsg("impMsg",n+" adicionado(s)"+(ig?", "+ig+" linha(s) ignorada(s) (sem valor ou já existente)":"")+".",n>0)});
 $("addPJ").addEventListener("click",function(){S.pj.push({n:"",v:"",per:"M"});salvar();linhasPJ();render()});
 $("addPF").addEventListener("click",function(){S.pf.push({n:"",v:"",per:"M"});salvar();linhasPF();render()});
 $("addCli").addEventListener("click",function(){S.cli.push({n:"",v:"",h:""});salvar();linhasCli();render()});
