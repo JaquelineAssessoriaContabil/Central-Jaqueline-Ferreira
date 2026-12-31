@@ -267,7 +267,11 @@ input[type=file]{width:100%;font:inherit;font-size:12px}
     <div class="row" style="margin:6px 0 14px"><button class="btn sec2" id="bkAdd" type="button">Cadastrar banco</button></div>
     <div class="grid"><div><label for="siC">Saldo inicial: conta</label><select id="siC"><option value="PJ">Escritório (PJ)</option><option value="PF">Pessoal (PF)</option></select></div><div><label for="siB">Banco</label><select id="siB"></select></div><div><label for="siD">Em</label><input type="date" id="siD" value="2027-01-01"></div><div><label for="siV">Valor (R$)</label><input type="text" id="siV" inputmode="decimal" placeholder="0,00" autocomplete="off"></div></div>
     <div class="row" style="margin:6px 0 14px"><button class="btn sec2" id="siAdd" type="button">Salvar saldo inicial</button></div>
-    <div class="rolar"><table class="tbl"><thead><tr><th>Banco</th><th>Conta</th><th class="r">Saldo inicial</th><th class="r">Entrou</th><th class="r">Saiu</th><th class="r">Saldo atual</th><th></th></tr></thead><tbody id="mvBanco"></tbody></table></div>
+    <p class="mini" style="margin:4px 0 6px"><b>Guardar na reserva ou passar dinheiro de um banco para outro:</b> a transferência muda o saldo dos bancos, mas não conta como entrada nem saída no resumo. Cadastre um banco chamado Reserva (já vem pronto) e transfira para ele.</p>
+    <div class="grid"><div><label for="trC">Conta</label><select id="trC"><option value="PJ">Escritório (PJ)</option><option value="PF">Pessoal (PF)</option></select></div><div><label for="trDe">De</label><select id="trDe"></select></div><div><label for="trPara">Para</label><select id="trPara"></select></div><div><label for="trD">Data</label><input type="date" id="trD"></div><div><label for="trV">Valor (R$)</label><input type="text" id="trV" inputmode="decimal" placeholder="0,00" autocomplete="off"></div></div>
+    <div class="row" style="margin:6px 0 10px"><button class="btn sec2" id="trAdd" type="button">Registrar transferência</button></div>
+    <div class="rolar"><table class="tbl"><thead><tr><th>Data</th><th>Conta</th><th>De</th><th>Para</th><th class="r">Valor</th><th></th></tr></thead><tbody id="mvTransf"></tbody></table></div>
+    <div class="rolar" style="margin-top:12px"><table class="tbl"><thead><tr><th>Banco</th><th>Conta</th><th class="r">Saldo inicial</th><th class="r">Entrou</th><th class="r">Saiu</th><th class="r">Transferido</th><th class="r">Saldo atual</th><th></th></tr></thead><tbody id="mvBanco"></tbody></table></div>
     <div id="mvAtencao" class="mini" style="margin-top:10px"></div>
   </div>
   <div class="card"><h2>Parcelas em aberto</h2>
@@ -535,7 +539,7 @@ function mvSalvar(){
 $("mvC").addEventListener("change",function(){mvCats();mvBcarrega("")});$("mvT").addEventListener("change",mvCats);
 $("mvSalvar").addEventListener("click",mvSalvar);$("mvHoje").addEventListener("click",function(){$("mvPd").value=hojeISO()});
 $("mvCancel").addEventListener("click",function(){mvLimpaForm();mvAviso("Alteração cancelada.",true)});
-$("mvAno").addEventListener("change",mvRender);$("mvConta").addEventListener("change",function(){if($("mvConta").value!=="X"&&!mvEd){$("mvC").value=$("mvConta").value;if(window.mvCats)mvCats();mvBcarrega("")}mvRender()});$("mvMes").addEventListener("change",mvRender);
+$("mvAno").addEventListener("change",mvRender);$("mvConta").addEventListener("change",function(){if($("mvConta").value!=="X"&&!mvEd){$("mvC").value=$("mvConta").value;if(window.mvCats)mvCats();mvBcarrega("");var vc=$("mvConta").value;["siC","trC","bkC"].forEach(function(id){$(id).value=vc});bkOpts($("siB"),vc,"",false);bkOpts($("trDe"),vc,"",false);bkOpts($("trPara"),vc,"",false)}mvRender()});$("mvMes").addEventListener("change",mvRender);
 $("mvLista").addEventListener("click",function(e){
  var b=e.target.closest("button");if(!b)return;
  if(b.hasAttribute("data-ver")){var w=window.open("about:blank","_blank");dbGet(b.getAttribute("data-ver")).then(function(o){if(!o){if(w)w.close();mvAviso("Anexo não encontrado neste navegador.");return}var u=URL.createObjectURL(o.blob);if(w){w.location.href=u}else{var a=document.createElement("a");a.href=u;a.download=o.nome;document.body.appendChild(a);a.click();a.remove()}}).catch(function(){if(w)w.close();mvAviso("Não foi possível abrir o anexo.")});return}
@@ -627,8 +631,8 @@ $("mvPdf").addEventListener("click",function(){
   var r='<h2>Entradas e saídas</h2><p class="peq">'+ESC(per)+' · '+ESC(ct)+' · Emitido em '+ESC(dbr(hojeISO()))+'</p>';
   r+='<h3>Resumo (só o que já foi pago ou recebido)</h3><table><thead><tr><th>Conta</th><th>Entrou</th><th>Saiu</th><th>Resultado</th></tr></thead><tbody>'+cols.map(function(c){return '<tr><td>'+NM[c]+'</td><td>'+brl(t[c].E)+'</td><td>'+brl(t[c].S)+'</td><td><b>'+brl(t[c].E-t[c].S)+'</b></td></tr>'}).join("")+'</tbody></table>';
   r+='<p>Ainda a receber (pendente): <b>'+brl(t.pend.E)+'</b> · Ainda a pagar (pendente): <b>'+brl(t.pend.S)+'</b></p>';
-  var bx=mvBancoCalc(cc).filter(function(g){return g.si||g.E||g.S});
-  if(bx.length){r+='<h3>Saldo de cada banco (saldo inicial + entradas pagas − saídas pagas)</h3><table class="pdfl"><thead><tr><th>Banco</th><th>Conta</th><th>Saldo inicial</th><th>Entrou</th><th>Saiu</th><th>Saldo atual</th></tr></thead><tbody>'+bx.map(function(g){return '<tr><td>'+ESC(g.b)+'</td><td>'+ESC(CN[g.c]||"")+'</td><td>'+(g.si?brl(g.ini)+' em '+ESC(dbr(g.si.d)):"-")+'</td><td>'+brl(g.E)+'</td><td>'+brl(g.S)+'</td><td><b>'+brl(g.sal)+'</b></td></tr>'}).join("")+'</tbody></table>'}
+  var bx=mvBancoCalc(cc).filter(function(g){return g.si||g.E||g.S||g.T});
+  if(bx.length){r+='<h3>Saldo de cada banco (saldo inicial + entradas pagas − saídas pagas)</h3><table class="pdfl"><thead><tr><th>Banco</th><th>Conta</th><th>Saldo inicial</th><th>Entrou</th><th>Saiu</th><th>Transferido</th><th>Saldo atual</th></tr></thead><tbody>'+bx.map(function(g){return '<tr><td>'+ESC(g.b)+'</td><td>'+ESC(CN[g.c]||"")+'</td><td>'+(g.si?brl(g.ini)+' em '+ESC(dbr(g.si.d)):"-")+'</td><td>'+brl(g.E)+'</td><td>'+brl(g.S)+'</td><td>'+(g.T?brl(g.T):"-")+'</td><td><b>'+brl(g.sal)+'</b></td></tr>'}).join("")+'</tbody></table>'}
   var pk={};S.mov.forEach(function(m){if(!m.q||m.t!=="S"||!okc(m))return;var k=[m.c,m.k,String(m.n||"").toLowerCase(),m.q].join("|");var g=pk[k]||(pk[k]={m:m,pagas:0,pend:[]});if(m.pd)g.pagas++;else g.pend.push(m)});
   var pl=Object.keys(pk).map(function(k){return pk[k]}).filter(function(g){return g.pend.length>0}),pt=0;
   pl.forEach(function(g){g.pend.sort(function(a,b){return mk(a)<mk(b)?-1:1})});
@@ -648,25 +652,28 @@ $("mvPdf").addEventListener("click",function(){
 });
 
 /* ===== bancos, saldo inicial e saldo de cada lugar ===== */
-var BK0={PJ:["Asaas","C6","Nubank","Dinheiro"],PF:["Mercado Pago","Nubank","Asaas","Inter","Sicoob","Dinheiro"]};
-function bkInit(){S.si=S.si||[];if(!S.bk)S.bk={PJ:BK0.PJ.slice(),PF:BK0.PF.slice()};S.bk.PJ=S.bk.PJ||[];S.bk.PF=S.bk.PF||[]}
+var BK0={PJ:["Asaas","C6","Nubank","Dinheiro","Reserva"],PF:["Mercado Pago","Nubank","Asaas","Inter","Sicoob","Dinheiro","Reserva"]};
+function bkInit(){S.si=S.si||[];S.tr=S.tr||[];if(!S.bk){S.bk={PJ:BK0.PJ.slice(),PF:BK0.PF.slice()};S.bkv=2}S.bk.PJ=S.bk.PJ||[];S.bk.PF=S.bk.PF||[];if(!S.bkv){S.bkv=2;["PJ","PF"].forEach(function(c){if(!S.bk[c].some(function(x){return x.toLowerCase()==="reserva"}))S.bk[c].push("Reserva")})}}
 function bkOpts(el,c,atual,vazio){bkInit();var l=S.bk[c].slice();if(atual&&l.map(function(x){return x.toLowerCase()}).indexOf(String(atual).toLowerCase())<0)l.push(atual);el.innerHTML=(vazio?'<option value="">(não informar)</option>':"")+l.map(function(n){return '<option>'+ESC(n)+'</option>'}).join("");if(atual)el.value=atual}
 function mvBcarrega(atual){bkOpts($("mvB"),$("mvC").value,atual===undefined?$("mvB").value:atual,true)}
 function mvBancoCalc(cont){bkInit();var L={};
- function get(c,b){var n=String(b||"").trim(),k=c+"|"+n.toLowerCase();return L[k]||(L[k]={c:c,b:n||"Sem banco informado",sem:!n,reg:false,si:null,E:0,S:0})}
+ function get(c,b){var n=String(b||"").trim(),k=c+"|"+n.toLowerCase();return L[k]||(L[k]={c:c,b:n||"Sem banco informado",sem:!n,reg:false,si:null,E:0,S:0,T:0})}
  ["PJ","PF"].forEach(function(c){if(cont!=="X"&&cont!==c)return;S.bk[c].forEach(function(n){get(c,n).reg=true})});
  S.si.forEach(function(s){if(cont==="X"||s.c===cont)get(s.c,s.b).si=s});
  S.mov.forEach(function(m){if(!m.pd||!(cont==="X"||m.c===cont))return;var g=get(m.c,m.b);if(g.si&&m.pd<g.si.d)return;if(m.t==="E")g.E+=m.v;else g.S+=m.v});
- var r=Object.keys(L).map(function(k){var g=L[k];g.ini=g.si?g.si.v:0;g.sal=g.ini+g.E-g.S;return g});
+ S.tr.forEach(function(t){if(!(cont==="X"||t.c===cont))return;var a=get(t.c,t.de),b=get(t.c,t.para);if(!(a.si&&t.d<a.si.d))a.T-=t.v;if(!(b.si&&t.d<b.si.d))b.T+=t.v});
+ var r=Object.keys(L).map(function(k){var g=L[k];g.ini=g.si?g.si.v:0;g.sal=g.ini+g.E-g.S+g.T;return g});
  r.sort(function(a,b){return a.c<b.c?-1:a.c>b.c?1:(a.sem-b.sem)||(a.b.toLowerCase()<b.b.toLowerCase()?-1:1)});return r}
 function mvBancoRender(){
  var cont=$("mvConta").value,r=mvBancoCalc(cont),hj=hojeISO(),NMc={PJ:"Escritório",PF:"Pessoal"};
- bkOpts($("siB"),$("siC").value,$("siB").value,false);
+ bkOpts($("siB"),$("siC").value,$("siB").value,false);bkOpts($("trDe"),$("trC").value,$("trDe").value,false);bkOpts($("trPara"),$("trC").value,$("trPara").value,false);
+ var tl=S.tr.filter(function(t){return cont==="X"||t.c===cont}).sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:0});
+ $("mvTransf").innerHTML=tl.length?tl.map(function(t){return '<tr><td>'+ESC(dbr(t.d))+'</td><td>'+ESC(CN[t.c]||"")+'</td><td>'+ESC(t.de)+'</td><td>'+ESC(t.para)+'</td><td class="r">'+brl(t.v)+'</td><td><button class="mini-btn perigo" type="button" data-trdel="'+ESC(t.id)+'">Excluir</button></td></tr>'}).join(""):'<tr><td colspan="6" class="mini">Nenhuma transferência registrada.</td></tr>';
  var h="",tot={};
- r.forEach(function(g){var t=tot[g.c]||(tot[g.c]={i:0,E:0,S:0,s:0});t.i+=g.ini;t.E+=g.E;t.S+=g.S;t.s+=g.sal;
-  h+='<tr><td>'+ESC(g.b)+'</td><td>'+ESC(CN[g.c]||"")+'</td><td class="r">'+(g.si?brl(g.ini)+'<br><span class="mini">em '+ESC(dbr(g.si.d))+'</span>':"-")+'</td><td class="r">'+brl(g.E)+'</td><td class="r">'+brl(g.S)+'</td><td class="r"><b style="color:'+(g.sal<0?"#B42318":"#000")+'">'+brl(g.sal)+'</b></td><td>'+(g.si?'<button class="mini-btn perigo" type="button" data-sid="'+ESC(g.si.id)+'">Excluir saldo inicial</button> ':"")+(g.reg?'<button class="mini-btn perigo" type="button" data-bkdel="'+ESC(g.c+"|"+g.b)+'">Tirar do cadastro</button>':"")+'</td></tr>'});
- Object.keys(tot).forEach(function(c){var t=tot[c];h+='<tr><td><b>Total '+NMc[c]+'</b></td><td></td><td class="r"><b>'+brl(t.i)+'</b></td><td class="r"><b>'+brl(t.E)+'</b></td><td class="r"><b>'+brl(t.S)+'</b></td><td class="r"><b>'+brl(t.s)+'</b></td><td></td></tr>'});
- $("mvBanco").innerHTML=h||'<tr><td colspan="7" class="mini">Nenhum banco cadastrado.</td></tr>';
+ r.forEach(function(g){var t=tot[g.c]||(tot[g.c]={i:0,E:0,S:0,T:0,s:0});t.i+=g.ini;t.E+=g.E;t.S+=g.S;t.T+=g.T;t.s+=g.sal;
+  h+='<tr><td>'+ESC(g.b)+'</td><td>'+ESC(CN[g.c]||"")+'</td><td class="r">'+(g.si?brl(g.ini)+'<br><span class="mini">em '+ESC(dbr(g.si.d))+'</span>':"-")+'</td><td class="r">'+brl(g.E)+'</td><td class="r">'+brl(g.S)+'</td><td class="r">'+(g.T?brl(g.T):"-")+'</td><td class="r"><b style="color:'+(g.sal<0?"#B42318":"#000")+'">'+brl(g.sal)+'</b></td><td>'+(g.si?'<button class="mini-btn perigo" type="button" data-sid="'+ESC(g.si.id)+'">Excluir saldo inicial</button> ':"")+(g.reg?'<button class="mini-btn perigo" type="button" data-bkdel="'+ESC(g.c+"|"+g.b)+'">Tirar do cadastro</button>':"")+'</td></tr>'});
+ Object.keys(tot).forEach(function(c){var t=tot[c];h+='<tr><td><b>Total '+NMc[c]+'</b></td><td></td><td class="r"><b>'+brl(t.i)+'</b></td><td class="r"><b>'+brl(t.E)+'</b></td><td class="r"><b>'+brl(t.S)+'</b></td><td class="r"><b>'+brl(t.T)+'</b></td><td class="r"><b>'+brl(t.s)+'</b></td><td></td></tr>'});
+ $("mvBanco").innerHTML=h||'<tr><td colspan="8" class="mini">Nenhum banco cadastrado.</td></tr>';
  var at=[],ano=$("mvAno").value,mes=+$("mvMes").value;
  r.forEach(function(g){if(!g.sem&&g.sal<0)at.push("Saldo negativo em "+ESC(g.b)+" ("+ESC(CN[g.c])+"): "+brl(g.sal)+".")});
  if(r.some(function(g){return g.sem&&(g.E||g.S)}))at.push("Há lançamentos pagos sem banco informado. Edite-os para saber de onde saiu e onde entrou.");
@@ -677,6 +684,14 @@ function mvBancoRender(){
  $("mvAtencao").innerHTML=at.length?'<b>Pontos de atenção</b><ul style="margin:4px 0 0 18px;padding:0">'+at.map(function(x){return '<li>'+x+'</li>'}).join("")+'</ul>':"Nenhum ponto de atenção neste filtro.";
 }
 $("siC").addEventListener("change",function(){bkOpts($("siB"),$("siC").value,"",false)});
+$("trC").addEventListener("change",function(){bkOpts($("trDe"),$("trC").value,"",false);bkOpts($("trPara"),$("trC").value,"",false)});
+$("trAdd").addEventListener("click",function(){bkInit();var c=$("trC").value,de=$("trDe").value,pa=$("trPara").value,d=$("trD").value,v=cent($("trV").value);
+ if(!de||!pa){mvAviso("Escolha o banco de origem e o de destino.");return}
+ if(de.toLowerCase()===pa.toLowerCase()){mvAviso("A origem e o destino não podem ser o mesmo banco.");return}
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){mvAviso("Informe a data da transferência.");return}
+ if(!(v>0)){mvAviso("Informe o valor, maior que zero.");return}
+ S.tr.push({id:uid(),c:c,de:de,para:pa,d:d,v:v});salvar();$("trV").value="";mvRender();mvAviso("Transferência registrada.",true)});
+$("mvTransf").addEventListener("click",function(e){var b=e.target.closest("button");if(!b||!b.hasAttribute("data-trdel"))return;var id=b.getAttribute("data-trdel");armar(b,"Confirmar?",function(){S.tr=S.tr.filter(function(t){return t.id!==id});salvar();mvRender();mvAviso("Transferência excluída.",true)})});
 $("bkAdd").addEventListener("click",function(){bkInit();var c=$("bkC").value,n=$("bkN").value.trim();
  if(!n){mvAviso("Digite o nome do banco.");return}
  if(S.bk[c].some(function(x){return x.toLowerCase()===n.toLowerCase()})){mvAviso("Esse banco já está cadastrado nessa conta.");return}
@@ -691,7 +706,7 @@ $("siAdd").addEventListener("click",function(){bkInit();var c=$("siC").value,b=$
 $("mvBanco").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
  if(b.hasAttribute("data-sid")){var id=b.getAttribute("data-sid");armar(b,"Confirmar?",function(){S.si=S.si.filter(function(s){return s.id!==id});salvar();mvRender();mvAviso("Saldo inicial excluído.",true)});return}
  if(b.hasAttribute("data-bkdel")){var pp=b.getAttribute("data-bkdel").split("|"),c=pp[0],n=pp.slice(1).join("|");
-  armar(b,"Confirmar?",function(){var usa=S.mov.some(function(m){return m.c===c&&String(m.b||"").toLowerCase()===n.toLowerCase()})||S.si.some(function(s){return s.c===c&&s.b.toLowerCase()===n.toLowerCase()});
+  armar(b,"Confirmar?",function(){var usa=S.mov.some(function(m){return m.c===c&&String(m.b||"").toLowerCase()===n.toLowerCase()})||S.si.some(function(s){return s.c===c&&s.b.toLowerCase()===n.toLowerCase()})||S.tr.some(function(t){return t.c===c&&(t.de.toLowerCase()===n.toLowerCase()||t.para.toLowerCase()===n.toLowerCase())});
    if(usa){mvAviso("Esse banco já tem lançamento ou saldo inicial. Para tirar do cadastro, primeiro troque o banco desses lançamentos e exclua o saldo inicial.");return}
    S.bk[c]=S.bk[c].filter(function(x){return x.toLowerCase()!==n.toLowerCase()});salvar();mvBcarrega();mvRender();mvAviso("Banco tirado do cadastro.",true)})}});
 carregar();tudo();
