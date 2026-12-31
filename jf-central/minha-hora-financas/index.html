@@ -506,7 +506,7 @@ document.addEventListener("click",function(e){var b=e.target.closest(".cnGo");if
 var sitMes="";
 function sitIni(){if(sitMes)return;var d=hojeISO().slice(0,7);sitMes=d<"2027-01"?"2027-01":d}
 function sitRefresh(sync){sitIni();$("sitMesD").value=sitMes;$("sitMesR").value=sitMes;
- if(sync){var a=+sitMes.slice(0,4);if(a>=2027&&a<=2060)fxSync(a)}
+ if(sync){var ys={};ys[+sitMes.slice(0,4)]=1;S.mov.forEach(function(m){if(m.g)ys[+m.cm.slice(0,4)]=1});Object.keys(ys).forEach(function(y){y=+y;if(y>=2027&&y<=2060)fxSync(y)})}
  var gi={};S.mov.forEach(function(m){if(m.g)gi[m.g]=m});
  [].slice.call(document.querySelectorAll("[data-sit]")).forEach(function(td){var q=td.getAttribute("data-sit").split("|"),k=q[0],x=S[k]&&S[k][+q[1]];if(!x){td.textContent="";return}
   var c=(k==="pj"||k==="rpj")?"PJ":"PF",rec=k.charAt(0)==="r",n=String(x.n||"").trim(),m=gi["fx|"+c+"|"+(rec?"@":"")+n+"|"+sitMes];
@@ -523,9 +523,13 @@ function aplicaVis(){catAtualiza();var v=$("mvConta").value||"PJ";document.query
 function rInit(){if(!Array.isArray(S.rpj))S.rpj=[{n:"Honorários",v:"",per:"M"},{n:"",v:"",per:"M"},{n:"",v:"",per:"M"}];if(!Array.isArray(S.rpf))S.rpf=[{n:"Pró-labore ou retirada do escritório",v:"",per:"M"},{n:"",v:"",per:"M"}]}
 function linhasR(k){rInit();var c=k==="rpj"?"PJ":"PF";$("rows"+k.toUpperCase()).innerHTML=S[k].map(function(x,i){return '<tr><td><input type="text" data-k="'+k+'" data-i="'+i+'" data-f="n" value="'+ESC(x.n)+'"></td><td><select data-k="'+k+'" data-i="'+i+'" data-f="k">'+catOpts(c,"E",x.k)+'</select></td><td><input type="text" inputmode="decimal" data-k="'+k+'" data-i="'+i+'" data-f="v" value="'+ESC(x.v)+'" placeholder="0,00"></td><td><select data-k="'+k+'" data-i="'+i+'" data-f="per"><option value="M"'+(x.per!=="A"?" selected":"")+'>Mensal</option><option value="A"'+(x.per==="A"?" selected":"")+'>Anual</option></select></td><td style="white-space:nowrap"><input type="text" inputmode="numeric" maxlength="3" style="width:56px" placeholder="atual" title="Número da parcela que vai receber agora" data-k="'+k+'" data-i="'+i+'" data-f="pa" value="'+ESC(x.pa||"")+'"> de <input type="text" inputmode="numeric" maxlength="3" style="width:56px" placeholder="total" data-k="'+k+'" data-i="'+i+'" data-f="pt" value="'+ESC(x.pt||"")+'"> <input type="month" style="width:138px" title="Mês da parcela atual (ou mês do recebimento, se anual)" data-k="'+k+'" data-i="'+i+'" data-f="pm" value="'+ESC(x.pm||"")+'"><span class="mini" style="white-space:nowrap;margin-left:8px" data-pinf="'+k+'|'+i+'"></span></td><td><input type="text" inputmode="numeric" maxlength="2" style="width:64px" placeholder="dia" title="Dia em que recebe" data-k="'+k+'" data-i="'+i+'" data-f="dia" value="'+ESC(x.dia||"")+'"></td><td><input type="month" style="width:138px" title="Último mês da receita (deixe em branco se não tem fim)" data-k="'+k+'" data-i="'+i+'" data-f="fim" value="'+ESC(x.fim||"")+'"></td><td><select data-k="'+k+'" data-i="'+i+'" data-f="bk">'+bkHtml(c,x.bk)+'</select></td><td class="r" data-rm="'+k+'|'+i+'"></td><td data-sit="'+k+'|'+i+'"></td><td><button class="btn perigo" type="button" data-del="'+k+'" data-i="'+i+'" aria-label="Remover receita" style="padding:5px 9px">×</button></td></tr>'}).join("")}
 function fxCatE(c,n){if(c==="PF")return /pr[óo].?labore|retirada|distribui/i.test(n)?"Pró-labore ou retirada do escritório":"Outras receitas";if(/avulso|abertura|altera/i.test(n))return "Serviços avulsos (abertura, alteração)";if(/outr/i.test(n))return "Outras receitas";return "Honorários"}
-function tudo(){rInit();aplicaVis();linhasPJ();linhasPF();linhasR("rpj");linhasR("rpf");linhasCli();params();pinfos();render();if(window.movIni)movIni()}
+function fimAuto(k,i,manual){var x=S[k]&&S[k][i];if(!x)return;
+ if(manual){x.fa=false}else{var pr=parOk(x);if(pr&&pr.pm){var f=addM(pr.pm,pr.t-pr.a);if(!x.fim||x.fa){x.fim=f;x.fa=true}}else if(x.fa){x.fim="";x.fa=false}}
+ var el=document.querySelector('[data-k="'+k+'"][data-i="'+i+'"][data-f="fim"]');if(el&&el.value!==(x.fim||""))el.value=x.fim||""}
+function fimTodos(){rInit();["pj","pf","rpj","rpf"].forEach(function(k){S[k].forEach(function(x,i){if(!x.fim){var pr=parOk(x);if(pr&&pr.pm){x.fim=addM(pr.pm,pr.t-pr.a);x.fa=true}}})})}
+function tudo(){fimTodos();rInit();aplicaVis();linhasPJ();linhasPF();linhasR("rpj");linhasR("rpf");linhasCli();params();pinfos();render();if(window.movIni)movIni()}
 document.addEventListener("input",function(e){var t=e.target;
-  if(t.hasAttribute("data-k")){var k=t.getAttribute("data-k"),i=+t.getAttribute("data-i"),f=t.getAttribute("data-f");if(S[k]&&S[k][i])S[k][i][f]=t.value}
+  if(t.hasAttribute("data-k")){var k=t.getAttribute("data-k"),i=+t.getAttribute("data-i"),f=t.getAttribute("data-f");if(S[k]&&S[k][i]){S[k][i][f]=t.value;if(f==="pa"||f==="pt"||f==="pm"||f==="fim")fimAuto(k,i,f==="fim")}}
   else if(t.hasAttribute("data-p")){var p=t.getAttribute("data-p");S.p[p]=t.type==="checkbox"?t.checked:t.value}
   else return;
   pinfos();
