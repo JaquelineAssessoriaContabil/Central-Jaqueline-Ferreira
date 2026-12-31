@@ -456,7 +456,8 @@ function bkHtml(c,atual){bkInit();var l=S.bk[c].slice();atual=String(atual||"");
 function pinfos(){rInit();[["pj",S.pj],["pf",S.pf],["rpj",S.rpj],["rpf",S.rpf]].forEach(function(z){z[1].forEach(function(x,i){var el=document.querySelector('[data-pinf="'+z[0]+'|'+i+'"]');if(!el)return;var pr=parOk(x),cp=cent(x.v),pmv=/^\d{4}-(0[1-9]|1[0-2])$/.test(x.pm||"")?x.pm:"";
  el.style.color="";
  if(!x.pa&&!x.pt){if(x.per==="A"&&cp>0){el.textContent=pmv?"Lança em "+MES[+pmv.slice(5,7)-1]+".":"Informe o mês do pagamento."}else el.textContent="";return}
- if(!pr){el.textContent="Informe atual e total (ex.: 3 de 10).";el.style.color="#B42318";return}
+ if(!pr){var ta=parseInt(x.pt,10);if(ta===1&&(!x.pa||parseInt(x.pa,10)===1)){el.textContent=x.per==="A"?"Sem parcelas: 1 pagamento só.":"Sem parcelas: vale todo mês.";return}
+ el.textContent="Confira: atual não pode passar do total (ex.: 3 de 10).";el.style.color="#B42318";return}
  var qtd=pr.t-pr.a+1,txt;
  if(x.per==="A"){var q=fxPar(cp,pr.t);txt="Cada parcela: "+(q.u===q.b?brl(q.b):brl(q.b)+" (última "+brl(q.u)+")")+" · faltam "+qtd}
  else txt="Faltam "+qtd+(cp>0?" ("+brl(qtd*cp)+")":"");
