@@ -163,8 +163,8 @@ input[type=file]{width:100%;font:inherit;font-size:12px}
 
 <section id="p-pf" hidden>
   <div class="card"><h2>Minhas despesas pessoais (PF)</h2>
-    <p class="mini">Quanto você precisa receber, líquido, para viver. Linhas em branco contam zero.</p>
-    <table class="tbl"><thead><tr><th>Despesa</th><th style="width:150px">Valor por mês (R$)</th><th style="width:230px">Parcelas (atual de total)</th><th style="width:44px"></th></tr></thead><tbody id="rowsPF"></tbody></table>
+    <p class="mini">Quanto você precisa receber, líquido, para viver. Anual vira parcela mensal (÷ 12). Linhas em branco contam zero.</p>
+    <table class="tbl"><thead><tr><th>Despesa</th><th style="width:150px">Valor (R$)</th><th style="width:110px">Periodicidade</th><th style="width:210px">Parcelas (atual de total)</th><th class="r" style="width:120px">Por mês</th><th style="width:44px"></th></tr></thead><tbody id="rowsPF"></tbody></table>
     <div class="row" style="margin-top:8px"><button class="btn sec2" id="addPF" type="button">+ Adicionar despesa</button><span class="mini">Total por mês: <b id="totPF">R$ 0,00</b></span></div>
   </div>
   <div class="card"><h2>Metas pessoais por mês</h2>
@@ -328,7 +328,7 @@ function pctTxt(b){return (b/100).toString().replace(".",",")+"%"}
 function calc(){
   var p=S.p,r={};
   r.dpj=S.pj.reduce(function(a,x){var c=cent(x.v);return a+(x.per==="A"?Math.round(c/12):c)},0);
-  r.dpf=S.pf.reduce(function(a,x){return a+cent(x.v)},0);
+  r.dpf=S.pf.reduce(function(a,x){var c=cent(x.v);return a+(x.per==="A"?Math.round(c/12):c)},0);
   r.necPF=r.dpf+cent(p.metaRes)+cent(p.previd);
   r.pl=cent(p.prolabore);
   r.inssv=Math.round(r.pl*bp(p.inss)/10000);
@@ -361,6 +361,7 @@ function render(){
   $("totPJ").textContent=brl(r.dpj);$("totPF").textContent=brl(r.dpf);
   $("necPF").textContent=brl(r.necPF);$("plLiq").textContent=brl(r.plLiq);$("distr").textContent=brl(r.distr);
   [].slice.call(document.querySelectorAll("[data-pjm]")).forEach(function(td){var i=+td.getAttribute("data-pjm"),x=S.pj[i],c=cent(x.v);td.textContent=brl(x.per==="A"?Math.round(c/12):c)});
+  [].slice.call(document.querySelectorAll("[data-pfm]")).forEach(function(td){var i=+td.getAttribute("data-pfm"),x=S.pf[i],c=cent(x.v);td.textContent=brl(x.per==="A"?Math.round(c/12):c)});
   $("topHora").textContent=r.ok?brl(r.H3):"R$ 0,00";
   var av="";
   if(!r.ok){
@@ -412,7 +413,7 @@ function render(){
   $("mesRes").innerHTML=mh;
 }
 function linhasPJ(){$("rowsPJ").innerHTML=S.pj.map(function(x,i){return '<tr><td><input type="text" data-k="pj" data-i="'+i+'" data-f="n" value="'+ESC(x.n)+'"></td><td><input type="text" inputmode="decimal" data-k="pj" data-i="'+i+'" data-f="v" value="'+ESC(x.v)+'" placeholder="0,00"></td><td><select data-k="pj" data-i="'+i+'" data-f="per"><option value="M"'+(x.per==="M"?" selected":"")+'>Mensal</option><option value="A"'+(x.per==="A"?" selected":"")+'>Anual</option></select></td><td><input type="text" inputmode="numeric" maxlength="3" style="width:62px" placeholder="atual" title="Número da parcela que vai pagar agora" data-k="pj" data-i="'+i+'" data-f="pa" value="'+ESC(x.pa||"")+'"> de <input type="text" inputmode="numeric" maxlength="3" style="width:62px" placeholder="total" data-k="pj" data-i="'+i+'" data-f="pt" value="'+ESC(x.pt||"")+'"><div class="mini" data-pinf="pj|'+i+'"></div></td><td class="r" data-pjm="'+i+'"></td><td><button class="btn perigo" type="button" data-del="pj" data-i="'+i+'" aria-label="Remover despesa" style="padding:5px 9px">×</button></td></tr>'}).join("")}
-function linhasPF(){$("rowsPF").innerHTML=S.pf.map(function(x,i){return '<tr><td><input type="text" data-k="pf" data-i="'+i+'" data-f="n" value="'+ESC(x.n)+'"></td><td><input type="text" inputmode="decimal" data-k="pf" data-i="'+i+'" data-f="v" value="'+ESC(x.v)+'" placeholder="0,00"></td><td><input type="text" inputmode="numeric" maxlength="3" style="width:62px" placeholder="atual" title="Número da parcela que vai pagar agora" data-k="pf" data-i="'+i+'" data-f="pa" value="'+ESC(x.pa||"")+'"> de <input type="text" inputmode="numeric" maxlength="3" style="width:62px" placeholder="total" data-k="pf" data-i="'+i+'" data-f="pt" value="'+ESC(x.pt||"")+'"><div class="mini" data-pinf="pf|'+i+'"></div></td><td><button class="btn perigo" type="button" data-del="pf" data-i="'+i+'" aria-label="Remover despesa" style="padding:5px 9px">×</button></td></tr>'}).join("")}
+function linhasPF(){$("rowsPF").innerHTML=S.pf.map(function(x,i){return '<tr><td><input type="text" data-k="pf" data-i="'+i+'" data-f="n" value="'+ESC(x.n)+'"></td><td><input type="text" inputmode="decimal" data-k="pf" data-i="'+i+'" data-f="v" value="'+ESC(x.v)+'" placeholder="0,00"></td><td><select data-k="pf" data-i="'+i+'" data-f="per"><option value="M"'+(x.per!=="A"?" selected":"")+'>Mensal</option><option value="A"'+(x.per==="A"?" selected":"")+'>Anual</option></select></td><td><input type="text" inputmode="numeric" maxlength="3" style="width:62px" placeholder="atual" title="Número da parcela que vai pagar agora" data-k="pf" data-i="'+i+'" data-f="pa" value="'+ESC(x.pa||"")+'"> de <input type="text" inputmode="numeric" maxlength="3" style="width:62px" placeholder="total" data-k="pf" data-i="'+i+'" data-f="pt" value="'+ESC(x.pt||"")+'"><div class="mini" data-pinf="pf|'+i+'"></div></td><td class="r" data-pfm="'+i+'"></td><td><button class="btn perigo" type="button" data-del="pf" data-i="'+i+'" aria-label="Remover despesa" style="padding:5px 9px">×</button></td></tr>'}).join("")}
 function linhasCli(){$("rowsCli").innerHTML=S.cli.map(function(x,i){return '<tr><td><input type="text" data-k="cli" data-i="'+i+'" data-f="n" value="'+ESC(x.n)+'" placeholder="Nome do cliente"></td><td><input type="text" inputmode="decimal" data-k="cli" data-i="'+i+'" data-f="v" value="'+ESC(x.v)+'" placeholder="0,00"></td><td><input type="text" inputmode="decimal" data-k="cli" data-i="'+i+'" data-f="h" value="'+ESC(x.h)+'" placeholder="0"></td><td class="r" data-cv="'+i+'"></td><td></td><td><button class="btn perigo" type="button" data-del="cli" data-i="'+i+'" aria-label="Remover cliente" style="padding:5px 9px">×</button></td></tr>'}).join("")}
 function params(){[].slice.call(document.querySelectorAll("[data-p]")).forEach(function(e){var k=e.getAttribute("data-p");if(e.type==="checkbox")e.checked=!!S.p[k];else e.value=S.p[k]==null?"":S.p[k]})}
 function parOk(x){var a=parseInt(x.pa,10),t=parseInt(x.pt,10);return a>=1&&t>=2&&a<=t&&t<=120?{a:a,t:t}:null}
@@ -431,7 +432,7 @@ document.addEventListener("input",function(e){var t=e.target;
 document.addEventListener("change",function(e){var t=e.target;if(t.hasAttribute("data-k")||t.hasAttribute("data-p")){var ev=new Event("input",{bubbles:true});t.dispatchEvent(ev)}});
 document.addEventListener("click",function(e){var b=e.target.closest("[data-del]");if(!b)return;var k=b.getAttribute("data-del"),i=+b.getAttribute("data-i");S[k].splice(i,1);salvar();if(k==="pj")linhasPJ();else if(k==="pf")linhasPF();else linhasCli();render()});
 $("addPJ").addEventListener("click",function(){S.pj.push({n:"",v:"",per:"M"});salvar();linhasPJ();render()});
-$("addPF").addEventListener("click",function(){S.pf.push({n:"",v:""});salvar();linhasPF();render()});
+$("addPF").addEventListener("click",function(){S.pf.push({n:"",v:"",per:"M"});salvar();linhasPF();render()});
 $("addCli").addEventListener("click",function(){S.cli.push({n:"",v:"",h:""});salvar();linhasCli();render()});
 $("tabs").addEventListener("click",function(e){var b=e.target.closest("button[data-t]");if(!b)return;var t=b.getAttribute("data-t");[].slice.call($("tabs").children).forEach(function(x){x.classList.toggle("on",x===b)});["pj","pf","hora","cli","mes","mov","ajuda"].forEach(function(s){$("p-"+s).hidden=s!==t});if(t==="mov"&&window.movIni)movIni()});
 function msg(m){$("msg").textContent=m;clearTimeout(msg._t);msg._t=setTimeout(function(){$("msg").textContent=""},3500)}
@@ -569,7 +570,7 @@ $("mvRest").addEventListener("change",function(e){var f=e.target.files[0];if(!f)
 /* ===== despesas fixas -> lançamentos pendentes ===== */
 function fxItens(){var r=[];
  S.pj.forEach(function(x){var v=cent(x.v),n=String(x.n||"").trim();if(v>0&&n)r.push({c:"PJ",n:n,v:v,per:x.per==="A"?"A":"M",par:x.per==="A"?null:parOk(x),key:"PJ|"+n})});
- S.pf.forEach(function(x){var v=cent(x.v),n=String(x.n||"").trim();if(v>0&&n)r.push({c:"PF",n:n,v:v,per:"M",par:parOk(x),key:"PF|"+n})});
+ S.pf.forEach(function(x){var v=cent(x.v),n=String(x.n||"").trim();if(v>0&&n)r.push({c:"PF",n:n,v:v,per:x.per==="A"?"A":"M",par:x.per==="A"?null:parOk(x),key:"PF|"+n})});
  var fc=$("mvFxConta")?$("mvFxConta").value:"X";return fc==="X"?r:r.filter(function(x){return x.c===fc})}
 function fxCat(c,nome){var n=nome.toLowerCase(),R=c==="PJ"?[
  [/dom[ií]nio|sistema cont/,"Sistema contábil (Domínio)"],[/certificado/,"Certificado digital"],[/internet|telefone/,"Internet e telefone"],[/crc|anuidade/,"Anuidade do CRC"],
