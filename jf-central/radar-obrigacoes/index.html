@@ -206,6 +206,13 @@ table.pt{border-collapse:separate;border-spacing:0;table-layout:auto}
     <div class="seg" id="pnTipo" role="group" aria-label="O que ver"><button type="button" data-t="pag">Pagamentos</button><button type="button" data-t="ent">Entregas</button></div>
     <button class="btn" type="button" id="pnImp">Imprimir</button>
   </div>
+  <div class="fbox noprint" id="pnFbox"><div class="row"><span class="fcap">Quais</span>
+    <div class="f"><label for="pnFe">Empresa</label><select id="pnFe"></select></div>
+    <div class="f"><label for="pnFd">Departamento</label><select id="pnFd"><option value="">Todos</option><option value="fiscal">Fiscal</option><option value="pessoal">Pessoal</option><option value="contabil">Contábil</option></select></div>
+    <div class="f"><label for="pnFo">Obrigação</label><select id="pnFo"></select></div>
+    <div class="f"><label for="pnFs">Mostrar</label><select id="pnFs"><option value="">Tudo</option><option value="pend">Só pendentes</option><option value="ok">Só em dia</option></select></div>
+    <button class="btn sec" type="button" id="pnFlimpa">Limpar filtros</button>
+  </div></div>
   <div class="pres" id="pnRes"></div>
   <div class="pscroll"><table class="pt" id="tPn"></table></div>
   <p class="pdica" id="pnDica"></p>
@@ -817,7 +824,7 @@ function renderCert(){
   Array.prototype.forEach.call(document.querySelectorAll("#tCert textarea.cObs"),function(t){var n=Math.max(1,Math.ceil(t.value.length/34));t.style.height=(20+n*20)+"px"});
   $("ckpis").innerHTML='<div class="kpi ok"><b>'+k.ok+'</b>vigentes</div><div class="kpi"><b>'+k.br+'</b>vencem em 15 dias ou a liberar</div><div class="kpi bad"><b>'+k.ve+'</b>vencidas ou sem certidão</div><div class="kpi bad"><b>'+k.po+'</b>não saem (débito)</div><div class="kpi"><b>'+(k.ok+k.br+k.ve+k.po)+'</b>no total</div>'}
 /* ---------- painel ---------- */
-var PN={y:0,m:0,tipo:"pag",emp:"",fil:""},gavK=null,gavDe=null;
+var PN={y:0,m:0,tipo:"pag",emp:"",fil:"",fe:"",fd:"",fo:"",fs:""},gavK=null,gavDe=null;
 /* colunas do painel; DAS junta Simples e MEI */
 var CP=[["das","DAS",["pgdas","dasmei"]],["darf","DARF INSS",["darfinss"]],["fgts","FGTS",["fgts"]],["pmei","Parcelamento MEI",["parcmei"]],["picms","Parcelamento ICMS",["parcicms"]],["irpj","IRPJ e CSLL",["darfirpj"]],["pis","PIS e COFINS",["darfpis"]],["iss","ISS",["iss"]]];
 function colunas(tipo){if(tipo==="pag")return CP;return R.filter(function(r){return (MODO[r.id]||"ent")!=="pag"}).map(function(r){return[r.id,r.id==="pgdas"?"PGDAS-D":r.curto,[r.id]]})}
@@ -835,6 +842,12 @@ function sitCel(i,tipo){
 function celBtn(i,tipo,curto){var c=sitCel(i,tipo),tx=curto?({fe:"✔",at:"!",bv:"•",fu:"",na:"–",cf:"?"})[c[0]]:c[1];
   return '<button type="button" class="cel '+c[0]+'" data-ab="'+esc(i.key)+'" aria-label="'+esc(i.e.nome+", "+i.r.nome+" "+i.comp+": "+c[1]+" "+c[2])+'" title="'+esc(i.r.nome+" "+i.comp+": "+c[1]+(c[2]?" ("+c[2]+")":""))+'">'+tx+(c[2]?'<small>'+esc(curto&&c[0]==="cf"?"":c[2].replace(curto?/^venceu /:/^$/,""))+'</small>':"")+'</button>'}
 function doTipo(i,tipo){var m=modoDe(i.key);return tipo==="pag"?m!=="ent":m!=="pag"}
+function pnFiltrosMonta(ano){
+  var se=$("pnFe"),so=$("pnFo");
+  se.innerHTML='<option value="">Todas</option>'+S.empresas.filter(function(x){return !x.inativa}).map(function(x){return '<option value="'+esc(x.id)+'"'+(x.id===PN.fe?" selected":"")+'>'+esc(x.nome)+'</option>'}).join("");
+  if(PN.fe&&!S.empresas.some(function(x){return x.id===PN.fe&&!x.inativa}))PN.fe="";se.value=PN.fe;se.disabled=ano;
+  if(so.options.length<2){var oh='<option value="">Todas</option><optgroup label="Parcelamentos"><option value="_parc">Todos os parcelamentos</option>',ot='';R.forEach(function(r){var o='<option value="'+esc(r.id)+'">'+esc(r.nome)+'</option>';if(r.id.indexOf("parc")===0)oh+=o;else ot+=o});so.innerHTML=oh+'</optgroup><optgroup label="Demais obrigações">'+ot+'</optgroup>'}
+  so.value=PN.fo;$("pnFd").value=PN.fd;$("pnFs").value=PN.fs}
 function renderPn(){
   if(!$("tPn"))return;
   var ano=!!PN.emp,e=ano&&S.empresas.find(function(x){return x.id===PN.emp});if(ano&&!e){PN.emp="";ano=false}
@@ -844,7 +857,10 @@ function renderPn(){
   $("pnPh").textContent=(ano?e.nome+", "+PN.y:MESES[PN.m]+" de "+PN.y)+" ("+(PN.tipo==="pag"?"pagamentos":"entregas")+")";
   document.querySelectorAll("#pnTipo button").forEach(function(b){var on=b.dataset.t===PN.tipo;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
   var r=ano?itensPeriodo(PN.y,"ano",true):itensPorComp(PN.y,PN.m);
-  var it=r.com.concat(r.sem).filter(function(i){return doTipo(i,PN.tipo)&&(!ano||i.e.id===PN.emp)});
+  pnFiltrosMonta(ano);
+  function pnOk(i){if(!ano&&PN.fe&&i.e.id!==PN.fe)return false;if(PN.fd&&depDe(i.r.id)!==PN.fd)return false;if(PN.fo&&(PN.fo==="_parc"?i.r.id.indexOf("parc")!==0:i.r.id!==PN.fo))return false;
+    if(PN.fs){var c0=sitCel(i,PN.tipo)[0];if(PN.fs==="ok"&&c0!=="fe")return false;if(PN.fs==="pend"&&(c0==="fe"||c0==="na"))return false}return true}
+  var it=r.com.concat(r.sem).filter(function(i){return doTipo(i,PN.tipo)&&(!ano||i.e.id===PN.emp)&&pnOk(i)});
   var k={at:0,bv:0,fu:0,fe:0};it.forEach(function(i){var c=sitCel(i,PN.tipo)[0];if(c in k)k[c]++});
   var fem=PN.tipo==="pag"?"pagas":"entregues";
   $("pnRes").innerHTML=[["at",k.at,"atrasadas"],["bv",k.bv,"vencem em 7 dias"],["fu",k.fu,"no prazo"],["fe",k.fe,fem]].map(function(x){return '<button type="button" class="'+x[0]+(PN.fil===x[0]?" on":"")+'" data-fil="'+x[0]+'" aria-pressed="'+(PN.fil===x[0])+'"><b>'+x[1]+'</b>'+x[2]+'</button>'}).join("");
@@ -939,6 +955,8 @@ function initPn(){
   $("pnVolta").addEventListener("click",function(){PN.emp="";PN.fil="";fechaGav();renderPn()});
   $("pnEmp").addEventListener("change",function(){PN.emp=this.value;fechaGav();renderPn()});
   $("pnImp").addEventListener("click",function(){window.print()});
+  [["pnFe","fe"],["pnFd","fd"],["pnFo","fo"],["pnFs","fs"]].forEach(function(z){$(z[0]).addEventListener("change",function(){PN[z[1]]=this.value;PN.fil="";fechaGav();renderPn()})});
+  $("pnFlimpa").addEventListener("click",function(){PN.fe=PN.fd=PN.fo=PN.fs=PN.fil="";fechaGav();renderPn()});
   $("pnTipo").addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;PN.tipo=b.dataset.t;PN.fil="";try{localStorage.setItem("jf_radar_pn",PN.tipo)}catch(e){}fechaGav();renderPn()});
   $("pnRes").addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;PN.fil=PN.fil===b.dataset.fil?"":b.dataset.fil;renderPn()});
   $("tPn").addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;if(b.dataset.ab)abreGav(b.dataset.ab);else if(b.dataset.emp){PN.emp=b.dataset.emp;PN.fil="";renderPn()}});
